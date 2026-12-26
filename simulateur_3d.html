@@ -19,8 +19,8 @@
       --line: #dbe2ec;
       --line-soft: #eaeff5;
       --ink: #0f172a;
-      --ink-2: #475569;
-      --ink-3: #64748b;
+      --ink-2: #334155;
+      --ink-3: #475569;
       --accent: #1d4ed8;
       --accent-soft: #eff6ff;
       --ok: #059669;
@@ -191,7 +191,7 @@
       position: absolute;
       transform: translate(-50%, -50%);
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 500;
       padding: 1px 5px;
       border-radius: 3px;
@@ -213,7 +213,40 @@
     .tag-dim-x { border-left: 3px solid #2563eb; color: #1d4ed8; }
     .tag-dim-y { border-left: 3px solid #10b981; color: #047857; }
     .tag-angle { border-left: 3px solid #f59e0b; color: #b45309; }
-    .tag-tick { background: transparent; border: none; color: #64748b; font-size: 9.5px; padding: 0; }
+    .tag-tick { background: transparent; border: none; color: #475569; font-size: 10.5px; padding: 0; }
+
+    /* Barre d'outils caméra & repères du viewport */
+    #viewport-tools {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 15;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      border-radius: 8px;
+      padding: 5px 8px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .vp-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .vp-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .vp-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .vp-sep { width: 1px; height: 16px; background: var(--line); }
+    .vp-hint { font-size: 10.5px; color: var(--ink-3); font-family: var(--sans); }
 
     /* HUD Flottant */
     #viewport-hud {
@@ -283,7 +316,7 @@
     .sec:last-child { border-bottom: none; }
 
     .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; gap: 8px; }
-    .sec-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+    .sec-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); }
 
     .badge {
       display: inline-flex; align-items: center; gap: 4px;
@@ -315,16 +348,16 @@
     .ctrl label { color: var(--ink-2); font-weight: 500; }
 
     input[type="range"] {
-      -webkit-appearance: none; appearance: none; width: 100%; height: 3.5px;
-      border-radius: 2px; background: #dce4ef; outline: none; cursor: pointer;
+      -webkit-appearance: none; appearance: none; width: 100%; height: 5px;
+      border-radius: 3px; background: #dce4ef; outline: none; cursor: pointer;
     }
     input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none; width: 12px; height: 12px;
+      -webkit-appearance: none; appearance: none; width: 14px; height: 14px;
       background: var(--accent); border: 2px solid #fff; border-radius: 50%;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25); cursor: pointer;
     }
     input[type="range"]::-moz-range-thumb {
-      width: 12px; height: 12px; background: var(--accent); border: 2px solid #fff; border-radius: 50%; cursor: pointer;
+      width: 14px; height: 14px; background: var(--accent); border: 2px solid #fff; border-radius: 50%; cursor: pointer;
     }
 
     input[type="number"], input[type="text"] {
@@ -335,10 +368,16 @@
     input[type="number"] { text-align: right; }
     input[type="text"] { font-family: var(--sans); }
     input:focus { outline: none; border-color: var(--accent); }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+    body.estop-active .motion-ctrl { opacity: 0.52; pointer-events: none; }
 
     .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
     .kpi { background: var(--subtle); border: 1px solid var(--line-soft); border-radius: 6px; padding: 6px 9px; }
-    .kpi-l { font-size: 9.4px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-3); font-weight: 600; }
+    .kpi-l { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-3); font-weight: 600; }
     .kpi-v { font-family: var(--mono); font-size: 12.2px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
     .mass-bar { margin-top: 7px; padding: 7px 9px; background: var(--subtle); border: 1px solid var(--line-soft); border-radius: 6px; }
@@ -358,7 +397,7 @@
       display: flex; justify-content: space-between; align-items: center;
       padding: 4px 8px; border-radius: 5px; background: var(--subtle); border: 1px solid var(--line-soft);
     }
-    .cdc-tag { font-family: var(--mono); font-size: 9.8px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
+    .cdc-tag { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
 
     .btn {
       background: var(--accent); color: #fff; border: 1px solid var(--accent);
@@ -398,7 +437,7 @@
       width: 100%; height: 158px; background: var(--subtle);
       border: 1px solid var(--line); border-radius: 6px; display: block; margin-bottom: 7px;
     }
-    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 10px; color: var(--ink-2); margin-bottom: 8px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--ink-2); margin-bottom: 8px; }
     .legend span { display: inline-flex; align-items: center; gap: 4px; }
     .sw { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 
@@ -417,7 +456,7 @@
     .hist-card.selected { border-color: var(--accent); background: #f8fbff; }
     .hist-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
     .hist-name { font-size: 11.8px; font-weight: 700; color: var(--ink); }
-    .hist-meta { font-family: var(--mono); font-size: 10px; color: var(--ink-3); margin-bottom: 5px; }
+    .hist-meta { font-family: var(--mono); font-size: 10.8px; color: var(--ink-3); margin-bottom: 5px; }
     .hist-vals { font-family: var(--mono); font-size: 10.4px; color: var(--ink-2); line-height: 1.5; margin-bottom: 7px; }
     .hist-actions { display: flex; gap: 5px; }
 
@@ -432,8 +471,10 @@
     }
     details.dims-sec summary::-webkit-details-marker { display: none; }
     .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 9px; }
-    .field-item { display: flex; justify-content: space-between; align-items: center; font-size: 11.2px; color: var(--ink-2); }
-    .field-item input { width: 62px; }
+    .field-item { display: flex; justify-content: space-between; align-items: center; font-size: 11.2px; color: var(--ink-2); gap: 6px; }
+    .unit-wrap { display: inline-flex; align-items: center; gap: 4px; }
+    .unit-wrap input { width: 58px; }
+    .unit-sfx { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
 
     .modal-bg {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
@@ -455,10 +496,13 @@
     @media (max-width: 960px) {
       body { height: auto; overflow: auto; }
       #topbar { flex-wrap: wrap; height: auto; padding: 8px 12px; }
+      .top-nav { overflow-x: auto; max-width: 100%; }
       #workspace { flex-direction: column; overflow: visible; }
       #viewport-wrap { height: 56vh; min-height: 360px; }
+      #viewport-tools .vp-hint { display: none; }
       #sidebar { width: 100%; border-left: none; border-top: 1px solid var(--line); }
-      .stepper { grid-template-columns: repeat(2, 1fr); }
+      .stepper { display: flex; overflow-x: auto; gap: 5px; padding-bottom: 2px; }
+      .step-btn { flex-shrink: 0; white-space: nowrap; }
     }
   </style>
 </head>
@@ -485,9 +529,9 @@
 
     <div class="top-right">
       <span id="global-cdc-pill" class="cdc-pill">● CDC OK</span>
-      <button class="btn-top" onclick="saveStudyToHistory('Étude manuelle')" title="Enregistrer l'étude complète dans l'historique">💾 Sauver</button>
+      <button id="btn-save-top" class="btn-top" onclick="saveStudyToHistory('Étude manuelle')" title="Enregistrer l'étude complète dans l'historique">Sauver</button>
       <button class="btn-top" onclick="openReportModal()">Bilan</button>
-      <button id="btn-estop" class="btn-stop" onclick="toggleEmergencyStop()">⛔ STOP</button>
+      <button id="btn-estop" class="btn-stop" onclick="toggleEmergencyStop()">STOP</button>
     </div>
   </header>
 
@@ -499,6 +543,13 @@
 
       <!-- HUD FLOTTANT -->
       <div id="viewport-hud">
+        <div id="global-intf-wrap" class="hud-bar" style="display:none; padding:6px 10px; border-color:#fecaca; background:rgba(254,242,242,0.96);">
+          <div class="alert-box alert-err" style="margin-bottom:0; padding:2px 4px; background:transparent; border:none;">
+            <span id="global-intf-msg">Interférence détectée</span>
+            <button class="btn btn-sm" style="background:var(--err); border-color:var(--err);" onclick="autoResolveInterferences()">Corriger</button>
+          </div>
+        </div>
+
         <div id="hud-tipping" class="hud-bar" style="display:none;">
           <div class="telem">
             <b id="hud-tip-text" class="c-ok">● STABLE</b>
@@ -530,6 +581,16 @@
         </div>
       </div>
 
+      <div id="viewport-tools">
+        <button class="vp-btn" onclick="setCameraPreset('iso')">Iso</button>
+        <button class="vp-btn" onclick="setCameraPreset('profil')">Profil</button>
+        <button class="vp-btn" onclick="setCameraPreset('front')">Face</button>
+        <button class="vp-btn" onclick="setCameraPreset('top')">Dessus</button>
+        <span class="vp-sep" aria-hidden="true"></span>
+        <button id="btn-toggle-labels" class="vp-btn active" onclick="toggleViewportLabels()">Labels</button>
+        <span class="vp-hint">Clic G : orbite · Clic D : pan · Molette : zoom</span>
+      </div>
+
       <div id="kbd-hint">
         <kbd>Z</kbd>/<kbd>S</kbd> Avancer · <kbd>Q</kbd>/<kbd>D</kbd> Latéral · <kbd>A</kbd>/<kbd>E</kbd> Pivot · <kbd>Espace</kbd> Stop
       </div>
@@ -544,14 +605,6 @@
 
     <!-- INSPECTEUR LATÉRAL -->
     <aside id="sidebar">
-
-      <!-- ALERTE INTERFÉRENCE MATIÈRE GLOBALE (affichée uniquement si interférence détectée) -->
-      <div id="global-intf-wrap" style="display:none; padding:10px 15px 0;">
-        <div class="alert-box alert-err" style="margin-bottom:0;">
-          <span id="global-intf-msg">Interférence détectée</span>
-          <button class="btn btn-sm" style="background:var(--err); border-color:var(--err);" onclick="autoResolveInterferences()">Corriger</button>
-        </div>
-      </div>
 
       <!-- 4. BRAS 3 DDL (BANC ISOLÉ) -->
       <div id="view-simulation" style="display:none;">
@@ -577,7 +630,7 @@
               <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="applyArmPreset('nominal')">Pose nominale</button>
               <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="applyArmPreset('folded')">Pose repliée</button>
             </div>
-            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="homeArmToLimitSwitches()">🏠 Initialiser sur butées (FC1 / FC2)</button>
+            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="homeArmToLimitSwitches()">Initialiser sur butées (FC1 / FC2)</button>
           </div>
 
           <div id="panel-mgi" style="display:none;">
@@ -608,7 +661,7 @@
 
           <div id="pred-pos-strip" class="sync-strip"></div>
 
-          <div class="ctrl"><label>Retrait d<sub>av</sub> (mm)</label><input type="range" id="sl-dav" min="35" max="360" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-dav" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
+          <div class="ctrl"><label>Retrait d<sub>av</sub> (mm)</label><input type="range" id="sl-dav" min="70" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-dav" min="70" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
           <div class="ctrl"><label>Angle φ (°)</label><input type="range" id="sl-pred-phi" min="0" max="180" step="2" value="90" oninput="onPredPhiInput(this.value)"><input type="number" id="num-pred-phi" step="2" value="90" oninput="onPredPhiInput(this.value)"></div>
         </section>
 
@@ -631,7 +684,7 @@
             <button class="btn" onclick="optimizeArmForCDC()">Optimiser L₁,L₂,L₃</button>
             <button class="btn btn-ghost" onclick="previewFoldedArmOnRover()">Voir bras replié</button>
           </div>
-          <button class="btn btn-ok" onclick="launchMissionFromCurrentStudy()">Étape 3 : Tester Mission →</button>
+          <button class="btn btn-ghost" onclick="launchMissionFromCurrentStudy()">Étape 3 : Tester Mission →</button>
         </section>
 
         <section class="sec">
@@ -644,7 +697,7 @@
             <button class="chip" onclick="testCDCCorner(100, 100)">100 / 100</button>
             <button class="chip" onclick="testCDCCorner(200, 100)">200 / 100</button>
           </div>
-          <button class="btn btn-ok" onclick="simulateGraspObject()">Simuler saisie</button>
+          <button class="btn motion-ctrl" onclick="simulateGraspObject()">Simuler saisie</button>
           <div id="cdc-opt-out" class="diag" style="display:none;"></div>
         </section>
       </div>
@@ -707,10 +760,10 @@
             <button class="chip" onclick="applyTippingScenario('ramp_down')">Descente −15%</button>
           </div>
           <div class="btn-2">
-            <button class="btn btn-warn" onclick="optimizeArmPositionForStabilityAndCDC()">Optimiser d<sub>av</sub></button>
-            <button class="btn" onclick="setAppMode('prediction')">Étape 2 : Longueurs →</button>
+            <button class="btn" onclick="optimizeArmPositionForStabilityAndCDC()">Optimiser d<sub>av</sub></button>
+            <button class="btn btn-ghost" onclick="setAppMode('prediction')">Étape 2 : Longueurs →</button>
           </div>
-          <button class="btn btn-ghost" style="margin-top:6px; width:100%;" onclick="startTippingMotion()">▶ Tester le mouvement sur la pente</button>
+          <button class="btn btn-ghost motion-ctrl" style="margin-top:6px; width:100%;" onclick="startTippingMotion()">Tester le mouvement sur la pente</button>
           <div id="tip-opt-out" class="diag" style="display:none;"></div>
         </section>
         </div>
@@ -778,14 +831,14 @@
           <div id="mis-sync-strip" class="sync-strip"></div>
 
           <div class="btn-2" style="margin-bottom:8px;">
-            <button id="btn-mis-play" class="btn btn-ok" onclick="toggleMissionPlayback()">▶ Lancer</button>
-            <button class="btn btn-ghost" onclick="resetMission()">↺ Reset</button>
+            <button id="btn-mis-play" class="btn motion-ctrl" onclick="toggleMissionPlayback()">Lancer</button>
+            <button class="btn btn-ghost" onclick="resetMission()">Reset</button>
           </div>
 
           <div class="ctrl"><label>Vitesse anim. (×)</label><input type="range" id="sl-misspeed" min="0.4" max="2.5" step="0.1" value="1.0" oninput="onMissionSpeedInput(this.value)"><input type="number" id="num-misspeed" step="0.1" value="1.0" oninput="onMissionSpeedInput(this.value)"></div>
           <div class="ctrl"><label>Vitesse (m/s)</label><input type="range" id="sl-roverspeed" min="0.15" max="0.50" step="0.05" value="0.25" oninput="onRoverSpeedInput(this.value)"><input type="number" id="num-roverspeed" step="0.05" value="0.25" oninput="onRoverSpeedInput(this.value)"></div>
 
-          <button id="btn-manual-drive" class="btn btn-ghost" style="margin-top:8px;" onclick="toggleManualDrive()">Pilotage clavier (ZQSD)</button>
+          <button id="btn-manual-drive" class="btn btn-ghost motion-ctrl" style="margin-top:8px;" onclick="toggleManualDrive()">Pilotage clavier (ZQSD)</button>
         </section>
 
         <section class="sec">
@@ -803,7 +856,7 @@
           <div class="ctrl"><label>Obstacle (mm)</label><input type="range" id="sl-bump" min="0" max="65" step="1" value="0" oninput="onBumpHeightInput(this.value)"><input type="number" id="num-bump" step="1" value="0" oninput="onBumpHeightInput(this.value)"></div>
 
           <div class="btn-2" style="margin:8px 0;">
-            <button id="btn-susp-osc" class="btn" onclick="toggleSuspensionOscillation()">⟳ Oscillation ±12°</button>
+            <button id="btn-susp-osc" class="btn motion-ctrl" onclick="toggleSuspensionOscillation()">Oscillation ±12°</button>
             <button class="btn btn-ghost" onclick="setCameraPreset('pivot')">Focus Pivot</button>
           </div>
 
@@ -825,11 +878,11 @@
           </div>
           <div style="display:flex; gap:6px; margin-bottom:8px;">
             <input type="text" id="hist-label-input" placeholder="Nom / note (ex: Rev 2 · Masse réelle)" />
-            <button class="btn btn-ok btn-sm" style="white-space:nowrap;" onclick="saveStudyFromInput()">💾 Sauver</button>
+            <button class="btn btn-sm" style="white-space:nowrap;" onclick="saveStudyFromInput()">Sauver</button>
           </div>
           <div class="btn-2">
-            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="exportHistoryJSON()">⬇ Exporter JSON</button>
-            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="document.getElementById('hist-import-file').click()">⬆ Importer JSON</button>
+            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="exportHistoryJSON()">Exporter JSON</button>
+            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="document.getElementById('hist-import-file').click()">Importer JSON</button>
             <input type="file" id="hist-import-file" accept=".json" style="display:none;" onchange="importHistoryJSON(this)" />
           </div>
         </section>
@@ -857,11 +910,11 @@
           <span class="sec-title">Dimensions du bras (mm)</span>
         </div>
         <div class="field-grid" style="margin-top:0;">
-          <div class="field-item"><span>L<sub>1</sub></span><input type="number" id="p-L1" value="185" min="80" max="500" onchange="onParamChange()"></div>
-          <div class="field-item"><span>L<sub>2</sub></span><input type="number" id="p-L2" value="265" min="80" max="500" onchange="onParamChange()"></div>
-          <div class="field-item"><span>L<sub>3</sub></span><input type="number" id="p-L3" value="65" min="0" max="250" onchange="onParamChange()"></div>
-          <div class="field-item"><span>a</span><input type="number" id="p-a" value="55" min="25" max="140" onchange="onParamChange()"></div>
-          <div class="field-item"><span>h<sub>0</sub></span><input type="number" id="p-h0" value="56" min="35" max="180" onchange="onParamChange()"></div>
+          <div class="field-item"><span>L<sub>1</sub></span><span class="unit-wrap"><input type="number" id="p-L1" value="185" min="80" max="500" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
+          <div class="field-item"><span>L<sub>2</sub></span><span class="unit-wrap"><input type="number" id="p-L2" value="265" min="80" max="500" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
+          <div class="field-item"><span>L<sub>3</sub></span><span class="unit-wrap"><input type="number" id="p-L3" value="65" min="0" max="250" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
+          <div class="field-item"><span>a</span><span class="unit-wrap"><input type="number" id="p-a" value="55" min="25" max="140" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
+          <div class="field-item"><span>h<sub>0</sub></span><span class="unit-wrap"><input type="number" id="p-h0" value="56" min="35" max="180" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
         </div>
       </section>
 
@@ -3022,9 +3075,20 @@ function saveStudyToHistory(label, silent = false) {
   state.history.unshift(snap);
   persistHistory();
   renderHistoryUI();
-  if (!silent && state.appMode !== "history") {
+  if (!silent) {
     const b = document.getElementById("hist-count");
     if (b) { b.style.background = "#bbf7d0"; setTimeout(() => { b.style.background = ""; }, 600); }
+    const topSave = document.getElementById("btn-save-top");
+    if (topSave) {
+      topSave.textContent = "Enregistré ✓";
+      topSave.style.borderColor = "var(--ok)";
+      topSave.style.color = "var(--ok)";
+      setTimeout(() => {
+        topSave.textContent = "Sauver";
+        topSave.style.borderColor = "";
+        topSave.style.color = "";
+      }, 1500);
+    }
   }
 }
 
@@ -3272,6 +3336,7 @@ function updateProjectedLabels() {
   } else if (state.appMode === "mission") {
     items.push({ obj: roverTippingGroup, pos: new THREE.Vector3(126, ROVER_GEO.pivotAxisY + 26, 0), text: `α = ${deg(state.suspension.alphaPivot).toFixed(1)}°`, cls: "tag-susp" });
   }
+  if (!state.ui.showLabels) { labelsLayer.innerHTML = ""; return; }
   let html = "";
   for (const it of items) {
     const s = projectObjToScreen(it.obj, it.pos);
@@ -3499,6 +3564,7 @@ function setTippingPriority(dir) {
 }
 
 function startTippingMotion() {
+  if (state.mission.estop) return;
   if (state.appMode !== "tipping") setAppMode("tipping");
   // Plier le bras avant le déplacement du rover sur la pente (aucun mouvement de bras pendant le test)
   const folded = getArmFoldedAngles();
@@ -3553,10 +3619,10 @@ function jumpToMissionStep(s) {
 }
 
 function updateMissionButtonsUI() {
-  const bp = document.getElementById("btn-mis-play"); if (bp) bp.textContent = state.mission.playing ? "⏸ Pause" : "▶ Lancer";
+  const bp = document.getElementById("btn-mis-play"); if (bp) bp.textContent = state.mission.playing ? "Pause" : "Lancer";
   const bm = document.getElementById("btn-manual-drive");
-  if (bm) { bm.textContent = state.mission.manualDrive ? "Clavier ACTIF (désactiver)" : "Pilotage clavier (ZQSD)"; bm.className = "btn " + (state.mission.manualDrive ? "btn-warn" : "btn-ghost"); }
-  const bo = document.getElementById("btn-susp-osc"); if (bo) bo.textContent = state.suspension.oscillating ? "⏹ Stop" : "⟳ Oscillation ±12°";
+  if (bm) { bm.textContent = state.mission.manualDrive ? "Clavier ACTIF (désactiver)" : "Pilotage clavier (ZQSD)"; bm.className = "btn motion-ctrl " + (state.mission.manualDrive ? "btn-warn" : "btn-ghost"); }
+  const bo = document.getElementById("btn-susp-osc"); if (bo) bo.textContent = state.suspension.oscillating ? "Arrêter" : "Oscillation ±12°";
   const b = document.getElementById("mis-status-badge");
   if (b) {
     if (state.mission.estop) { b.className = "badge badge-err"; b.textContent = "STOP"; }
@@ -3590,6 +3656,7 @@ function onBumpHeightInput(val) {
 }
 
 function toggleSuspensionOscillation() {
+  if (state.mission.estop) return;
   if (state.appMode !== "mission") setAppMode("mission");
   state.mission.playing = false; state.suspension.oscillating = !state.suspension.oscillating;
   if (state.suspension.oscillating) setCameraPreset("pivot");
@@ -3603,12 +3670,27 @@ function toggleManualDrive() {
   updateMissionButtonsUI();
 }
 
+function toggleViewportLabels() {
+  state.ui.showLabels = !state.ui.showLabels;
+  const btn = document.getElementById("btn-toggle-labels");
+  if (btn) btn.classList.toggle("active", state.ui.showLabels);
+  updateProjectedLabels();
+}
+
 function toggleEmergencyStop() {
   state.mission.estop = !state.mission.estop;
-  if (state.mission.estop) { state.mission.playing = false; state.suspension.oscillating = false; graspAnim = null; }
+  if (state.mission.estop) {
+    state.mission.playing = false;
+    state.mission.manualDrive = false;
+    state.suspension.oscillating = false;
+    tippingMotionAnim = null;
+    graspAnim = null;
+    document.getElementById("kbd-hint").style.display = "none";
+  }
+  document.body.classList.toggle("estop-active", state.mission.estop);
   const btn = document.getElementById("btn-estop");
   btn.classList.toggle("engaged", state.mission.estop);
-  btn.textContent = state.mission.estop ? "⛔ ACTIF" : "⛔ STOP";
+  btn.textContent = state.mission.estop ? "STOP ACTIF" : "STOP";
   updateMissionButtonsUI();
 }
 
