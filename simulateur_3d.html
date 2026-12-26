@@ -47,6 +47,232 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* ===== PAGE ACCUEIL ===== */
+    #page-home {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+    .home-header {
+      height: 56px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+    .home-main {
+      max-width: 1060px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 20px 32px;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .home-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+    .home-card h1 { font-size: 18px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .home-card h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); margin-bottom: 10px; }
+    .home-lead { font-size: 13px; color: var(--ink-2); line-height: 1.55; margin-bottom: 14px; }
+    .home-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .home-spec {
+      background: var(--subtle);
+      border: 1px solid var(--line-soft);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .home-spec strong { display: block; font-size: 11px; color: var(--ink); margin-bottom: 2px; }
+    .home-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .home-actions .btn { width: auto; padding: 8px 16px; font-size: 12.5px; }
+    .home-status-list { display: flex; flex-direction: column; gap: 6px; }
+    .home-status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 6px 9px;
+      background: var(--subtle);
+      border: 1px solid var(--line-soft);
+      border-radius: 6px;
+    }
+    .home-mod-list { display: flex; flex-direction: column; gap: 6px; }
+    .home-mod-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--subtle);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .home-mod-btn:hover { border-color: var(--accent); color: var(--accent); background: #fff; }
+    .home-mod-sub { font-size: 11px; font-weight: 400; color: var(--ink-3); }
+
+    /* ===== COQUE SIMULATEUR ===== */
+    #page-sim {
+      display: none;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #module-nav {
+      height: 40px;
+      background: var(--subtle);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .arduino-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 10.8px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--subtle);
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .arduino-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .arduino-pill.connected { background: var(--ok-soft); color: var(--ok); border-color: #a7f3d0; }
+    .arduino-pill.error { background: var(--err-soft); color: var(--err); border-color: #fecaca; }
+
+    /* ===== PANNEAUX CONTRÔLE BRAS ===== */
+    #arm-cmd-panel {
+      width: 320px;
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    #viewport-3d-pane {
+      flex: 1;
+      position: relative;
+      min-width: 0;
+      height: 100%;
+    }
+    #arm-2d-panel {
+      width: 330px;
+      background: var(--surface);
+      border-left: 1px solid var(--line);
+      display: none;
+      flex-direction: column;
+      padding: 12px 14px;
+      overflow-y: auto;
+      flex-shrink: 0;
+      z-index: 16;
+    }
+    #arm-view-switch {
+      display: none;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 18;
+      background: rgba(255,255,255,0.94);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    #workspace.arm-workspace #sidebar { width: 300px; }
+    #arm-bottom-panel {
+      height: 158px;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      display: none;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 22;
+    }
+    #arm-bottom-panel.collapsed { height: 34px; }
+    .bottom-head {
+      height: 34px;
+      background: var(--subtle);
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+    .bottom-tabs { display: flex; gap: 4px; }
+    .bottom-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .bottom-tab.active { background: #fff; color: var(--accent); border-color: var(--line); }
+    .bottom-body { flex: 1; overflow-y: auto; padding: 8px 14px; min-height: 0; }
+    #arm-bottom-panel.collapsed .bottom-body { display: none; }
+
+    .cmp-state-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+    .cmp-state-table th, .cmp-state-table td {
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--line-soft);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .cmp-state-table th {
+      font-family: var(--sans);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      font-weight: 700;
+    }
+    .cmp-state-table th:first-child, .cmp-state-table td:first-child { text-align: left; font-family: var(--sans); color: var(--ink-2); font-weight: 600; }
+    .delta-warn { color: var(--warn); font-weight: 600; }
+    .log-list { font-family: var(--mono); font-size: 10.8px; color: var(--ink-2); line-height: 1.55; }
+    .log-line { padding: 2px 0; border-bottom: 1px dashed var(--line-soft); }
+    .log-tx { color: var(--accent); font-weight: 600; }
+    .log-rx { color: var(--ok); font-weight: 600; }
+    .log-err { color: var(--err); font-weight: 600; }
+
     /* ===== EN-TÊTE ===== */
     #topbar {
       height: 52px;
@@ -180,9 +406,11 @@
     #workspace { flex: 1; display: flex; min-height: 0; overflow: hidden; }
     #viewport-wrap {
       flex: 1;
+      display: flex;
       position: relative;
       background: radial-gradient(circle at 46% 40%, #f9fbfd 0%, #e4ecf5 100%);
       overflow: hidden;
+      min-width: 0;
     }
     #webgl-container { width: 100%; height: 100%; position: relative; }
     #labels-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -490,17 +718,28 @@
       color: #fff; align-items: center; justify-content: center; text-align: center; padding: 24px; z-index: 60;
     }
 
+    @media (max-width: 1220px) {
+      #workspace.arm-workspace #arm-view-switch { display: flex; }
+      #workspace.arm-workspace #arm-2d-panel { width: 100%; border-left: none; }
+      #workspace.arm-workspace.view-2d-only #viewport-3d-pane { display: none; }
+      #workspace.arm-workspace:not(.view-2d-only) #arm-2d-panel { display: none !important; }
+    }
     @media (max-width: 1024px) {
       .brand-name { display: none; }
+      .home-main { grid-template-columns: 1fr; }
     }
     @media (max-width: 960px) {
       body { height: auto; overflow: auto; }
+      #page-sim { height: auto; overflow: visible; }
       #topbar { flex-wrap: wrap; height: auto; padding: 8px 12px; }
+      #module-nav { height: auto; padding: 6px 10px; }
       .top-nav { overflow-x: auto; max-width: 100%; }
       #workspace { flex-direction: column; overflow: visible; }
+      #arm-cmd-panel { width: 100%; border-right: none; border-bottom: 1px solid var(--line); }
       #viewport-wrap { height: 56vh; min-height: 360px; }
       #viewport-tools .vp-hint { display: none; }
-      #sidebar { width: 100%; border-left: none; border-top: 1px solid var(--line); }
+      #sidebar, #workspace.arm-workspace #sidebar { width: 100%; border-left: none; border-top: 1px solid var(--line); }
+      #arm-bottom-panel { height: auto; max-height: 220px; }
       .stepper { display: flex; overflow-x: auto; gap: 5px; padding-bottom: 2px; }
       .step-btn { flex-shrink: 0; white-space: nowrap; }
     }
@@ -508,38 +747,173 @@
 </head>
 <body>
 
-  <!-- EN-TÊTE ORDONNÉ 1 → 5 -->
+  <!-- 1. PAGE ACCUEIL -->
+  <div id="page-home">
+    <header class="home-header">
+      <div class="brand">
+        <div class="logo-frame" title="UM6P · EMINES">
+          <img src="photos/logo.png" alt="UM6P · EMINES" />
+        </div>
+        <span class="brand-sep"></span>
+        <span class="brand-name">UM6P · EMINES — Simulateur Rover Mecanum &amp; Bras 3 DDL</span>
+      </div>
+      <button class="btn" style="width:auto;" onclick="openSimulator('tipping')">Ouvrir le simulateur →</button>
+    </header>
+
+    <main class="home-main">
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <section class="home-card">
+          <h1>Plateforme d'étude et de commande · Rover &amp; Bras 3 DDL</h1>
+          <p class="home-lead">
+            Outil de validation technique et de pilotage temps réel pour le projet UM6P / EMINES :
+            analyse de stabilité statique et dynamique, dimensionnement du bras par rapport au cahier des charges,
+            simulation de mission avec suspension pivot, et commande directe via Arduino.
+          </p>
+          <div class="home-specs">
+            <div class="home-spec"><strong>Châssis Mecanum</strong>4 roues motrices, essieu avant à liaison pivot ±15°, masse cible ≤ 12 kg.</div>
+            <div class="home-spec"><strong>Bras 3 DDL + Pince AX-12A</strong>Cinématique à parallélogramme (θ₁, θ₄, θ₃), fins de course FC1 / FC2.</div>
+          </div>
+          <div class="home-actions">
+            <button class="btn" onclick="openSimulator('tipping')">Ouvrir le simulateur →</button>
+            <button class="btn btn-ghost" onclick="openModal('modal-help')">Guide de prise en main</button>
+          </div>
+        </section>
+
+        <section class="home-card">
+          <h2>Workflow recommandé</h2>
+          <div class="home-specs" style="grid-template-columns:1fr; margin-bottom:0;">
+            <div class="home-spec"><strong>1. Étude de stabilité → 2. Dimensionnement → 3. Mission &amp; suspension</strong>Validez l'implantation d<sub>av</sub>, optimisez L₁/L₂/L₃ sur la zone CDC 5×5, puis testez le franchissement et la saisie.</div>
+            <div class="home-spec"><strong>4. Contrôle Bras (Temps réel) &amp; 5. Historique</strong>Pilotez le bras en simulation ou via port série Arduino avec comparaison Commandé / Mesuré, et comparez vos révisions.</div>
+          </div>
+        </section>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <section class="home-card">
+          <h2>État de disponibilité</h2>
+          <div class="home-status-list">
+            <div class="home-status-row"><span>Moteur 3D WebGL</span><b id="home-webgl-status" class="c-ok">Vérification…</b></div>
+            <div class="home-status-row"><span>Interface série Arduino</span><b id="home-serial-status">—</b></div>
+            <div class="home-status-row"><span>Études enregistrées</span><b id="home-hist-status">0</b></div>
+          </div>
+        </section>
+
+        <section class="home-card">
+          <h2>Accès direct par module</h2>
+          <div class="home-mod-list">
+            <button class="home-mod-btn" onclick="openSimulator('tipping')"><span>1. Étude de stabilité</span><span class="home-mod-sub">Masses, pente, 4 roues</span></button>
+            <button class="home-mod-btn" onclick="openSimulator('prediction')"><span>2. Dimensionnement</span><span class="home-mod-sub">L₁/L₂/L₃, zone CDC 5×5</span></button>
+            <button class="home-mod-btn" onclick="openSimulator('mission')"><span>3. Mission &amp; suspension</span><span class="home-mod-sub">Parcours CDC, ZQSD, pivot</span></button>
+            <button class="home-mod-btn" onclick="openSimulator('simulation')"><span>4. Contrôle Bras</span><span class="home-mod-sub">Temps réel Arduino, 3D + 2D</span></button>
+            <button class="home-mod-btn" onclick="openSimulator('history')"><span>5. Historique &amp; rapports</span><span class="home-mod-sub">Comparateur, JSON, Bilan</span></button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- 2. PAGE SIMULATEUR -->
+  <div id="page-sim">
+  <!-- BARRE SUPÉRIEURE -->
   <header id="topbar">
     <div class="brand">
-      <div class="logo-frame" title="UM6P · EMINES">
+      <button class="logo-frame" style="border:none; background:transparent; cursor:pointer; padding:0;" onclick="goHome()" title="Retour à l'accueil">
         <img src="photos/logo.png" alt="UM6P · EMINES" />
-      </div>
+      </button>
       <span class="brand-sep"></span>
       <span class="brand-name">Rover Mecanum · Bras 3 DDL</span>
     </div>
 
-    <nav class="top-nav">
-      <button id="btn-app-tip"  class="nav-btn active" data-mode="tipping" onclick="setAppMode('tipping')">1. Basculement</button>
-      <button id="btn-app-pred" class="nav-btn" data-mode="prediction" onclick="setAppMode('prediction')">2. Longueurs</button>
-      <button id="btn-app-mis"  class="nav-btn" data-mode="mission" onclick="setAppMode('mission')">3. Mission</button>
-      <span class="nav-sep" aria-hidden="true"></span>
-      <button id="btn-app-sim"  class="nav-btn" data-mode="simulation" onclick="setAppMode('simulation')">Bras (Banc)</button>
-      <button id="btn-app-hist" class="nav-btn" data-mode="history" onclick="setAppMode('history')">Historique <span id="hist-count" class="nav-cnt">0</span></button>
-    </nav>
-
     <div class="top-right">
+      <button id="btn-arduino-conn" class="arduino-pill" onclick="toggleArduinoConnection()" title="Connecter / déconnecter l'Arduino (WebSerial)">
+        <span id="arduino-dot">○</span>
+        <span id="arduino-label">Arduino : Simulé</span>
+      </button>
       <span id="global-cdc-pill" class="cdc-pill">● CDC OK</span>
       <button id="btn-save-top" class="btn-top" onclick="saveStudyToHistory('Étude manuelle')" title="Enregistrer l'étude complète dans l'historique">Sauver</button>
       <button class="btn-top" onclick="openReportModal()">Bilan</button>
-      <button id="btn-estop" class="btn-stop" onclick="toggleEmergencyStop()">STOP</button>
+      <button class="btn-top" onclick="openModal('modal-help')">Aide</button>
+      <button id="btn-estop" class="btn-stop" onclick="toggleEmergencyStop()" title="Arrêt d'urgence (Espace)">STOP</button>
     </div>
   </header>
 
+  <!-- NAVIGATION DES MODULES -->
+  <div id="module-nav">
+    <nav class="top-nav">
+      <button id="btn-app-tip"  class="nav-btn active" data-mode="tipping" onclick="setAppMode('tipping')">1. Étude de stabilité</button>
+      <button id="btn-app-pred" class="nav-btn" data-mode="prediction" onclick="setAppMode('prediction')">2. Dimensionnement</button>
+      <button id="btn-app-mis"  class="nav-btn" data-mode="mission" onclick="setAppMode('mission')">3. Mission &amp; suspension</button>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <button id="btn-app-sim"  class="nav-btn" data-mode="simulation" onclick="setAppMode('simulation')">4. Contrôle Bras</button>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <button id="btn-app-hist" class="nav-btn" data-mode="history" onclick="setAppMode('history')">5. Historique &amp; rapports <span id="hist-count" class="nav-cnt">0</span></button>
+    </nav>
+  </div>
+
   <div id="workspace">
-    <!-- VIEWPORT 3D -->
+    <!-- PANNEAU DE COMMANDE GAUCHE (MODULE CONTRÔLE BRAS) -->
+    <aside id="arm-cmd-panel">
+      <div id="view-simulation">
+        <section class="sec">
+          <div class="sec-head">
+            <span class="sec-title">Panneau de commande</span>
+            <span id="status-badge" class="badge badge-ok">NOMINAL</span>
+          </div>
+
+          <div class="seg">
+            <button id="btn-ctx-bench" class="active" onclick="setArmContext('bench')">Banc isolé</button>
+            <button id="btn-ctx-rover" onclick="setArmContext('rover')">Monté sur Rover</button>
+          </div>
+
+          <div class="seg">
+            <button id="tab-mgd" class="active" onclick="setSimMode('mgd')">Articulations (MGD)</button>
+            <button id="tab-mgi" onclick="setSimMode('mgi')">Effecteur (MGI)</button>
+          </div>
+
+          <div id="panel-mgd">
+            <div class="ctrl"><label>θ<sub>1</sub> Bras 1 (°)</label><input type="range" id="sl-t1" min="-55" max="75" step="0.1" value="10" oninput="onAngleInput('t1', this.value)"><input type="number" id="num-t1" step="0.1" value="10" oninput="onAngleInput('t1', this.value)"></div>
+            <div class="ctrl"><label>θ<sub>4</sub> Manivelle (°)</label><input type="range" id="sl-t4" min="-75" max="60" step="0.1" value="-22" oninput="onAngleInput('t4', this.value)"><input type="number" id="num-t4" step="0.1" value="-22" oninput="onAngleInput('t4', this.value)"></div>
+            <div class="ctrl"><label>θ<sub>3</sub> Poignet (°)</label><input type="range" id="sl-t3" min="-120" max="120" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"><input type="number" id="num-t3" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"></div>
+            <div class="ctrl"><label>Pince AX-12A</label><input type="range" id="sl-grip" min="10" max="26" step="1" value="18" oninput="onGripperInput(this.value)"><input type="number" id="num-grip" step="1" value="18" oninput="onGripperInput(this.value)"></div>
+          </div>
+
+          <div id="panel-mgi" style="display:none;">
+            <div class="ctrl"><label>x<sub>M</sub> Vert. (mm)</label><input type="range" id="sl-xm" min="-150" max="480" step="1" value="134" oninput="onTargetInput('xm', this.value)"><input type="number" id="num-xm" step="1" value="134" oninput="onTargetInput('xm', this.value)"></div>
+            <div class="ctrl"><label>y<sub>M</sub> Horiz. (mm)</label><input type="range" id="sl-ym" min="40" max="540" step="1" value="327" oninput="onTargetInput('ym', this.value)"><input type="number" id="num-ym" step="1" value="327" oninput="onTargetInput('ym', this.value)"></div>
+            <div class="ctrl"><label>φ Orient. (°)</label><input type="range" id="sl-phi" min="0" max="180" step="1" value="90" oninput="onTargetInput('phi', this.value)"><input type="number" id="num-phi" step="1" value="90" oninput="onTargetInput('phi', this.value)"></div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <div class="sec-head"><span class="sec-title">Poses prédéfinies</span></div>
+          <div class="btn-2" style="margin-bottom:6px;">
+            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="applyArmPreset('nominal')">Pose nominale</button>
+            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="applyArmPreset('folded')">Pose repliée</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="homeArmToLimitSwitches()">Initialiser sur butées (FC1 / FC2)</button>
+        </section>
+
+        <section class="sec">
+          <div class="sec-head"><span class="sec-title">Exécution &amp; Sécurité</span></div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <button class="btn btn-ghost motion-ctrl" onclick="previewArmCommand()">Prévisualiser (Simulation)</button>
+            <button id="btn-arm-exec" class="btn motion-ctrl" onclick="executeArmCommand()">Exécuter sur Arduino</button>
+            <button class="btn btn-stop" style="width:100%; padding:6px 10px;" onclick="stopArmMotion()">Arrêter le mouvement</button>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- ESPACE DE TRAVAIL (VIEWPORT 3D + VUE 2D SYNCHRONISÉE) -->
     <div id="viewport-wrap">
-      <div id="webgl-container"></div>
-      <div id="labels-layer"></div>
+      <div id="viewport-3d-pane">
+        <div id="webgl-container"></div>
+        <div id="labels-layer"></div>
+
+        <div id="arm-view-switch">
+          <button id="btn-sw-3d" class="vp-btn active" onclick="setArmWorkspaceView('3d')">Vue 3D</button>
+          <button id="btn-sw-2d" class="vp-btn" onclick="setArmWorkspaceView('2d')">Vue 2D</button>
+        </div>
 
       <!-- HUD FLOTTANT -->
       <div id="viewport-hud">
@@ -601,53 +975,63 @@
           <p style="margin-top:8px; color:#cbd5e1;">Rechargez la page une fois connecté.</p>
         </div>
       </div>
+      </div>
+
+      <!-- VUE 2D SYNCHRONISÉE (CONTRÔLE BRAS) -->
+      <div id="arm-2d-panel">
+        <div class="sec-head">
+          <span class="sec-title">Vue 2D synchronisée (X, Y)</span>
+          <span class="badge badge-ok" id="arm-2d-ctx-badge">BANC</span>
+        </div>
+        <canvas id="arm-ws-2d" class="chart" width="300" height="220" style="height:220px;"></canvas>
+        <div class="legend" style="margin-bottom:8px;">
+          <span><i class="sw" style="background:#2563eb;"></i>Atteignable</span>
+          <span><i class="sw" style="background:#dc2626;"></i>Châssis / Limites</span>
+          <span><i class="sw" style="background:#0f172a;"></i>Bras actuel</span>
+        </div>
+        <div class="sync-strip" id="arm-2d-limits" style="margin-bottom:0;">
+          Limites : θ₁ ∈ [<span id="lim-t1-min">-22</span>°, 75°] · θ₄ ∈ [-75°, <span id="lim-t4-max">16</span>°] · |θ₁+θ₄| ≤ 68°
+        </div>
+      </div>
     </div>
 
-    <!-- INSPECTEUR LATÉRAL -->
+    <!-- INSPECTEUR LATÉRAL DROIT -->
     <aside id="sidebar">
 
-      <!-- 4. BRAS 3 DDL (BANC ISOLÉ) -->
-      <div id="view-simulation" style="display:none;">
+      <!-- ÉTAT DU BRAS (AFFICHÉ EN MODE CONTRÔLE BRAS) -->
+      <div id="view-sim-state" style="display:none;">
         <section class="sec">
           <div class="sec-head">
-            <span class="sec-title">Banc Bras · Cinématique 3 DDL</span>
-            <span id="status-badge" class="badge badge-ok">NOMINAL</span>
+            <span class="sec-title">État du bras · Commandé vs Mesuré</span>
+            <span id="arm-meas-badge" class="badge badge-warn">SIMULÉ</span>
           </div>
-
-          <div class="sync-strip">Banc isolé : cinématique évaluée hors châssis rover.</div>
-
-          <div class="seg">
-            <button id="tab-mgd" class="active" onclick="setSimMode('mgd')">MGD (θ₁, θ₄, θ₃)</button>
-            <button id="tab-mgi" onclick="setSimMode('mgi')">MGI (xM, yM, φ)</button>
-          </div>
-
-          <div id="panel-mgd">
-            <div class="ctrl"><label>θ<sub>1</sub> Bras 1 (°)</label><input type="range" id="sl-t1" min="-55" max="75" step="0.1" value="10" oninput="onAngleInput('t1', this.value)"><input type="number" id="num-t1" step="0.1" value="10" oninput="onAngleInput('t1', this.value)"></div>
-            <div class="ctrl"><label>θ<sub>4</sub> Manivelle (°)</label><input type="range" id="sl-t4" min="-75" max="60" step="0.1" value="-22" oninput="onAngleInput('t4', this.value)"><input type="number" id="num-t4" step="0.1" value="-22" oninput="onAngleInput('t4', this.value)"></div>
-            <div class="ctrl"><label>θ<sub>3</sub> Poignet (°)</label><input type="range" id="sl-t3" min="-120" max="120" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"><input type="number" id="num-t3" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"></div>
-            <div class="ctrl"><label>Pince AX-12A</label><input type="range" id="sl-grip" min="10" max="26" step="1" value="18" oninput="onGripperInput(this.value)"><input type="number" id="num-grip" step="1" value="18" oninput="onGripperInput(this.value)"></div>
-            <div class="btn-2" style="margin-top:4px; margin-bottom:6px;">
-              <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="applyArmPreset('nominal')">Pose nominale</button>
-              <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="applyArmPreset('folded')">Pose repliée</button>
-            </div>
-            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="homeArmToLimitSwitches()">Initialiser sur butées (FC1 / FC2)</button>
-          </div>
-
-          <div id="panel-mgi" style="display:none;">
-            <div class="ctrl"><label>x<sub>M</sub> Vert. (mm)</label><input type="range" id="sl-xm" min="-150" max="480" step="1" value="134" oninput="onTargetInput('xm', this.value)"><input type="number" id="num-xm" step="1" value="134" oninput="onTargetInput('xm', this.value)"></div>
-            <div class="ctrl"><label>y<sub>M</sub> Horiz. (mm)</label><input type="range" id="sl-ym" min="40" max="540" step="1" value="327" oninput="onTargetInput('ym', this.value)"><input type="number" id="num-ym" step="1" value="327" oninput="onTargetInput('ym', this.value)"></div>
-            <div class="ctrl"><label>φ Orient. (°)</label><input type="range" id="sl-phi" min="0" max="180" step="1" value="90" oninput="onTargetInput('phi', this.value)"><input type="number" id="num-phi" step="1" value="90" oninput="onTargetInput('phi', this.value)"></div>
-          </div>
+          <table class="cmp-state-table">
+            <thead>
+              <tr><th>Axe</th><th>Commandé</th><th>Mesuré (Arduino)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>θ₁ Bras 1</td><td id="cmd-t1">10.0°</td><td id="meas-t1">—</td></tr>
+              <tr><td>θ₄ Manivelle</td><td id="cmd-t4">-22.0°</td><td id="meas-t4">—</td></tr>
+              <tr><td>θ₃ Poignet</td><td id="cmd-t3">-22.0°</td><td id="meas-t3">—</td></tr>
+              <tr><td>Pince AX-12A</td><td id="cmd-grip">18 mm</td><td id="meas-grip">—</td></tr>
+            </tbody>
+          </table>
+          <div class="sync-strip" id="arm-rx-age" style="margin-bottom:0;">Retour Arduino : non connecté (valeurs mesurées indisponibles).</div>
         </section>
 
         <section class="sec">
-          <div class="sec-head"><span class="sec-title">État effecteur M</span></div>
+          <div class="sec-head"><span class="sec-title">Cible &amp; Position effecteur M</span></div>
           <div class="kpi-grid" style="margin-bottom:0;">
             <div class="kpi"><div class="kpi-l">x<sub>M</sub> (vert. / O)</div><div id="out-xm" class="kpi-v">—</div></div>
             <div class="kpi"><div class="kpi-l">y<sub>M</sub> (horiz. / O)</div><div id="out-ym" class="kpi-v">—</div></div>
             <div class="kpi"><div class="kpi-l">φ orientation</div><div id="out-phi" class="kpi-v">—</div></div>
             <div class="kpi"><div class="kpi-l">Z<sub>sol</sub> (x<sub>M</sub> + h<sub>0</sub>)</div><div id="out-zsol" class="kpi-v">—</div></div>
           </div>
+        </section>
+
+        <section class="sec">
+          <div class="sec-head"><span class="sec-title">Alertes &amp; Limites</span></div>
+          <div id="arm-alerts-list" class="cdc-list"></div>
         </section>
       </div>
 
@@ -921,6 +1305,46 @@
     </aside>
   </div>
 
+  <!-- PANNEAU INFÉRIEUR (CONTRÔLE BRAS) -->
+  <section id="arm-bottom-panel">
+    <div class="bottom-head">
+      <div class="bottom-tabs">
+        <button id="btab-cmds" class="bottom-tab active" onclick="setBottomTab('cmds')">Historique des commandes</button>
+        <button id="btab-traj" class="bottom-tab" onclick="setBottomTab('traj')">Évolution de la trajectoire</button>
+        <button id="btab-diag" class="bottom-tab" onclick="setBottomTab('diag')">Diagnostic Arduino</button>
+      </div>
+      <button id="btn-bottom-collapse" class="btn-top" style="padding:2px 8px; font-size:10.5px;" onclick="toggleBottomPanel()">Réduire</button>
+    </div>
+    <div class="bottom-body">
+      <div id="bpanel-cmds" class="log-list"><div class="log-line">Aucune commande envoyée pour cette session.</div></div>
+      <div id="bpanel-traj" style="display:none;">
+        <canvas id="arm-traj-canvas" width="760" height="96" style="width:100%; height:96px; background:var(--subtle); border:1px solid var(--line); border-radius:5px; display:block;"></canvas>
+      </div>
+      <div id="bpanel-diag" class="log-list" style="display:none;">
+        <div class="log-line">Port série : prêt (WebSerial 115200 bauds) ou mode simulation locale.</div>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <!-- MODAL AIDE / GUIDE -->
+  <div id="modal-help" class="modal-bg" onclick="if(event.target===this) closeModal('modal-help')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Guide · Simulateur Rover &amp; Bras 3 DDL</h3>
+        <button class="btn-top" onclick="closeModal('modal-help')">✕</button>
+      </div>
+      <div class="diag" style="margin-top:0; margin-bottom:10px;">
+        <b>1. Étude de stabilité :</b> réglez les masses, le retrait d<sub>av</sub> et la pente pour vérifier K<sub>stab</sub> et les réactions aux 4 roues.<br>
+        <b>2. Dimensionnement :</b> optimisez L₁, L₂, L₃ pour couvrir la zone CDC 5×5 et valider le gabarit replié.<br>
+        <b>3. Mission &amp; suspension :</b> simulez le parcours complet ou pilotez au clavier (ZQSD).<br>
+        <b>4. Contrôle Bras :</b> commandez en MGD/MGI, comparez Commandé vs Mesuré et connectez un Arduino via WebSerial (115200 bauds).<br>
+        <b>Raccourci sécurité :</b> la touche <kbd>Espace</kbd> active ou lève l'arrêt d'urgence à tout moment.
+      </div>
+      <button class="btn" onclick="closeModal('modal-help')">Fermer</button>
+    </div>
+  </div>
+
   <!-- MODAL BILAN CDC -->
   <div id="modal-report" class="modal-bg" onclick="if(event.target===this) closeModal('modal-report')">
     <div class="modal">
@@ -982,6 +1406,16 @@ const state = {
   ui: { followCam: true, showLabels: true, showRepere: true, showCoG: true },
   appMode: "tipping",
   simMode: "mgd",
+  armContext: "bench",
+  armWorkspaceView: "3d",
+  arduino: {
+    connected: false, port: null, reader: null, writer: null, baudRate: 115200,
+    lastRxAt: null,
+    measured: { t1: null, t4: null, t3: null, grip: null },
+    cmdHistory: [],
+    trajHistory: [],
+    logs: [],
+  },
   t1: 10 * Math.PI / 180,
   t4: -22 * Math.PI / 180,
   t3: -22 * Math.PI / 180,
@@ -1177,6 +1611,10 @@ function checkPosePhysicalConstraints(t1, t4, t3, p, dAv, hRover, withRover) {
   return { ok: true, code: "OK", msg: "OK" };
 }
 
+function isArmMountedOnRover() {
+  return state.appMode === "simulation" ? (state.armContext === "rover") : (state.appMode !== "simulation");
+}
+
 function applyLimitSwitchConstraint(t1, t4, t3) {
   const p = state.params;
   const t1Lim = rad(p.t1Min), t1Max = rad(p.t1Max), t4Lim = rad(p.t4Max), t3Lim = rad(p.t3Max);
@@ -1190,7 +1628,7 @@ function applyLimitSwitchConstraint(t1, t4, t3) {
   if (t1 + t4 < -paraLim) { t4 = -paraLim - t1; chassisHit = true; }
   t3 = clamp(t3, -t3Lim, t3Lim);
 
-  const withRover = state.appMode !== "simulation";
+  const withRover = isArmMountedOnRover();
   if (state.appMode === "simulation" || state.appMode === "prediction" || state.appMode === "tipping") {
     const chk = checkPosePhysicalConstraints(t1, t4, t3, p, state.rover.dAv, state.rover.hRover, withRover);
     if (!chk.ok && (chk.code === "CHASSIS" || chk.code === "BASE" || chk.code === "SOL")) {
@@ -2131,7 +2569,7 @@ function rebuildRoverAndCDC() {
 }
 
 function syncRoverMountPosition() {
-  const rv = state.rover, isMounted = state.appMode !== "simulation";
+  const rv = state.rover, isMounted = isArmMountedOnRover();
   roverBodyGroup.visible = isMounted;
   cdcGroup.visible = (state.appMode === "prediction");
   tippingOverlayGroup.visible = isMounted && state.ui.showCoG;
@@ -3365,6 +3803,10 @@ function updateUI() {
     b.className = "badge " + cls; b.textContent = txt;
   }
   updateArmPose3D();
+  if (state.appMode === "simulation") {
+    updateArmStatePanel();
+    drawArm2DSync();
+  }
   if (state.appMode !== "simulation" && state.appMode !== "mission") updateTippingStudy();
 }
 
@@ -3386,7 +3828,19 @@ function setAppMode(mode) {
   state.appMode = mode; state.mission.playing = false; state.suspension.oscillating = false;
   updateMissionButtonsUI();
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
-  for (const [m, id] of [["simulation","view-simulation"],["prediction","view-prediction"],["tipping","view-tipping"],["mission","view-mission"],["history","view-history"]]) {
+  const isArm = mode === "simulation";
+  const ws = document.getElementById("workspace");
+  if (ws) ws.classList.toggle("arm-workspace", isArm);
+  const cmdPanel = document.getElementById("arm-cmd-panel");
+  if (cmdPanel) cmdPanel.style.display = isArm ? "flex" : "none";
+  const p2d = document.getElementById("arm-2d-panel");
+  if (p2d) p2d.style.display = isArm ? "flex" : "none";
+  const bPanel = document.getElementById("arm-bottom-panel");
+  if (bPanel) bPanel.style.display = isArm ? "flex" : "none";
+  const simState = document.getElementById("view-sim-state");
+  if (simState) simState.style.display = isArm ? "block" : "none";
+
+  for (const [m, id] of [["prediction","view-prediction"],["tipping","view-tipping"],["mission","view-mission"],["history","view-history"]]) {
     document.getElementById(id).style.display = mode === m ? "block" : "none";
   }
   const armDimsSec = document.getElementById("arm-dims-sec");
@@ -3406,7 +3860,7 @@ function setAppMode(mode) {
 
   syncRoverMountPosition(); syncOverlays();
   if (mode === "simulation") {
-    const chk = checkPosePhysicalConstraints(state.t1, state.t4, state.t3, state.params, state.rover.dAv, state.rover.hRover, false);
+    const chk = checkPosePhysicalConstraints(state.t1, state.t4, state.t3, state.params, state.rover.dAv, state.rover.hRover, state.armContext === "rover");
     if (!chk.ok) { state.t1 = rad(10); state.t4 = rad(-22); state.t3 = rad(-22); }
     for (const [k, r] of [["t1", state.t1], ["t4", state.t4], ["t3", state.t3]]) {
       document.getElementById("sl-" + k).value = deg(r); document.getElementById("num-" + k).value = deg(r).toFixed(1);
@@ -3419,6 +3873,7 @@ function setAppMode(mode) {
   else if (mode === "mission") { syncMissionArenaTarget(); updateMissionSyncStrip(); resetMission(); camera.position.set(-540, 540, 860); controls.target.set(160, 110, 0); controls.update(); }
   else if (mode === "history") { renderHistoryUI(); updateTippingStudy(); }
   updateArmPose3D();
+  requestAnimationFrame(handleResize);
 }
 
 function setSimMode(m) {
@@ -3721,7 +4176,333 @@ function resetSolidWorksPose() {
   setCameraPreset("iso"); updateUI();
 }
 
+function openModal(id) { document.getElementById(id).classList.add("open"); }
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function openSimulator(mode = "tipping") {
+  document.getElementById("page-home").style.display = "none";
+  document.getElementById("page-sim").style.display = "flex";
+  setAppMode(mode);
+  requestAnimationFrame(handleResize);
+}
+
+function goHome() {
+  document.getElementById("page-sim").style.display = "none";
+  document.getElementById("page-home").style.display = "flex";
+  updateHomeAvailability();
+}
+
+function updateHomeAvailability() {
+  const wg = document.getElementById("home-webgl-status");
+  if (wg) { wg.textContent = renderer ? "Prêt" : "Indisponible"; wg.className = renderer ? "c-ok" : "c-err"; }
+  const sr = document.getElementById("home-serial-status");
+  if (sr) {
+    const hasSerial = "serial" in navigator;
+    sr.textContent = state.arduino.connected ? "Connecté" : (hasSerial ? "WebSerial disponible" : "Mode simulation seul");
+    sr.className = state.arduino.connected ? "c-ok" : "";
+  }
+  const hs = document.getElementById("home-hist-status");
+  if (hs) hs.textContent = `${state.history.length} étude${state.history.length > 1 ? "s" : ""}`;
+}
+
+function setArmContext(ctx) {
+  state.armContext = ctx;
+  document.getElementById("btn-ctx-bench").classList.toggle("active", ctx === "bench");
+  document.getElementById("btn-ctx-rover").classList.toggle("active", ctx === "rover");
+  const b = document.getElementById("arm-2d-ctx-badge");
+  if (b) b.textContent = ctx === "rover" ? "SUR ROVER" : "BANC";
+  syncRoverMountPosition();
+  syncOverlays();
+  const l = applyLimitSwitchConstraint(state.t1, state.t4, state.t3);
+  state.t1 = l.t1; state.t4 = l.t4; state.t3 = l.t3; state.fc1Active = l.fc1; state.fc2Active = l.fc2;
+  updateUI();
+}
+
+function setArmWorkspaceView(view) {
+  state.armWorkspaceView = view;
+  const ws = document.getElementById("workspace");
+  if (ws) ws.classList.toggle("view-2d-only", view === "2d");
+  document.getElementById("btn-sw-3d").classList.toggle("active", view === "3d");
+  document.getElementById("btn-sw-2d").classList.toggle("active", view === "2d");
+  requestAnimationFrame(handleResize);
+}
+
+function toggleBottomPanel() {
+  const p = document.getElementById("arm-bottom-panel");
+  const b = document.getElementById("btn-bottom-collapse");
+  if (!p || !b) return;
+  const c = p.classList.toggle("collapsed");
+  b.textContent = c ? "Développer" : "Réduire";
+  requestAnimationFrame(handleResize);
+}
+
+function setBottomTab(tab) {
+  for (const k of ["cmds", "traj", "diag"]) {
+    document.getElementById("btab-" + k).classList.toggle("active", k === tab);
+    document.getElementById("bpanel-" + k).style.display = k === tab ? "block" : "none";
+  }
+  if (tab === "traj") drawArmTrajChart();
+}
+
+function appendArduinoLog(kind, text) {
+  const ts = new Date().toLocaleTimeString("fr-FR", { hour12: false });
+  state.arduino.logs.unshift({ ts, kind, text });
+  if (state.arduino.logs.length > 60) state.arduino.logs.pop();
+  const el = document.getElementById("bpanel-diag");
+  if (el) {
+    el.innerHTML = state.arduino.logs.map(l =>
+      `<div class="log-line">${l.ts} <span class="log-${l.kind}">[${l.kind.toUpperCase()}]</span> ${l.text}</div>`
+    ).join("");
+  }
+}
+
+function updateArduinoPill() {
+  const pill = document.getElementById("btn-arduino-conn");
+  const dot = document.getElementById("arduino-dot");
+  const lbl = document.getElementById("arduino-label");
+  if (!pill || !dot || !lbl) return;
+  pill.classList.toggle("connected", state.arduino.connected);
+  dot.textContent = state.arduino.connected ? "●" : "○";
+  lbl.textContent = state.arduino.connected ? "Arduino : Connecté" : "Arduino : Simulé";
+  updateArmStatePanel();
+}
+
+async function toggleArduinoConnection() {
+  if (state.arduino.connected) {
+    try {
+      if (state.arduino.reader) { await state.arduino.reader.cancel(); state.arduino.reader = null; }
+      if (state.arduino.writer) { state.arduino.writer.releaseLock(); state.arduino.writer = null; }
+      if (state.arduino.port) { await state.arduino.port.close(); state.arduino.port = null; }
+    } catch (_) {}
+    state.arduino.connected = false;
+    state.arduino.measured = { t1: null, t4: null, t3: null, grip: null };
+    appendArduinoLog("rx", "Port série fermé (retour mode simulation).");
+    updateArduinoPill();
+    return;
+  }
+  if (!("serial" in navigator)) {
+    appendArduinoLog("err", "WebSerial non supporté par ce navigateur (utilisez Chrome/Edge).");
+    setBottomTab("diag");
+    return;
+  }
+  try {
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: state.arduino.baudRate });
+    state.arduino.port = port;
+    state.arduino.connected = true;
+    state.arduino.writer = port.writable ? port.writable.getWriter() : null;
+    appendArduinoLog("rx", `Connecté sur port série (${state.arduino.baudRate} bauds).`);
+    updateArduinoPill();
+    readArduinoLoop(port);
+  } catch (err) {
+    appendArduinoLog("err", `Connexion série annulée ou impossible : ${err.message || err}`);
+  }
+}
+
+async function readArduinoLoop(port) {
+  const decoder = new TextDecoderStream();
+  port.readable.pipeTo(decoder.writable).catch(() => {});
+  const reader = decoder.readable.getReader();
+  state.arduino.reader = reader;
+  let buf = "";
+  try {
+    while (state.arduino.connected) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += value;
+      const lines = buf.split(/\r?\n/);
+      buf = lines.pop();
+      for (const line of lines) {
+        const s = line.trim();
+        if (!s) continue;
+        appendArduinoLog("rx", s);
+        const m1 = s.match(/T1:([-+]?\d+(?:\.\d+)?)/i), m4 = s.match(/T4:([-+]?\d+(?:\.\d+)?)/i),
+              m3 = s.match(/T3:([-+]?\d+(?:\.\d+)?)/i), mg = s.match(/G:([-+]?\d+(?:\.\d+)?)/i);
+        if (m1 || m4 || m3 || mg) {
+          if (m1) state.arduino.measured.t1 = parseFloat(m1[1]);
+          if (m4) state.arduino.measured.t4 = parseFloat(m4[1]);
+          if (m3) state.arduino.measured.t3 = parseFloat(m3[1]);
+          if (mg) state.arduino.measured.grip = parseFloat(mg[1]);
+          state.arduino.lastRxAt = Date.now();
+          updateArmStatePanel();
+        }
+      }
+    }
+  } catch (_) {}
+}
+
+function previewArmCommand() {
+  if (state.mission.estop) return;
+  updateUI();
+  appendArduinoLog("tx", `SIMU T1=${deg(state.t1).toFixed(1)}° T4=${deg(state.t4).toFixed(1)}° T3=${deg(state.t3).toFixed(1)}° G=${state.gripperHalfGap}mm`);
+}
+
+async function executeArmCommand() {
+  if (state.mission.estop || !state.mgiOk || state.chassisBlocked) return;
+  const t1d = deg(state.t1).toFixed(1), t4d = deg(state.t4).toFixed(1), t3d = deg(state.t3).toFixed(1), g = state.gripperHalfGap;
+  const cmdStr = `MOVE T1=${t1d} T4=${t4d} T3=${t3d} G=${g}`;
+  const ts = new Date().toLocaleTimeString("fr-FR", { hour12: false });
+  state.arduino.cmdHistory.unshift({ ts, cmd: cmdStr, mode: state.arduino.connected ? "ARDUINO" : "SIMU" });
+  if (state.arduino.cmdHistory.length > 40) state.arduino.cmdHistory.pop();
+  state.arduino.trajHistory.push({ t1: deg(state.t1), t4: deg(state.t4), t3: deg(state.t3) });
+  if (state.arduino.trajHistory.length > 80) state.arduino.trajHistory.shift();
+
+  const cmdEl = document.getElementById("bpanel-cmds");
+  if (cmdEl) {
+    cmdEl.innerHTML = state.arduino.cmdHistory.map(c =>
+      `<div class="log-line">${c.ts} <span class="log-tx">[${c.mode}]</span> ${c.cmd}</div>`
+    ).join("");
+  }
+  drawArmTrajChart();
+
+  if (state.arduino.connected && state.arduino.writer) {
+    try {
+      await state.arduino.writer.write(new TextEncoder().encode(cmdStr + "\n"));
+      appendArduinoLog("tx", cmdStr);
+    } catch (e) {
+      appendArduinoLog("err", `Échec envoi : ${e.message || e}`);
+    }
+  } else {
+    appendArduinoLog("tx", `${cmdStr} (mode simulé — aucune carte connectée)`);
+  }
+}
+
+async function stopArmMotion() {
+  graspAnim = null;
+  appendArduinoLog("err", "STOP mouvement bras");
+  if (state.arduino.connected && state.arduino.writer) {
+    try { await state.arduino.writer.write(new TextEncoder().encode("STOP\n")); } catch (_) {}
+  }
+}
+
+function updateArmStatePanel() {
+  const t1c = deg(state.t1), t4c = deg(state.t4), t3c = deg(state.t3), gc = state.gripperHalfGap;
+  const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  setTxt("cmd-t1", `${t1c.toFixed(1)}°`);
+  setTxt("cmd-t4", `${t4c.toFixed(1)}°`);
+  setTxt("cmd-t3", `${t3c.toFixed(1)}°`);
+  setTxt("cmd-grip", `${gc} mm`);
+
+  const m = state.arduino.measured;
+  const fmtMeas = (val, cmd, unit) => {
+    if (val === null || !state.arduino.connected) return "—";
+    const diff = Math.abs(val - cmd);
+    return diff > 2.0 ? `<span class="delta-warn">${val.toFixed(1)}${unit}</span>` : `${val.toFixed(1)}${unit}`;
+  };
+  const e1 = document.getElementById("meas-t1"); if (e1) e1.innerHTML = fmtMeas(m.t1, t1c, "°");
+  const e4 = document.getElementById("meas-t4"); if (e4) e4.innerHTML = fmtMeas(m.t4, t4c, "°");
+  const e3 = document.getElementById("meas-t3"); if (e3) e3.innerHTML = fmtMeas(m.t3, t3c, "°");
+  const eg = document.getElementById("meas-grip"); if (eg) eg.innerHTML = m.grip !== null && state.arduino.connected ? `${m.grip.toFixed(0)} mm` : "—";
+
+  const mb = document.getElementById("arm-meas-badge");
+  const rx = document.getElementById("arm-rx-age");
+  if (mb) {
+    mb.className = "badge " + (state.arduino.connected ? "badge-ok" : "badge-warn");
+    mb.textContent = state.arduino.connected ? "ARDUINO" : "SIMULÉ";
+  }
+  if (rx) {
+    rx.textContent = state.arduino.connected
+      ? (state.arduino.lastRxAt ? `Dernier retour série il y a ${((Date.now() - state.arduino.lastRxAt) / 1000).toFixed(1)} s.` : "Connecté — en attente de télémétrie Arduino.")
+      : "Retour Arduino : non connecté (valeurs mesurées indisponibles).";
+  }
+
+  const execBtn = document.getElementById("btn-arm-exec");
+  if (execBtn) execBtn.disabled = state.mission.estop || !state.mgiOk || state.chassisBlocked;
+
+  const alerts = [];
+  if (state.mission.estop) alerts.push({ ok: false, txt: "Arrêt d'urgence actif (Espace)" });
+  if (!state.mgiOk) alerts.push({ ok: false, txt: "Cible MGI hors portée géométrique" });
+  if (state.chassisBlocked) alerts.push({ ok: false, txt: "Collision châssis / table évitée" });
+  if (state.fc1Active) alerts.push({ ok: false, txt: "Butée fin de course FC1 atteinte" });
+  if (state.fc2Active) alerts.push({ ok: false, txt: "Butée fin de course FC2 atteinte" });
+  if (alerts.length === 0) alerts.push({ ok: true, txt: "Dans l'enveloppe · Aucune limite active" });
+
+  const alEl = document.getElementById("arm-alerts-list");
+  if (alEl) {
+    alEl.innerHTML = alerts.map(a =>
+      `<div class="cdc-item"><span>${a.txt}</span><span class="cdc-tag ${a.ok ? "badge-ok" : "badge-err"}">${a.ok ? "OK" : "LIMITE"}</span></div>`
+    ).join("");
+  }
+}
+
+function drawArm2DSync() {
+  const c = document.getElementById("arm-ws-2d");
+  if (!c) return;
+  const g = c.getContext("2d"), w = c.width, h = c.height, p = state.params;
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = "#f6f8fb"; g.fillRect(0, 0, w, h);
+
+  const ox = 56, oy = h - 38, sc = 0.42;
+  const toX = ym => ox + ym * sc, toY = xm => oy - (xm + p.h0) * sc;
+
+  // Grille 100 mm
+  g.strokeStyle = "#e2e8f0"; g.lineWidth = 1;
+  for (let mm = 0; mm <= 500; mm += 100) {
+    const px = ox + mm * sc; g.beginPath(); g.moveTo(px, 8); g.lineTo(px, oy); g.stroke();
+    const py = oy - mm * sc; if (py > 8) { g.beginPath(); g.moveTo(12, py); g.lineTo(w - 8, py); g.stroke(); }
+  }
+
+  // Enveloppe atteignable rapide
+  const withRover = isArmMountedOnRover();
+  for (let d1 = p.t1Min; d1 <= p.t1Max; d1 += 6) {
+    for (let d4 = p.t4Min; d4 <= p.t4Max; d4 += 6) {
+      if (Math.abs(d1 + d4) > 68) continue;
+      const pts = mgd3DDL(rad(d1), rad(d4), state.t3, p);
+      const ok = checkPosePhysicalConstraints(rad(d1), rad(d4), state.t3, p, state.rover.dAv, state.rover.hRover, withRover).ok;
+      g.fillStyle = ok ? "rgba(37, 99, 235, 0.25)" : "rgba(220, 38, 38, 0.16)";
+      g.fillRect(toX(pts.M.y) - 1.5, toY(pts.M.x) - 1.5, 3, 3);
+    }
+  }
+
+  // Châssis / Table
+  g.fillStyle = "rgba(15, 23, 42, 0.14)";
+  g.fillRect(10, oy, w - 20, h - oy);
+  if (withRover) {
+    g.fillStyle = "rgba(220, 38, 38, 0.12)";
+    g.fillRect(10, oy - 24, ox + state.rover.dAv * sc - 10, 24);
+  }
+
+  // Bras courant
+  const pts = mgd3DDL(state.t1, state.t4, state.t3, p);
+  g.strokeStyle = "#0f172a"; g.lineWidth = 2.5;
+  g.beginPath();
+  g.moveTo(toX(0), toY(0));
+  g.lineTo(toX(pts.A.y), toY(pts.A.x));
+  g.lineTo(toX(pts.B.y), toY(pts.B.x));
+  g.lineTo(toX(pts.M.y), toY(pts.M.x));
+  g.stroke();
+
+  g.fillStyle = "#dc2626";
+  g.beginPath(); g.arc(toX(pts.M.y), toY(pts.M.x), 4, 0, Math.PI * 2); g.fill();
+
+  const lt1 = document.getElementById("lim-t1-min"), lt4 = document.getElementById("lim-t4-max");
+  if (lt1) lt1.textContent = p.t1Min.toFixed(0);
+  if (lt4) lt4.textContent = p.t4Max.toFixed(0);
+}
+
+function drawArmTrajChart() {
+  const c = document.getElementById("arm-traj-canvas");
+  if (!c) return;
+  const g = c.getContext("2d"), w = c.width, h = c.height;
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = "#f6f8fb"; g.fillRect(0, 0, w, h);
+  const hist = state.arduino.trajHistory;
+  if (hist.length < 2) {
+    g.fillStyle = "#475569"; g.font = "11px IBM Plex Sans, sans-serif";
+    g.fillText("Exécutez au moins 2 commandes pour tracer l'évolution θ₁, θ₄, θ₃.", 12, 52);
+    return;
+  }
+  const plot = (key, col) => {
+    g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath();
+    hist.forEach((pt, idx) => {
+      const x = 10 + (idx / Math.max(1, hist.length - 1)) * (w - 20);
+      const y = h * 0.5 - (pt[key] / 120) * (h * 0.42);
+      if (idx === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    });
+    g.stroke();
+  };
+  plot("t1", "#2563eb"); plot("t4", "#059669"); plot("t3", "#d97706");
+}
 
 function openReportModal() {
   const s = computeStabilityAnalysis(), wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv);
@@ -3871,14 +4652,13 @@ function animate(now) {
   updateProjectedLabels();
 }
 
-// Initialisation : démarrage logique sur Étape 1 (Basculement & positionnement du bras)
+// Initialisation : page d'accueil prête + préparation de la scène 3D
 buildMissionArena();
 rebuildMechanicalAssembly();
 loadHistoryFromStorage();
 if (state.history.length === 0) saveStudyToHistory("Baseline CDC (Initial)", true);
-handleResize();
-setAppMode("tipping");
-updateUI();
+updateHomeAvailability();
+updateArduinoPill();
 animate(performance.now());
 </script>
 </body>
