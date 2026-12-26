@@ -109,6 +109,32 @@
       padding: 0 5px;
       border-radius: 999px;
     }
+    .nav-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--line);
+      margin: 0 3px;
+      align-self: center;
+      flex-shrink: 0;
+    }
+    .tip-sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      background: var(--surface);
+      padding: 10px 15px 8px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .tip-summary-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10.6px;
+      color: var(--ink-2);
+      margin-bottom: 7px;
+    }
 
     .top-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
     .cdc-pill {
@@ -452,8 +478,9 @@
       <button id="btn-app-tip"  class="nav-btn active" data-mode="tipping" onclick="setAppMode('tipping')">1. Basculement</button>
       <button id="btn-app-pred" class="nav-btn" data-mode="prediction" onclick="setAppMode('prediction')">2. Longueurs</button>
       <button id="btn-app-mis"  class="nav-btn" data-mode="mission" onclick="setAppMode('mission')">3. Mission</button>
-      <button id="btn-app-sim"  class="nav-btn" data-mode="simulation" onclick="setAppMode('simulation')">4. Bras</button>
-      <button id="btn-app-hist" class="nav-btn" data-mode="history" onclick="setAppMode('history')">5. Historique <span id="hist-count" class="nav-cnt">0</span></button>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <button id="btn-app-sim"  class="nav-btn" data-mode="simulation" onclick="setAppMode('simulation')">Bras (Banc)</button>
+      <button id="btn-app-hist" class="nav-btn" data-mode="history" onclick="setAppMode('history')">Historique <span id="hist-count" class="nav-cnt">0</span></button>
     </nav>
 
     <div class="top-right">
@@ -526,13 +553,15 @@
         </div>
       </div>
 
-      <!-- 1. BRAS 3 DDL -->
+      <!-- 4. BRAS 3 DDL (BANC ISOLÉ) -->
       <div id="view-simulation" style="display:none;">
         <section class="sec">
           <div class="sec-head">
-            <span class="sec-title">4 · Cinématique 3 DDL</span>
+            <span class="sec-title">Banc Bras · Cinématique 3 DDL</span>
             <span id="status-badge" class="badge badge-ok">NOMINAL</span>
           </div>
+
+          <div class="sync-strip">Banc isolé : cinématique évaluée hors châssis rover.</div>
 
           <div class="seg">
             <button id="tab-mgd" class="active" onclick="setSimMode('mgd')">MGD (θ₁, θ₄, θ₃)</button>
@@ -544,7 +573,11 @@
             <div class="ctrl"><label>θ<sub>4</sub> Manivelle (°)</label><input type="range" id="sl-t4" min="-75" max="60" step="0.1" value="-22" oninput="onAngleInput('t4', this.value)"><input type="number" id="num-t4" step="0.1" value="-22" oninput="onAngleInput('t4', this.value)"></div>
             <div class="ctrl"><label>θ<sub>3</sub> Poignet (°)</label><input type="range" id="sl-t3" min="-120" max="120" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"><input type="number" id="num-t3" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"></div>
             <div class="ctrl"><label>Pince AX-12A</label><input type="range" id="sl-grip" min="10" max="26" step="1" value="18" oninput="onGripperInput(this.value)"><input type="number" id="num-grip" step="1" value="18" oninput="onGripperInput(this.value)"></div>
-            <button class="btn btn-ghost btn-sm" style="width:100%; margin-top:4px;" onclick="homeArmToLimitSwitches()">🏠 Initialiser sur butées (FC1 / FC2)</button>
+            <div class="btn-2" style="margin-top:4px; margin-bottom:6px;">
+              <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="applyArmPreset('nominal')">Pose nominale</button>
+              <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="applyArmPreset('folded')">Pose repliée</button>
+            </div>
+            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="homeArmToLimitSwitches()">🏠 Initialiser sur butées (FC1 / FC2)</button>
           </div>
 
           <div id="panel-mgi" style="display:none;">
@@ -618,6 +651,18 @@
 
       <!-- 1. ÉTUDE DE BASCULEMENT & POSITIONNEMENT DU BRAS -->
       <div id="view-tipping">
+        <div class="tip-sticky-bar">
+          <div class="tip-summary-strip">
+            <span>Conformité CDC : <b id="tip-cdc-summary" class="c-ok">—</b></span>
+            <span>K<sub>stab</sub> : <b id="tip-kstab-mini">—</b></span>
+          </div>
+          <div class="seg" style="margin-bottom:0;">
+            <button id="tab-tip-params" class="active" onclick="setTippingSubTab('params')">Paramètres &amp; Scénarios</button>
+            <button id="tab-tip-results" onclick="setTippingSubTab('results')">Résultats &amp; CDC</button>
+          </div>
+        </div>
+
+        <div id="tip-panel-params">
         <section class="sec">
           <div class="sec-head">
             <span class="sec-title">1 · Masses (CDC ≤ 12 kg)</span>
@@ -668,7 +713,9 @@
           <button class="btn btn-ghost" style="margin-top:6px; width:100%;" onclick="startTippingMotion()">▶ Tester le mouvement sur la pente</button>
           <div id="tip-opt-out" class="diag" style="display:none;"></div>
         </section>
+        </div>
 
+        <div id="tip-panel-results" style="display:none;">
         <section class="sec">
           <div class="sec-head">
             <span class="sec-title">Étude dynamique du mouvement</span>
@@ -717,6 +764,7 @@
           <div class="sec-head"><span class="sec-title">Conformité &amp; Interférences</span></div>
           <div id="cdc-checklist" class="cdc-list"></div>
         </section>
+        </div>
       </div>
 
       <!-- 4. MISSION & SUSPENSION PIVOT -->
@@ -804,7 +852,7 @@
       </div>
 
       <!-- DIMENSIONS DU BRAS -->
-      <section class="sec" style="background:var(--subtle);">
+      <section id="arm-dims-sec" class="sec" style="background:var(--subtle);">
         <div class="sec-head" style="margin-bottom:8px;">
           <span class="sec-title">Dimensions du bras (mm)</span>
         </div>
@@ -2660,6 +2708,7 @@ function updateTippingStudy() {
   }
   setK("tip-cog-xy", `${stab.cog.x.toFixed(0)}, ${stab.cog.y.toFixed(0)} mm`);
   setK("tip-kstab", kTxt, kCol);
+  setK("tip-kstab-mini", kTxt, kCol);
   setK("tip-marg-av", `${stab.margAv >= 0 ? "+" : ""}${stab.margAv.toFixed(0)} mm`, stab.margAv > 30 ? "var(--ok)" : (stab.margAv > 0 ? "var(--warn)" : "var(--err)"));
   setK("tip-marg-ar", `${stab.margAr >= 0 ? "+" : ""}${stab.margAr.toFixed(0)} mm`, stab.margAr > 30 ? "var(--ok)" : (stab.margAr > 0 ? "var(--warn)" : "var(--err)"));
 
@@ -2766,6 +2815,12 @@ function updateCDCChecklist(stab, intf) {
   if (el) el.innerHTML = items.map(i => `<div class="cdc-item"><span>${i.l}</span><span class="cdc-tag ${i.ok ? 'badge-ok' : 'badge-err'}">${i.ok ? 'OK' : 'NON'}</span></div>`).join("");
 
   const allOk = items.every(i => i.ok);
+  const okCount = items.filter(i => i.ok).length;
+  const tipSum = document.getElementById("tip-cdc-summary");
+  if (tipSum) {
+    tipSum.textContent = allOk ? `${okCount}/${items.length} OK` : `${okCount}/${items.length} (${items.length - okCount} NON)`;
+    tipSum.className = allOk ? "c-ok" : "c-err";
+  }
   const pill = document.getElementById("global-cdc-pill");
   if (pill) { pill.className = "cdc-pill" + (allOk ? "" : " err"); pill.textContent = allOk ? "● CDC OK" : "▲ HORS CDC"; }
 }
@@ -3248,6 +3303,19 @@ function updateUI() {
   if (state.appMode !== "simulation" && state.appMode !== "mission") updateTippingStudy();
 }
 
+function setTippingSubTab(tab) {
+  const isParams = tab === "params";
+  const pParams = document.getElementById("tip-panel-params");
+  const pResults = document.getElementById("tip-panel-results");
+  const bParams = document.getElementById("tab-tip-params");
+  const bResults = document.getElementById("tab-tip-results");
+  if (pParams) pParams.style.display = isParams ? "block" : "none";
+  if (pResults) pResults.style.display = isParams ? "none" : "block";
+  if (bParams) bParams.classList.toggle("active", isParams);
+  if (bResults) bResults.classList.toggle("active", !isParams);
+  if (!isParams) drawTippingCurve2D();
+}
+
 function setAppMode(mode) {
   if (mode !== "tipping") tippingMotionAnim = null;
   state.appMode = mode; state.mission.playing = false; state.suspension.oscillating = false;
@@ -3256,6 +3324,8 @@ function setAppMode(mode) {
   for (const [m, id] of [["simulation","view-simulation"],["prediction","view-prediction"],["tipping","view-tipping"],["mission","view-mission"],["history","view-history"]]) {
     document.getElementById(id).style.display = mode === m ? "block" : "none";
   }
+  const armDimsSec = document.getElementById("arm-dims-sec");
+  if (armDimsSec) armDimsSec.style.display = mode === "history" ? "none" : "block";
   document.getElementById("hud-tipping").style.display = mode === "tipping" ? "block" : "none";
   document.getElementById("hud-mission").style.display = mode === "mission" ? "block" : "none";
   missionArenaGroup.visible = (mode === "mission");
