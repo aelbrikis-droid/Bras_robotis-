@@ -32,7 +32,6 @@
       --band-b: #fafbfd;
       --band-c: #eff3f8;
       --band-line: #cad0d9;
-      --band-shadow: #e6e7e9;
       --card: #ffffff;
       --panel: #ffffff;
       --title: Calibri, Carlito, "Segoe UI", sans-serif;
@@ -61,7 +60,6 @@
       --band-b: #131e35;
       --band-c: #16233d;
       --band-line: #3a4c76;
-      --band-shadow: #070c17;
       --card: #121c31;
       --panel: #141e33;
       --t-tip: #eab06a;
@@ -89,7 +87,6 @@
     .band-l { left: 0; } .band-r { right: 0; }
     .band svg { position: absolute; top: 0; width: calc(2400 * var(--u)); height: calc(180 * var(--u)); }
     .band-l svg { left: 0; } .band-r svg { right: 0; }
-    .band .shadow { fill: var(--band-shadow); }
     .band .edge { fill: none; stroke: var(--band-line); stroke-width: 3.2; }
 
     .brand { position: absolute; z-index: 2; left: calc(51 * var(--u)); top: calc(33 * var(--u)); display: flex; }
@@ -262,14 +259,12 @@
   <header>
     <div class="band band-l" aria-hidden="true"><svg viewBox="0 0 2400 180">
       <defs><linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="0" x2="956" y1="0" y2="0"><stop stop-color="var(--band-a)"/><stop offset="1" stop-color="var(--band-b)"/></linearGradient></defs>
-      <path class="shadow" d="M0 160V172H409L482 99V90z"/>
       <path fill="url(#gl)" d="M0 0V167.500H393Q407 167.500 416 155L448 109Q458 96 474 96H2400V0z"/>
       <path class="edge" d="M-5 167.500H393Q407 167.500 416 155L448 109Q458 96 474 96H2400"/>
     </svg></div>
     <!-- Repère de droite : x = 2400 correspond au bord droit de l'écran (1913 sur la maquette) -->
     <div class="band band-r" aria-hidden="true"><svg viewBox="0 0 2400 180">
       <defs><linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="1444" x2="2400" y1="0" y2="0"><stop stop-color="var(--band-b)"/><stop offset="1" stop-color="var(--band-c)"/></linearGradient></defs>
-      <path class="shadow" d="M1938 99L2012 172H2400V0H1938z"/>
       <path fill="url(#gr)" d="M0 0V96H1945Q1960 96 1969 108L2001 155Q2010 167.500 2024 167.500H2400V0z"/>
       <path class="edge" d="M0 96H1945Q1960 96 1969 108L2001 155Q2010 167.500 2024 167.500H2405"/>
     </svg></div>
