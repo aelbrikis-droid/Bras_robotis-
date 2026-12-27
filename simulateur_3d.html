@@ -1483,7 +1483,7 @@ function createBras1WithTabMesh(L1, width, thickness, woodMat) {
 }
 
 // Objet à saisir : la pince le prend à mi-hauteur
-const DEMI_SUPPORT = 32;
+const DEMI_SUPPORT = 32, PINCE_Z = -3.8;   // la pince est décalée de 3,8 mm du plan du bras (CAO)
 const hauteurSaisie = () => state.rover.objZPlat + state.rover.objH / 2;
 const pinceFermee = () => state.rover.objDia / 2 + 0.2;
 const pinceOuverte = () => clamp(state.rover.objDia / 2 + 5, 22, 26);
@@ -1809,8 +1809,8 @@ function rebuildRoverAndCDC() {
   cdcGroup.add(cdcBox);
 
   const objX = edgeX + rv.dir * rv.objD;
-  if (rv.objZPlat > 1) addMeshWithEdges(cdcGroup, new THREE.BoxGeometry(2 * DEMI_SUPPORT, rv.objZPlat, 2 * DEMI_SUPPORT), MAT_ROVER.platform).position.set(objX, rv.objZPlat / 2, rv.zLat);
-  const cyl = createTargetCylinderMesh(); cyl.position.set(objX, hauteurSaisie(), rv.zLat); cdcGroup.add(cyl);
+  if (rv.objZPlat > 1) addMeshWithEdges(cdcGroup, new THREE.BoxGeometry(2 * DEMI_SUPPORT, rv.objZPlat, 2 * DEMI_SUPPORT), MAT_ROVER.platform).position.set(objX, rv.objZPlat / 2, rv.zLat + rv.dir * PINCE_Z);
+  const cyl = createTargetCylinderMesh(); cyl.position.set(objX, hauteurSaisie(), rv.zLat + rv.dir * PINCE_Z); cdcGroup.add(cyl);
   syncRoverMountPosition();
   syncMissionArenaTarget();
 }
@@ -1947,7 +1947,7 @@ const ARENA_WALLS = [
 
 /** Support, objet encore en place et bac : le rover ne doit pas les toucher. */
 function obstaclesArene(avecObjet = !state.mission.carryingObj && !state.mission.depositedObj, avecBac = true) {
-  const rv = state.rover, l = [], carre = (x, d) => l.push({ x0: x - d, x1: x + d, z0: rv.zLat - d, z1: rv.zLat + d });
+  const rv = state.rover, l = [], carre = (x, d) => l.push({ x0: x - d, x1: x + d, z0: rv.zLat + PINCE_Z - d, z1: rv.zLat + PINCE_Z + d });
   if (rv.objZPlat > 1) carre(ARENA.objX, DEMI_SUPPORT); else if (avecObjet) carre(ARENA.objX, rv.objDia / 2);
   if (avecBac) carre(ARENA.depositX + 90, 76);
   return l;
@@ -2114,7 +2114,7 @@ function syncMissionArenaTarget() {
   if (!missionTargetGroup || !missionBinGroup) return;
   while (missionTargetGroup.children.length) missionTargetGroup.remove(missionTargetGroup.children[0]);
   const zPlat = state.rover.objZPlat;
-  const zLat = state.rover.zLat;
+  const zLat = state.rover.zLat + PINCE_Z;   // centré sur la pince
   if (zPlat > 1) {
     addMeshWithEdges(missionTargetGroup, new THREE.BoxGeometry(2 * DEMI_SUPPORT, zPlat, 2 * DEMI_SUPPORT), MAT_ROVER.platform)
       .position.set(ARENA.objX, ARENA.plateauY + zPlat / 2, zLat);
@@ -2204,7 +2204,7 @@ function posesMission() {
 /** Après la saisie : recule, se décale, dépasse le support puis revient devant le bac. Sans support, la voie est libre. */
 function trajetVersBac(v, xSaisie, xBac) {
   if (state.rover.objZPlat <= 1) return { x: lerp(xSaisie, xBac, smoothstep(v)), z: 0 };
-  const cote = state.rover.zLat + DEMI_SUPPORT + ROVER_GEO.wheelOuterHalfZ + 60;   // 60 mm entre les roues et le support
+  const cote = state.rover.zLat + PINCE_Z + DEMI_SUPPORT + ROVER_GEO.wheelOuterHalfZ + 60;   // 60 mm entre les roues et le support
   const pts = [[0, xSaisie, 0], [0.12, xSaisie - 120, 0], [0.34, xSaisie - 120, cote], [0.68, xBac - 100, cote], [0.90, xBac - 100, 0], [1, xBac, 0]];
   const i = Math.max(1, pts.findIndex(p => v <= p[0])), [a, b] = [pts[i - 1], pts[i]], s = smoothstep((v - a[0]) / (b[0] - a[0]));
   return { x: lerp(a[1], b[1], s), z: lerp(a[2], b[2], s) };
@@ -2962,7 +2962,7 @@ function updateArmPose3D() {
     linkBras2.position.set(vA.x, vA.y, 0); linkBras2.rotation.z = state.t4;
     linkBielle.position.set(vI.x, vI.y, 0); linkBielle.rotation.z = Math.PI / 2 - state.t1;
     linkManiv.position.set(0, p.h0, 0); linkManiv.rotation.z = state.t4 + Math.PI;
-    wristEffector.position.set(vB.x, vB.y, -3.8); wristEffector.rotation.z = state.t4 - state.t3;
+    wristEffector.position.set(vB.x, vB.y, PINCE_Z); wristEffector.rotation.z = state.t4 - state.t3;
     boltA.position.set(vA.x, vA.y, 0); boltJ.position.set(vJ.x, vJ.y, 0); boltI.position.set(vI.x, vI.y, 0);
   } else {
     linkBras1.position.set(0, p.h0, -8); linkBras1.rotation.z = Math.PI / 2 - state.t1;
