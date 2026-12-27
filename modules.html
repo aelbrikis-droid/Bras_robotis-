@@ -104,7 +104,7 @@
     [data-theme="dark"] .on-dark { display: block !important; }
 
     nav {
-      position: absolute; z-index: 2; top: calc(36 * var(--u)); left: calc(50vw - 215.5 * var(--u));
+      position: absolute; z-index: 2; top: calc(36 * var(--u)); left: calc(50vw - 414.5 * var(--u));
       display: flex; gap: calc(12.2 * var(--u));
     }
     nav > * {
@@ -122,6 +122,7 @@
     #nav-help { width: calc(96 * var(--u)); } #nav-config { width: calc(191 * var(--u)); }
     #nav-config svg { fill: #7186ab; stroke: none; }
     #nav-quit { width: calc(121 * var(--u)); gap: calc(4 * var(--u)); color: var(--red); border-color: var(--red-line); }
+    #btn-theme { width: calc(187 * var(--u)); }
     #nav-quit svg { width: calc(15 * var(--u)); }
 
     /* ===== Contenu ===== */
@@ -283,6 +284,7 @@
       <button id="nav-help" type="button">? Aide</button>
       <button id="nav-config" type="button"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 1h4l.6 3 1.700.7 2.600-1.700 2.800 2.800-1.700 2.600.7 1.700 3 .6v4l-3 .6-.7 1.700 1.700 2.600-2.800 2.800-2.600-1.700-1.700.7-.6 3h-4l-.6-3-1.700-.7-2.600 1.700-2.800-2.800 1.700-2.600-.7-1.700-3-.6v-4l3-.6.7-1.700-1.700-2.600 2.800-2.800 2.600 1.700 1.700-.7zM12 8.300a4 4 0 100 8 4 4 0 000-8z"/></svg>Configuration</button>
       <button id="nav-quit" type="button"><svg viewBox="0 0 15 15"><path d="M1.500 1.500l12 12M13.500 1.500l-12 12"/></svg>Quitter</button>
+      <button id="btn-theme" type="button"><span id="theme-icon" aria-hidden="true">🌙</span><span id="theme-label">Mode Sombre</span></button>
     </nav>
     <div class="schools">
       <img class="on-light" src="photos/logo-ecoles-transparent.png" alt="UM6P, University Mohammed VI Polytechnic · EMINES, School of Industrial Management" />
@@ -332,10 +334,20 @@
       document.querySelector(`input[name="theme"][value="${current}"]`).checked = true;
       $("dlg-config").showModal();
     };
-    document.querySelectorAll('input[name="theme"]').forEach(r => r.onchange = () => {
-      root.dataset.theme = r.value;
-      try { localStorage.setItem("eguard_theme", r.value); } catch (e) {}
-    });
+    // Le bouton du bandeau et la fenêtre Configuration règlent le même mode
+    function showTheme() {
+      const dark = root.dataset.theme === "dark";
+      $("theme-icon").textContent = dark ? "☀️" : "🌙";
+      $("theme-label").textContent = dark ? "Mode Clair" : "Mode Sombre";
+    }
+    function setTheme(theme) {
+      root.dataset.theme = theme;
+      try { localStorage.setItem("eguard_theme", theme); } catch (e) {}
+      showTheme();
+    }
+    $("btn-theme").onclick = () => setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+    document.querySelectorAll('input[name="theme"]').forEach(r => r.onchange = () => setTheme(r.value));
+    showTheme();
     document.querySelectorAll("dialog").forEach(d =>
       d.addEventListener("click", e => {
         const r = d.getBoundingClientRect();
