@@ -330,10 +330,7 @@
       </div>
       <div id="choix-vue" data-modes="tipping prediction simulation" role="group" aria-label="Choix de la vue">
         <button class="vp-btn" data-vue="3d" onclick="choisirVue('3d')">Vue 3D</button>
-        <button class="vp-btn" data-vue="2d" data-modes="tipping prediction" onclick="choisirVue('2d')">Vue 2D</button>
-        <button class="vp-btn" data-vue="2d" data-montage="bench" data-modes="simulation" onclick="choisirVue('2d','bench')">2D sans rover</button>
-        <button class="vp-btn" data-vue="2d" data-montage="rover" data-modes="simulation" onclick="choisirVue('2d','rover')">2D sur rover</button>
-        <button class="vp-btn" data-vue="duo" onclick="choisirVue('duo')">3D + 2D</button>
+        <button class="vp-btn" data-vue="2d" onclick="choisirVue('2d')">Vue 2D</button>
       </div>
       <button id="btn-estop" class="btn-stop" data-modes="mission simulation" onclick="toggleEmergencyStop()" title="Arrêt d'urgence (Espace)">STOP</button>
       </div>
@@ -433,7 +430,16 @@
       <section class="sec" data-modes="mission"><div class="sec-head"><span class="sec-title">Étude testée</span></div>
           <div id="mis-sync-strip" class="sync-strip"></div>
       </section>
-      <section class="sec" data-modes="mission"><div class="sec-head"><span class="sec-title">Test de la suspension</span><span id="bilan-susp-badge" class="badge badge-ok">—</span></div>
+      <section class="sec" data-modes="mission"><div class="sec-head"><span class="sec-title">Passage sur la bosse</span><span id="bilan-dyn-badge" class="badge badge-ok">—</span></div>
+          <canvas id="graphe-charge" class="chart" style="height:130px;" role="img" aria-label="Charge de la roue la moins appuyée pendant le passage de la bosse, à vitesse lente et normale"></canvas>
+          <p class="legende">Charge de la roue la moins appuyée (N) : <span style="white-space:nowrap"><span class="cle" style="background:#d97706"></span>lent</span> &nbsp;<span style="white-space:nowrap"><span class="cle" style="background:#2563eb"></span>normal</span>. À 0, une roue décolle.</p>
+          <ul id="bilan-dyn" class="bilan"></ul>
+          <details class="reglages-dyn"><summary>Réglages du calcul</summary>
+            <label>Raideur d'une roue (N/mm)<input type="number" id="num-raideur" min="5" max="500" step="5" value="40" onchange="reglerDynamique('raideur', this.value)"><small>Valeur supposée. Pour la mesurer : poser 2 kg (20 N) au-dessus d'une roue et diviser 20 par l'écrasement en mm.</small></label>
+            <label>Jeu de l'axe + flexion (mm)<input type="number" id="num-jeu-axe" min="0" max="10" step="0.1" value="1" onchange="reglerDynamique('jeuAxe', this.value)"><small>Valeur supposée. Pour la mesurer : pousser une roue avant vers le châssis à la main et noter son déplacement.</small></label>
+          </details>
+      </section>
+      <section class="sec" data-modes="mission"><div class="sec-head"><span class="sec-title">Contrôles de la suspension</span><span id="bilan-susp-badge" class="badge badge-ok">—</span></div>
           <canvas id="graphe-pivot" class="chart" style="height:120px;" role="img" aria-label="Angle du pivot demandé par le terrain sur les 5 étapes, avec les butées à 15 degrés"></canvas>
           <p class="legende">Angle du pivot sur les 5 étapes. Rouge : une roue est levée.</p>
           <ul id="bilan-susp" class="bilan"></ul>
@@ -588,9 +594,9 @@ const state = {
   mass: { mRover: 6.9, mArm: 1.8, mObjG: 100, slopePct: 15, brakeTorqueNm: 0.5, frictionMu: 0.6, moveDuration: 2.0 },
   tippingPriority: -1,
   gripperHalfGap: 18,
-  suspension: { benchMode: "off", bumpH: 0, oscillating: false, oscPhase: 0, alphaPivot: 0, wheelsOnGround: 4, pivotBloque: false },
+  suspension: { benchMode: "off", bumpH: 0, oscillating: false, oscPhase: 0, alphaPivot: 0, wheelsOnGround: 4, pivotBloque: false, raideur: 40, jeuAxe: 1, passage: null },
   mission: {
-    playing: false, step: 1, t: 0, tFin: 1, speedMult: 1.0, roverSpeedMs: 0.25,
+    playing: false, step: 1, t: 0, speedMult: 1.0, roverSpeedMs: 0.25,
     manualDrive: false, estop: false, batteryPct: 98.0, collectTimer: 0.0,
     carryingObj: false, depositedObj: false,
     pose: { x: -120, y: 0, z: 0, yaw: 0 },
@@ -891,7 +897,7 @@ function autoResolveInterferences() {
 // ============================================================================
 // 4. MOTEUR STATIQUE & QUASI-STATIQUE D'ÉTUDE DE BASCULEMENT (CoG CAO PHYSIQUE)
 // ============================================================================
-const roverCadCoG = { x: -24.4, y: 85.6, z: 0.0, volCm3: 4218.2, ready: false };
+const roverCadCoG = { x: -24.4, y: 85.6, z: 0.0, volCm3: 4218.2, ready: false, pieces: [] };
 
 // Densités physiques réelles (kg/m³) par pièce SolidWorks du Rover
 const ROVER_PART_DENSITY = {
@@ -1408,6 +1414,8 @@ function getOrBuildArticulatedRover() {
         const cW = mp.c.clone().applyMatrix4(worldMat);
         totW += w; totVolMm3 += mp.volMm3;
         gx += w * cW.x; gy += w * cW.y; gz += w * cW.z;
+        const essieuAvant = (idx <= 33 || idx === 69) && inst.p !== 15 && inst.p !== 16;   // tout ce qui tourne avec le pivot
+        roverCadCoG.pieces.push({ m: w, x: cW.x, y: cW.y, z: cW.z, av: essieuAvant });
       }
 
       if (idx === 33) wheelPivots.FR.inner.add(mesh);
@@ -2096,9 +2104,12 @@ function syncMissionArenaTarget() {
 // 7. SUSPENSION PIVOT AVANT & SÉQUENCEUR MISSION 5 ÉTAPES (SYNCHRONISÉ & SANS COLLISION)
 // ============================================================================
 function applyRoverSuspensionAndPose(x, z, yaw, customBump = null) {
+  return poserRover(x, z, yaw, equilibre(solSousRoues(x, z, yaw, customBump, state.appMode === "mission"),
+    { t1: state.t1, t4: state.t4, t3: state.t3, includeObj: state.mission.carryingObj }, state.suspension.pivotBloque), customBump);
+}
+/** Place le rover en 3D et affiche l'état de la suspension e (voir equilibre et simulerPassage). */
+function poserRover(x, z, yaw, e, customBump = null) {
   const art = getOrBuildArticulatedRover(), S = state.suspension;
-  const e = equilibre(solSousRoues(x, z, yaw, customBump, state.appMode === "mission"),
-    { t1: state.t1, t4: state.t4, t3: state.t3, includeObj: state.mission.carryingObj }, S.pivotBloque);
 
   roverWorldGroup.position.set(x, e.y, z);
   roverWorldGroup.rotation.set(e.roulis, yaw, e.tangage, "YXZ");
@@ -3021,7 +3032,7 @@ function placerCamera(position, cible) {
 function setAppMode(mode) {
   if (!TITRES[mode]) return;
   if (mode !== "tipping") tippingMotionAnim = null;
-  state.appMode = mode; state.mission.playing = false; state.suspension.oscillating = false;
+  state.appMode = mode; state.mission.playing = false; state.suspension.oscillating = false; state.suspension.passage = null;
   updateMissionButtonsUI();
   if (mode !== "simulation") quitterPilotage();
   graspAnim = null;
@@ -3201,12 +3212,12 @@ function toggleMissionPlayback() {
   state.mission.manualDrive = false; document.getElementById("kbd-hint").style.display = "none";
   const lancer = !state.mission.playing;
   if (lancer && state.suspension.benchMode !== "off") setSuspensionBench("off");
-  state.suspension.oscillating = false; state.mission.tFin = 1;
+  state.suspension.oscillating = false; state.suspension.passage = null;
   state.mission.playing = lancer; updateMissionButtonsUI();
 }
 
 function resetMission() {
-  state.mission.playing = false; state.mission.t = 0; state.mission.tFin = 1; state.mission.batteryPct = 98;
+  state.mission.playing = false; state.mission.t = 0; state.suspension.passage = null; state.mission.batteryPct = 98;
   Object.assign(state.mission.pose, { x: -120, z: 0, yaw: yawMission() });
   state.mission.wheelAngles = { fl: 0, fr: 0, rl: 0, rr: 0 };
   state.suspension.benchMode = "off"; state.suspension.bumpH = 0; state.suspension.oscillating = false;
@@ -3217,7 +3228,7 @@ function resetMission() {
 function jumpToMissionStep(s) {
   if (state.appMode !== "mission") setAppMode("mission");
   state.mission.manualDrive = false; document.getElementById("kbd-hint").style.display = "none";
-  state.mission.tFin = 1; state.mission.t = (MISSION_T0[s - 1] || 0) + 0.002;
+  state.suspension.passage = null; state.mission.t = (MISSION_T0[s - 1] || 0) + 0.002;
   const ms = computeMissionStateAtT(state.mission.t);
   applyMissionFrame(ms);
   const yB = getArenaGroundHeight(ms.x, ms.z);
@@ -3229,10 +3240,11 @@ function updateMissionButtonsUI() {
   const bm = document.getElementById("btn-manual-drive");
   if (bm) { bm.textContent = state.mission.manualDrive ? "Clavier ACTIF (désactiver)" : "Pilotage clavier (ZQSD)"; bm.className = "btn motion-ctrl " + (state.mission.manualDrive ? "btn-warn" : "btn-ghost"); }
   const bo = document.getElementById("btn-susp-osc"); if (bo) bo.textContent = state.suspension.oscillating ? "Arrêter" : "Oscillation ±12°";
+  document.getElementById("btn-test-susp").textContent = state.suspension.passage ? "Arrêter le test" : "Tester la suspension";
   const b = document.getElementById("mis-status-badge");
   if (b) {
     if (state.mission.estop) { b.className = "badge badge-err"; b.textContent = "STOP"; }
-    else if (state.mission.playing) { b.className = "badge badge-ok"; b.textContent = "EN COURS"; }
+    else if (state.mission.playing || state.suspension.passage) { b.className = "badge badge-ok"; b.textContent = "EN COURS"; }
     else if (state.mission.manualDrive) { b.className = "badge badge-warn"; b.textContent = "MANUEL"; }
     else { b.className = "badge badge-ok"; b.textContent = "PRÊT"; }
   }
@@ -3242,7 +3254,7 @@ function onMissionSpeedInput(val) { const v = parseFloat(val); if (!Number.isNaN
 function onRoverSpeedInput(val) { const v = parseFloat(val); if (!Number.isNaN(v)) { state.mission.roverSpeedMs = v; document.getElementById("sl-roverspeed").value = v; document.getElementById("num-roverspeed").value = v; } }
 
 function setSuspensionBench(mode) {
-  state.suspension.benchMode = mode; state.suspension.oscillating = false;
+  state.suspension.benchMode = mode; state.suspension.oscillating = false; state.suspension.passage = null;
   document.getElementById("btn-bump-off").classList.toggle("active", mode === "off");
   document.getElementById("btn-bump-fl").classList.toggle("active", mode === "fl");
   document.getElementById("btn-bump-fr").classList.toggle("active", mode === "fr");
@@ -3264,14 +3276,14 @@ function onBumpHeightInput(val) {
 function toggleSuspensionOscillation() {
   if (state.mission.estop) return;
   if (state.appMode !== "mission") setAppMode("mission");
-  state.mission.playing = false; state.suspension.oscillating = !state.suspension.oscillating;
+  state.mission.playing = false; state.suspension.passage = null; state.suspension.oscillating = !state.suspension.oscillating;
   if (state.suspension.oscillating) setCameraPreset("pivot"); else replacerRover();
   updateMissionButtonsUI();
 }
 
 function toggleManualDrive() {
   if (state.appMode !== "mission") setAppMode("mission");
-  state.mission.playing = false; state.mission.manualDrive = !state.mission.manualDrive;
+  state.mission.playing = false; state.suspension.passage = null; state.mission.manualDrive = !state.mission.manualDrive;
   document.getElementById("kbd-hint").style.display = state.mission.manualDrive ? "block" : "none";
   updateMissionButtonsUI();
 }
@@ -3293,7 +3305,7 @@ function appliquerUrgence(active) {
   if (state.mission.estop) {
     state.mission.playing = false;
     state.mission.manualDrive = false;
-    state.suspension.oscillating = false;
+    state.suspension.oscillating = false; state.suspension.passage = null;
     tippingMotionAnim = null;
     graspAnim = null;
     document.getElementById("kbd-hint").style.display = "none";
@@ -3450,10 +3462,9 @@ function animate(now) {
       state.mission.t = Math.min(1, state.mission.t + dt / (28.0 / Math.max(0.2, state.mission.speedMult)));
       state.mission.batteryPct = Math.max(82, state.mission.batteryPct - dt * 0.12);
       applyMissionFrame(computeMissionStateAtT(state.mission.t));
-      if (state.mission.t >= state.mission.tFin) {
-        const essai = state.mission.tFin < 1;
-        state.mission.playing = false; state.mission.tFin = 1; updateMissionButtonsUI();
-        if (essai) finEssaiSuspension(); else consigner(state.mission.depositedObj ? `Mission terminée, objet déposé · ${texteBilan(bilan.lignes).toLowerCase()}` : "Mission arrêtée : objet hors de portée du bras");
+      if (state.mission.t >= 1) {
+        state.mission.playing = false; updateMissionButtonsUI();
+        consigner(state.mission.depositedObj ? `Mission terminée, objet déposé · ${texteBilan(bilan.lignes).toLowerCase()}` : "Mission arrêtée : objet hors de portée du bras");
       }
     } else if (state.mission.manualDrive) {
       const vLin = state.mission.roverSpeedMs * 1500, vYaw = 1.4;
@@ -3488,6 +3499,8 @@ function animate(now) {
         const d = new THREE.Vector3(nx + 60, surf.yCenter + 125, nz).sub(controls.target).multiplyScalar(0.1);
         controls.target.add(d); camera.position.add(d);
       }
+    } else if (state.suspension.passage) {
+      avancerPassage(dt);
     } else if (state.suspension.oscillating) {
       state.suspension.oscPhase += dt * 2.2;
       const h = VOIE * Math.sin(rad(12.5)) * Math.sin(state.suspension.oscPhase);   // un cric soulève chaque roue avant à son tour
@@ -3506,7 +3519,8 @@ function animate(now) {
 // Initialisation : la dernière étude est reprise si elle existe
 initPilotage();
 initInterface();
-try { const v = localStorage.getItem("eguard_vue"); if (["2d", "duo"].includes(v)) vue.mode = v; } catch (e) {}
+reprendreReglagesDyn();
+try { const v = localStorage.getItem("eguard_vue"); if (v === "2d") vue.mode = v; } catch (e) {}
 const etudeGardee = chargerEtude();
 appliquerEtude(etudeGardee || etudeCourante());
 buildMissionArena();

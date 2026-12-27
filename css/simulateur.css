@@ -97,16 +97,9 @@ body { font: 400 13px/1.4 var(--sans); background: var(--bg); color: var(--ink);
 #labels-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 
 #vue-2d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; background: var(--champ); }
-.vue-2d #vue-2d, .vue-duo #vue-2d { display: block; }
+.vue-2d #vue-2d { display: block; }
 .vue-2d #webgl-container, .vue-2d #labels-layer, .vue-2d #viewport-tools { visibility: hidden; }
 .vue-2d #viewport-tools { display: none; }
-.vue-duo #webgl-container, .vue-duo #labels-layer { bottom: 52%; }
-.vue-duo #vue-2d { top: 48%; height: 52%; border-top: 1px solid var(--line); }
-#viewport-wrap { container-type: size; }
-@container (min-width: 900px) {
-  .vue-duo #webgl-container, .vue-duo #labels-layer { bottom: 0; right: 50%; }
-  .vue-duo #vue-2d { top: 0; left: 50%; width: 50%; height: 100%; border-top: 0; border-left: 1px solid var(--line); }
-}
 .tag3d { position: absolute; transform: translate(-50%, -50%); padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--verre); color: var(--ink); font: 500 11px/1.4 var(--mono); white-space: nowrap; user-select: none; }
 .tag-pivot { font-weight: 600; }
 .tag-wrist, .tag-axis-z { border-left: 3px solid #7c3aed; }
@@ -310,3 +303,7 @@ ol.etapes { padding-left: 17px; } ol.etapes > li { margin-bottom: 9px; }
 .bilan .ok i { background: var(--ok); } .bilan .warn i { background: var(--warn); } .bilan .err i { background: var(--err); }
 .bilan span { display: block; color: var(--ink-2); } .bilan b { color: var(--ink); } .bilan .err b { color: var(--err); }
 .bilan small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--ink-3); }
+.legende .cle { display: inline-block; width: 14px; height: 3px; margin: 0 4px 3px 0; border-radius: 2px; }
+.reglages-dyn { margin-top: 10px; }
+.reglages-dyn label { display: grid; grid-template-columns: 1fr 74px; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.reglages-dyn small { grid-column: 1/-1; font-size: 11.5px; color: var(--ink-3); }

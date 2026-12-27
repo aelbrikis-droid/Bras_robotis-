@@ -7,16 +7,15 @@ const vue = { mode: "3d", aRefaire: true };
 const MODULES_2D = ["tipping", "prediction", "simulation"];
 
 // ------------------------------------------------------------ choix de la vue
-function choisirVue(mode, montage = null) {
-  if (montage && montage !== state.armContext) { setArmContext(montage); if (state.armContext !== montage) return; }
+function choisirVue(mode) {
   vue.mode = mode;
   try { localStorage.setItem("eguard_vue", mode); } catch (e) {}
   majVue();
 }
 function majVue() {
   const m = MODULES_2D.includes(state.appMode) ? vue.mode : "3d", w = document.getElementById("viewport-wrap");
-  w.classList.toggle("vue-2d", m === "2d"); w.classList.toggle("vue-duo", m === "duo");
-  document.querySelectorAll("#choix-vue button[data-vue]").forEach(b => b.classList.toggle("active", b.dataset.vue === m && (!b.dataset.montage || b.dataset.montage === state.armContext)));
+  w.classList.toggle("vue-2d", m === "2d");
+  document.querySelectorAll("#choix-vue button[data-vue]").forEach(b => b.classList.toggle("active", b.dataset.vue === m));
   handleResize();
   if (dernierCadrage) placerCamera(...dernierCadrage);
   demander2D();
