@@ -592,7 +592,6 @@ const state = {
   // Coordonnées exactes des 2 galets fin de course extraites de Bras Prototype/Assemblage Bras Prototype.SLDASM
   fc1Roller: { x: -66.1, y: 33.6, r: 2.3 },
   fc2Roller: { x: -65.4, y: 33.6, r: 2.3 },
-  nuage: { sur: [], bloque: [] },   // points de l'espace de travail du module 2
   lastStability: null,
   lastDynamicStability: null,
   lastInterferences: [],
@@ -2605,8 +2604,9 @@ function recomputePredictionWorkspace() {
   }
   const dr = document.getElementById("pred-drange");
   if (dr) dr.textContent = yMax > yMin ? `[${(yMin - state.rover.dAv).toFixed(0)}, ${(yMax - state.rover.dAv).toFixed(0)}] mm` : "—";
-  state.nuage = { sur: s2, bloque: b2 }; demander2D();
+  demander2D();
   drawWorkspace2DMap(s2, b2);
+  viserObjet();
 }
 
 function drawWorkspace2DMap(safePts, blockedPts) {
@@ -3116,7 +3116,7 @@ function onObjectPlacementInput(which, val) {
   const v = parseFloat(val); if (Number.isNaN(v)) return;
   document.getElementById("sl-" + which).value = v; document.getElementById("num-" + which).value = v;
   if (which === "objd") state.rover.objD = v; else state.rover.objZPlat = v;
-  rebuildRoverAndCDC(); updateMissionSyncStrip();
+  rebuildRoverAndCDC(); updateMissionSyncStrip(); viserObjet();
 }
 
 function testCDCCorner(D, Z) { onObjectPlacementInput("objd", D); onObjectPlacementInput("objz", Z); simulateGraspObject(); }
