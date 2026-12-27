@@ -251,7 +251,7 @@ async function toggleArduinoConnection() {
     await port.open({ baudRate: a.baudRate });
     arreterLocal();
     Object.assign(a, { port, connected: true, writer: port.writable.getWriter() });
-    pilote.usbReference = false; pilote.direct = false; majDirect();
+    pilote.usbReference = false; pilote.usbFC = null; pilote.direct = false; majDirect();
     noter("rx", "USB direct ouvert"); majLiaison();
     lireUsb(port);
   } catch (e) { annoncer(`Connexion USB impossible : ${e.message}`, true); }
@@ -275,9 +275,9 @@ async function lireUsb(port) {
 function traiterLigneUsb(ligne) {
   if (!ligne) return;
   const c = {};
-  for (const m of ligne.matchAll(/\b(T1|T4|T3|G|R):([-+]?\d+(?:\.\d+)?)/g)) c[m[1]] = parseFloat(m[2]);
+  for (const m of ligne.matchAll(/\b(T1|T4|T3|G|R|F):([-+]?\d+(?:\.\d+)?)/g)) c[m[1]] = parseFloat(m[2]);
   if ("T1" in c && "T4" in c && "T3" in c) {
-    pilote.mesure = [c.T1, c.T4, c.T3, c.G ?? pilote.q[3]]; state.arduino.lastRxAt = Date.now();
+    pilote.mesure = [c.T1, c.T4, c.T3, c.G ?? pilote.q[3]]; state.arduino.lastRxAt = Date.now(); pilote.usbFC = c.F;
     const ref = c.R !== undefined ? c.R === 1 : true;
     if (ref !== pilote.usbReference) { pilote.usbReference = ref; if (ref) { pilote.q = [...pilote.mesure]; pilote.cmd = [...pilote.mesure]; rafraichirCommande(); } majLiaison(); }
     afficherPosition();
@@ -328,8 +328,9 @@ function afficherPosition() {
   if (!d || t - d.t > 0.06) { pilote.courbe.push({ t, q: [...q], c: [...pilote.q] }); while (pilote.courbe.length && t - pilote.courbe[0].t > 12) pilote.courbe.shift(); }
   if (state.appMode !== "simulation") return;
   state.t1 = rad(q[0]); state.t4 = rad(q[1]); state.t3 = rad(q[2]);
-  const fc = serveurPret() && pilote.etat ? pilote.etat.fc : (q[0] <= state.params.t1Min + 0.3 ? 1 : 0) | (q[1] >= state.params.t4Max - 0.3 ? 2 : 0);
-  state.fc1Active = !!(fc & 1); state.fc2Active = !!(fc & 2);
+  // État réel des capteurs si une carte est branchée, sinon contact calculé
+  const fc = serveurPret() && pilote.etat ? pilote.etat.fc : state.arduino.connected ? pilote.usbFC : null;
+  [state.fc1Active, state.fc2Active] = fc == null ? contactsFC(q[0], q[1]) : [!!(fc & 1), !!(fc & 2)];
   if (Math.abs(q[3] - state.gripperHalfGap) > 0.05) setGripperJawHalfGap(clamp(q[3], 8, 28));
   updateUI();
 }

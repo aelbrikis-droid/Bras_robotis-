@@ -1170,7 +1170,7 @@ const MAT = {
   gripper: new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35, metalness: 0.65 }),
   gripperTip: new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45, metalness: 0.2 }),
   swIdle: new THREE.MeshStandardMaterial({ color: 0x262c34, roughness: 0.5, metalness: 0.15 }),
-  swTrig: new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x7f1d1d, roughness: 0.4 }),
+  swTrig: new THREE.MeshStandardMaterial({ color: 0xff2020, emissive: 0xe01010, roughness: 0.4 }),
   edgeLine: new THREE.LineBasicMaterial({ color: 0x1c140d, transparent: true, opacity: 0.55 }),
   metalEdge: new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.40 }),
 };
@@ -1674,6 +1674,38 @@ function getSolidWorksArmMaterial(token) {
   return mat;
 }
 
+// Fins de course : gris au repos, allumés en rouge quand le bras appuie dessus (FC1 côté z < 0, FC2 côté z > 0)
+let boitiersFC = [], halosFC = [];
+/** Les deux capteurs sont dans la même pièce de la CAO : on range leurs triangles en deux groupes pour les colorer séparément. */
+function separerFinsDeCourse(mesh) {
+  const g = mesh.geometry, P = g.attributes.position, ix = g.index.array, l = [[], []];
+  for (let i = 0; i < ix.length; i += 3) l[P.getZ(ix[i]) < 0 ? 0 : 1].push(ix[i], ix[i + 1], ix[i + 2]);
+  g.setIndex([...l[0], ...l[1]]);
+  g.addGroup(0, l[0].length, 0); g.addGroup(l[0].length, l[1].length, 1);
+  mesh.material = [MAT.swIdle, MAT.swIdle]; boitiersFC.push(mesh);
+}
+/** Lueur rouge autour de chaque galet, visible même de loin. */
+function ajouterHalosFC() {
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const g = c.getContext("2d"), d = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+  d.addColorStop(0, "rgba(255,40,40,0.95)"); d.addColorStop(0.35, "rgba(255,30,30,0.5)"); d.addColorStop(1, "rgba(255,0,0,0)");
+  g.fillStyle = d; g.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(c);
+  halosFC = [[state.fc1Roller, -12], [state.fc2Roller, 11.7]].map(([r, z]) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
+    s.scale.set(48, 48, 1); s.position.set(r.x, r.y, z); s.visible = false; baseGroup.add(s); return s;
+  });
+}
+function afficherFinsDeCourse() {
+  // Dans le contrôle du bras, l'état vient de la carte ou de la position simulée (voir afficherPosition)
+  if (state.appMode !== "simulation") [state.fc1Active, state.fc2Active] = contactsFC(deg(state.t1), deg(state.t4));
+  const etats = [state.fc1Active, state.fc2Active], mat = etats.map(a => a ? MAT.swTrig : MAT.swIdle);
+  for (const m of boitiersFC) m.material = mat;
+  halosFC.forEach((h, i) => { h.visible = etats[i]; });
+}
+/** Le bras appuie-t-il sur FC1 (θ₁ mini) et FC2 (θ₄ maxi) ? */
+const contactsFC = (d1, d4) => [d1 <= state.params.t1Min + 0.3, d4 >= state.params.t4Max - 0.3];
+
 function buildSwSubmeshGroup(submeshes, opts = {}) {
   const grp = new THREE.Group();
   if (!submeshes) return grp;
@@ -1711,6 +1743,7 @@ function buildSwSubmeshGroup(submeshes, opts = {}) {
     geom.setIndex(new THREE.BufferAttribute(idxA, 1));
     geom.computeVertexNormals();
     const mesh = new THREE.Mesh(geom, getSolidWorksArmMaterial(sm.c));
+    if (sm.c === "sw_dark" || sm.c === "sw_red") separerFinsDeCourse(mesh);
     mesh.castShadow = true; mesh.receiveShadow = true;
     if (opts.addEdges && (sm.nT < 2500 || sm.c === "nema_stator" || sm.c === "nema_cap")) {
       mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom, 30), isWood ? MAT.edgeLine : MAT.metalEdge));
@@ -1727,6 +1760,7 @@ function rebuildMechanicalAssembly() {
   const swArm = window.BRAS_SOLIDWORKS_DATA;
 
   updatePhysicalStopAngles();
+  boitiersFC = []; ajouterHalosFC();
 
   if (swArm && swArm.groups) {
     usingSolidWorksArm = true;
@@ -2973,6 +3007,7 @@ function updateArmPose3D() {
     boltA.position.set(vA.x, vA.y, -4); boltJ.position.set(vJ.x, vJ.y, 4); boltI.position.set(vI.x, vI.y, 12);
   }
 
+  afficherFinsDeCourse();
   if (swFC1 && swFC2) {
     swFC1.userData.bodyMesh.material = state.fc1Active ? MAT.swTrig : MAT.swIdle;
     swFC2.userData.bodyMesh.material = state.fc2Active ? MAT.swTrig : MAT.swIdle;

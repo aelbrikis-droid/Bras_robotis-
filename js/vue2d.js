@@ -221,8 +221,11 @@ function dessinerSchema(c, complet) {
   rect(-p.h0, -p.h0 + 5, -130, 70, K.bois, K.trait);
   // ---- fin de course et moteurs
   const f = state.fc1Roller, bf = f.x > 0 ? 0 : -p.h0;
-  rect(bf + 5, bf + 25, -103, -73, K.moteur, K.bordNoir); rect(bf + 10, bf + 13, -113, -103, K.support); rect(bf + 17, bf + 20, -113, -103, K.support);
-  ligne([P(bf + 25, -96), P(bf + 28, -94), P(f.y - p.h0 - 2, f.x)], K.bordNoir, fin * 1.4); rond(P(f.y - p.h0, f.x), 3.2 * e, K.support, K.bordNoir);
+  const contacts = [state.fc1Active && "FC1", state.fc2Active && "FC2"].filter(Boolean), allume = contacts.length > 0;   // vus de profil, les deux capteurs se superposent
+  if (allume) { g.globalAlpha = 0.25; rond(P(bf + 18, -86), 34 * e, "#ff2020"); g.globalAlpha = 1; }
+  rect(bf + 5, bf + 25, -103, -73, allume ? "#ff2020" : K.moteur, K.bordNoir); rect(bf + 10, bf + 13, -113, -103, K.support); rect(bf + 17, bf + 20, -113, -103, K.support);
+  ligne([P(bf + 25, -96), P(bf + 28, -94), P(f.y - p.h0 - 2, f.x)], K.bordNoir, fin * 1.4); rond(P(f.y - p.h0, f.x), 3.2 * e, allume ? "#ff2020" : K.support, K.bordNoir);
+  if (allume && complet) { const o = P(bf + 40, -128); texte(contacts.join(" + "), o[0], o[1], K.err, "700 13px Roboto, sans-serif"); }
   rect(-p.h0 + 5, -21, -26, 26, K.support, K.trait); rect(-21, 21, -21, 21, K.moteur, K.bordNoir);
   for (const a of [-15.5, 15.5]) for (const b of [-15.5, 15.5]) rond(P(a, b), 2.2 * e, K.support);
 
