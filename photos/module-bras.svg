@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" fill="none" stroke="#54479b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="100" cy="100" r="96.500" fill="#ebe8f8" stroke="#6259a6" stroke-width="5.500"/>
+<path d="M112.5 122L110 142H140L137.5 122z" fill="#9d8fdc"/>
+<path d="M101 151V147Q101 141 107 141H143Q149 141 149 147V151z" fill="#9d8fdc"/>
+<path d="M125.0 122.0L95.0 83.0" stroke="#54479b" stroke-width="15.6" stroke-linecap="butt"/><path d="M125.0 122.0L95.0 83.0" stroke="#bcaef0" stroke-width="11" stroke-linecap="butt"/><path d="M122.9 123.6L92.9 84.6" stroke="#dcd3fb" stroke-width="5.5" stroke-linecap="butt"/>
+<path d="M95.0 83.0L127.0 54.0" stroke="#54479b" stroke-width="14.6" stroke-linecap="butt"/><path d="M95.0 83.0L127.0 54.0" stroke="#bcaef0" stroke-width="10" stroke-linecap="butt"/><path d="M93.4 81.2L125.4 52.2" stroke="#dcd3fb" stroke-width="5.0" stroke-linecap="butt"/>
+<path d="M127.0 54.0L151.0 75.0" stroke="#54479b" stroke-width="13.6" stroke-linecap="butt"/><path d="M127.0 54.0L151.0 75.0" stroke="#bcaef0" stroke-width="9" stroke-linecap="butt"/><path d="M128.4 52.4L152.4 73.4" stroke="#dcd3fb" stroke-width="4.5" stroke-linecap="butt"/>
+<g transform="translate(151 75) rotate(30) scale(.84)"><path d="M2 -4C7 -14 19 -14 27 -5.500L22 -1.500C16 -7 10 -6 9 0C10 6 16 7 22 1.500L27 5.500C19 14 7 14 2 4z" fill="#9d8fdc"/><circle r="5.500" fill="#dcd3fb"/></g>
+<circle cx="125" cy="122" r="12.6" fill="#dcd3fb"/><circle cx="125" cy="122" r="6.8" fill="#9d8fdc"/>
+<circle cx="95" cy="83" r="10.6" fill="#dcd3fb"/><circle cx="95" cy="83" r="5.7" fill="#9d8fdc"/>
+<circle cx="127" cy="54" r="9.4" fill="#dcd3fb"/><circle cx="127" cy="54" r="5.1" fill="#9d8fdc"/>
+<path d="M51 90Q60.500 79 71 90M55.500 94Q60.500 88.500 66.500 94" stroke-width="2"/>
+<path d="M54 114Q55 109 59 108.500L58.500 102H63L62.500 108.500Q67 109 68 114z" fill="#9d8fdc"/><circle cx="60.700" cy="99" r="4.600" fill="#9d8fdc"/>
+<path d="M45 113.500Q50 112.500 54 115H68Q72 112.500 77 113.500Q84 115 86 123L90 143Q90.500 152 83 152Q78 152 75 146L70.500 140H51.500L47 146Q44 152 39 152Q31.500 152 32 143L36 123Q38 115 45 113.500z" fill="#9d8fdc"/>
+<path d="M44.500 121H49V125H53V129.500H49V133.500H44.500V129.500H40.500V125H44.500z" fill="#dcd3fb" stroke-width="1.800"/>
+<g fill="#54479b" stroke="none"><circle cx="74.500" cy="121.500" r="2.300"/><circle cx="69.500" cy="126.500" r="2.300"/><circle cx="79.500" cy="126.500" r="2.300"/><circle cx="74.500" cy="131.500" r="2.300"/><circle cx="59" cy="133" r="1.500"/><circle cx="63.500" cy="133" r="1.500"/></g>
+</svg>
