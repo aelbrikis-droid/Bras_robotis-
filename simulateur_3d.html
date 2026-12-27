@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UM6P · EMINES — Simulateur Rover Mecanum &amp; Bras 3 DDL</title>
+  <script>
+    // Le module à ouvrir est donné par l'adresse (ex. simulateur_3d.html#mission).
+    // Sans module, on passe par la page de choix.
+    if (!["tipping", "prediction", "mission", "simulation", "history"].includes(location.hash.slice(1))) location.replace("modules.html");
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -48,11 +53,12 @@
     }
 
     /* ===== PAGE ACCUEIL ===== */
+    /* Remplacée par modules.html */
     #page-home {
       flex: 1;
       overflow-y: auto;
       background: var(--bg);
-      display: flex;
+      display: none;
       flex-direction: column;
     }
     .home-header {
@@ -817,7 +823,7 @@
   <!-- BARRE SUPÉRIEURE -->
   <header id="topbar">
     <div class="brand">
-      <button class="logo-frame" style="border:none; background:transparent; cursor:pointer; padding:0;" onclick="goHome()" title="Retour à l'accueil">
+      <button class="logo-frame" style="border:none; background:transparent; cursor:pointer; padding:0;" onclick="goHome()" title="Retour au choix du module">
         <img src="photos/logo.png" alt="UM6P · EMINES" />
       </button>
       <span class="brand-sep"></span>
@@ -4187,9 +4193,7 @@ function openSimulator(mode = "tipping") {
 }
 
 function goHome() {
-  document.getElementById("page-sim").style.display = "none";
-  document.getElementById("page-home").style.display = "flex";
-  updateHomeAvailability();
+  location.href = "modules.html";
 }
 
 function updateHomeAvailability() {
@@ -4659,6 +4663,8 @@ loadHistoryFromStorage();
 if (state.history.length === 0) saveStudyToHistory("Baseline CDC (Initial)", true);
 updateHomeAvailability();
 updateArduinoPill();
+openSimulator(location.hash.slice(1) || "tipping");
+window.addEventListener("hashchange", () => setAppMode(location.hash.slice(1)));
 animate(performance.now());
 </script>
 </body>

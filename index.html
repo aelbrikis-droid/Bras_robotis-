@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>E-GUARD — Rover d'intervention</title>
-  <link rel="icon" href="photos/logo%20E-Guard.jpeg" />
+  <link rel="icon" href="photos/logo-eguard-transparent.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500&family=Carlito:wght@400;700&display=swap" rel="stylesheet" />
@@ -125,11 +125,8 @@
 
     /* ===== En-tête ===== */
     .brand { position: absolute; z-index: 2; left: calc(29 * var(--u)); top: calc(12 * var(--u)); display: flex; }
-    /* Les logos ont de larges marges : on cadre l'image sur sa partie utile */
-    .crop { position: relative; overflow: hidden; flex-shrink: 0; }
-    .crop img { position: absolute; max-width: none; }
-    .crop-eguard { width: calc(152 * var(--u)); height: calc(123 * var(--u)); }
-    .crop-eguard img { width: calc(181.8 * var(--u)); left: calc(-16.2 * var(--u)); top: calc(-11.6 * var(--u)); }
+    .brand img { width: calc(152 * var(--u)); height: calc(121.4 * var(--u)); }
+    [data-theme="dark"] .brand img { filter: brightness(1.75); }
     .brand-text { margin-left: calc(12 * var(--u)); padding-top: calc(11 * var(--u)); line-height: 1; white-space: nowrap; }
     .brand-text strong { display: block; font-size: calc(48 * var(--u)); color: var(--navy); }
     .brand-text span { display: block; margin-top: calc(-1 * var(--u)); font-size: calc(22.5 * var(--u)); color: var(--red); }
@@ -150,11 +147,10 @@
     }
     #theme-icon { font-size: calc(28 * var(--u)); }
     #btn-theme:hover { background: var(--btn-hover); }
-    .crop-schools { width: calc(352 * var(--u)); height: calc(106 * var(--u)); }
-    .crop-schools img { width: calc(825.6 * var(--u)); left: calc(-237.5 * var(--u)); top: calc(-150.5 * var(--u)); }
-    /* Logos sombres : pastille blanche pour rester lisibles sur fond sombre */
-    [data-theme="dark"] .crop { background: #fff; border-radius: calc(12 * var(--u)); box-shadow: 0 0 0 calc(8 * var(--u)) #fff; }
-    [data-theme="dark"] .brand-text { margin-left: calc(24 * var(--u)); }
+    .schools img { display: block; width: calc(349 * var(--u)); height: auto; }
+    /* Deux versions du logo des écoles : textes foncés ou textes blancs */
+    .on-dark, [data-theme="dark"] .on-light { display: none !important; }
+    [data-theme="dark"] .on-dark { display: block !important; }
 
     footer {
       position: absolute; z-index: 2; left: calc(14 * var(--u)); bottom: calc(5 * var(--u));
@@ -217,12 +213,15 @@
   </svg>
   <header>
     <div class="brand">
-      <div class="crop crop-eguard"><img src="photos/logo%20E-Guard.jpeg" alt="Logo E-GUARD" /></div>
+      <img src="photos/logo-eguard-transparent.png" alt="Logo E-GUARD" />
       <div class="brand-text"><strong>E-GUARD</strong><span>Rover d'intervention</span></div>
     </div>
     <div class="head-right">
       <button id="btn-theme" type="button"><span id="theme-icon" aria-hidden="true">🌙</span><span id="theme-label">Mode Sombre</span></button>
-      <div class="crop crop-schools"><img src="photos/logo.png" alt="UM6P, University Mohammed VI Polytechnic · EMINES, School of Industrial Management" /></div>
+      <div class="schools">
+        <img class="on-light" src="photos/logo-ecoles-transparent.png" alt="UM6P, University Mohammed VI Polytechnic · EMINES, School of Industrial Management" />
+        <img class="on-dark" src="photos/logo-ecoles-sombre.png" alt="UM6P, University Mohammed VI Polytechnic · EMINES, School of Industrial Management" />
+      </div>
     </div>
   </header>
 
@@ -231,7 +230,7 @@
     <h1>E-GUARD</h1>
     <p class="tagline">Rover d'intervention</p>
 
-    <a class="btn-start" href="simulateur_3d.html">
+    <a class="btn-start" href="modules.html">
       <svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="#fff" fill-opacity="0.25"/><path d="M14 13.5v19L33 23z" fill="#fff"/></svg>
       <span>COMMENCER</span>
     </a>
@@ -259,7 +258,7 @@
 
   <dialog id="dlg-help" aria-labelledby="help-title">
     <h2 id="help-title">Aide</h2>
-    <p>Cliquez sur <strong>COMMENCER</strong> pour ouvrir le simulateur, puis choisissez un module :</p>
+    <p>Cliquez sur <strong>COMMENCER</strong> puis choisissez un module :</p>
     <ul>
       <li><strong>1. Étude de stabilité :</strong> masses, pente et réactions aux 4 roues.</li>
       <li><strong>2. Dimensionnement :</strong> longueurs L₁, L₂, L₃ du bras.</li>
