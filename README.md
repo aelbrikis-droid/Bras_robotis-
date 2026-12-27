@@ -17,6 +17,8 @@ Le volume bleu dans la vue 3D montre où la pince peut aller : foncé avec l'ori
 
 Les boutons sous la vue donnent la 3D, la 2D ou les deux. La 2D montre le rover et le bras de profil, aux cotes de la CAO, avec le paramétrage du rapport : x vers le haut, y vers la gauche, angles θ₁ à θ₄. La zone bleue est l'espace atteignable ; dans le dimensionnement, les points de la zone cible sont verts si la pince peut y saisir l'objet, rouges sinon. Dans le contrôle du bras, cliquer dans la vue 2D place la cible, et changer entre « sans rover » et « sur rover » change aussi le montage pris en compte pour les collisions.
 
+Dans la mission, le rover avance toujours du côté du bras. « Tester la suspension » le fait passer sur la bosse de la rampe, et le bilan à droite liste chaque point : contact des roues, angle du pivot, charge par roue, jeux et garde au sol. « Simuler pivot bloqué » montre ce qui se passe si le pivot ne tourne plus. C'est un calcul statique : les chocs, la vitesse et la flexion des pièces ne sont pas pris en compte.
+
 ## Préparer l'Arduino
 
 Le programme est `arduino/bras_eguard/bras_eguard.ino`. Les réglages sont en haut du fichier et **doivent être vérifiés sur votre montage** :

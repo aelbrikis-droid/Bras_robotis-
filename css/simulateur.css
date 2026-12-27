@@ -300,3 +300,13 @@ ol.etapes { padding-left: 17px; } ol.etapes > li { margin-bottom: 9px; }
   #page-sim, .modal .btn-2, .modal .btn-top { display: none !important; }
   .modal-bg.open { position: static; background: none; } .modal { border: 0; }
 }
+
+/* Bilan de mission et de suspension */
+.legende { margin: 0 0 8px; font-size: 11.5px; color: var(--ink-3); }
+.bilan { margin: 0; padding: 0; list-style: none; }
+.bilan li { display: flex; gap: 9px; padding: 7px 0; border-top: 1px solid var(--line-soft); font-size: 12px; }
+.bilan li:first-child { border-top: 0; }
+.bilan i { flex: none; width: 17px; height: 17px; border-radius: 50%; font: 700 11px/17px var(--sans); text-align: center; color: var(--surface); background: var(--ink-3); }
+.bilan .ok i { background: var(--ok); } .bilan .warn i { background: var(--warn); } .bilan .err i { background: var(--err); }
+.bilan span { display: block; color: var(--ink-2); } .bilan b { color: var(--ink); } .bilan .err b { color: var(--err); }
+.bilan small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--ink-3); }
