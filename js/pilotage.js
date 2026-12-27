@@ -227,10 +227,6 @@ function majLiaison() {
   el("btn-usb").textContent = usb ? "Fermer l'USB direct" : "USB direct, sans serveur";
   const sans = reel && !(usb ? pilote.usbReference : e && e.reference);
   el("alerte-origine").style.display = sans && !(e && e.origine) ? "flex" : "none";
-  const pill = el("btn-arduino-conn");
-  pill.classList.toggle("connected", reel);
-  el("arduino-dot").textContent = reel || pret ? "●" : "○";
-  el("arduino-label").textContent = reel ? "Arduino connecté" : pret ? "Serveur · bras virtuel" : "Simulation locale";
   const mb = el("arm-meas-badge");
   mb.className = "badge " + (reel ? "badge-ok" : "badge-warn");
   mb.textContent = reel ? "ARDUINO" : "VIRTUEL";
@@ -375,7 +371,7 @@ function rafraichirCommande() {
   t.textContent = pilote.cible.ok ? "● Atteignable" : `▲ ${pilote.cible.texte}`;
   t.className = "cible-etat " + (pilote.cible.ok ? "c-ok" : "c-err");
   el("btn-aller").disabled = !pilote.cible.ok;
-  majFantome(); tracerTrajet(); demanderEspace(); updateArmPose3D(); dessinerVue2D();
+  majFantome(); tracerTrajet(); demanderEspace(); updateArmPose3D(); demander2D();
 }
 /** Après un réglage : suit en direct si l'option est active. */
 function suivreCommande() {
@@ -518,7 +514,7 @@ function listerPoints() {
   el("liste-points").innerHTML = pilote.points.length ? `<table class="points"><thead><tr><th>#</th><th>x<sub>M</sub></th><th>y<sub>M</sub></th><th>φ°</th><th>Pince</th><th>Pause</th><th></th></tr></thead><tbody>` +
     pilote.points.map((p, i) => `<tr id="pt-${i}"><td>${i + 1}</td><td>${champ(p, i, "xm")}</td><td>${champ(p, i, "ym")}</td><td>${champ(p, i, "phi", "auto")}</td><td>${champ(p, i, "pince")}</td><td>${champ(p, i, "pause")}</td><td class="pt-act"><button title="Monter" aria-label="Monter" onclick="deplacerPoint(${i},-1)">↑</button><button title="Supprimer" aria-label="Supprimer" onclick="pilote.points.splice(${i},1);listerPoints()">✕</button></td></tr>`).join("") + "</tbody></table>"
     : `<div class="diag" style="margin:0 0 8px;">Cliquez dans la vue 2D pour placer des points, ou ajoutez la position actuelle du bras.</div>`;
-  tracerTrajet(); dessinerVue2D();
+  tracerTrajet(); demander2D();
 }
 function reglerModeTrajet(m) {
   pilote.mode = m;
@@ -667,8 +663,7 @@ function calculerEspace() {
   if (E.cle === phi) return;
   E.cle = phi;
   for (const c of E.cellules) c.n = resoudre(c.x, c.y, clamp(phi, 0, 180)).q ? 2 : 1;
-  E.fond = null;
-  dessinerEspace(); dessinerVue2D();
+  dessinerEspace(); demander2D();
 }
 function dessinerEspace() {
   const E = pilote.espace, g = pilote.objets.espace, D = DEMI_EPAISSEUR, h = CASE / 2;
@@ -695,54 +690,7 @@ function basculerEspace() {
   const E = pilote.espace;
   E.afficher = !E.afficher; pilote.objets.espace.visible = E.afficher;
   el("btn-espace").classList.toggle("active", E.afficher);
-}
-
-// ------------------------------------------------------------ vue 2D
-function repere2D(c) {
-  const p = state.params, R = p.L1 + p.L2 + p.L3, bas = p.h0 + (state.armContext === "rover" ? state.rover.hRover : 0) + 25;
-  const e = Math.min((c.width - 20) / (R + 140), (c.height - 16) / (R + bas - 40));
-  return { e, X: y => 10 + (y + 130) * e, Y: x => c.height - 8 - (x + bas) * e, versYm: px => (px - 10) / e - 130, versXm: py => (c.height - 8 - py) / e - bas, bas };
-}
-function dessinerVue2D() {
-  const c = el("arm-ws-2d"); if (!c || state.appMode !== "simulation") return;
-  const g = c.getContext("2d"), k = repere2D(c), T = couleursTheme(), p = state.params, E = pilote.espace;
-  if (!E.fond || E.fond.theme !== T.nom || E.fond.width !== c.width) {
-    // Fond mis en cache : seul le bras est redessiné à chaque retour de position
-    const f = document.createElement("canvas"), h = f.getContext("2d"); f.width = c.width; f.height = c.height; f.theme = T.nom;
-    h.fillStyle = T.fond; h.fillRect(0, 0, f.width, f.height);
-    for (const q of E.cellules) { h.fillStyle = q.n === 2 ? "rgba(37,99,235,.34)" : "rgba(34,184,207,.22)"; h.fillRect(k.X(q.y - 5), k.Y(q.x + 5), 10 * k.e + 0.5, 10 * k.e + 0.5); }
-    h.strokeStyle = T.grille; h.fillStyle = T.texte; h.font = "20px 'IBM Plex Mono', monospace"; h.lineWidth = 1.5;
-    for (let m = -100; m <= 900; m += 100) {
-      h.beginPath(); h.moveTo(k.X(m), 0); h.lineTo(k.X(m), f.height); h.moveTo(0, k.Y(m)); h.lineTo(f.width, k.Y(m)); h.stroke();
-      if (m > 0) { h.fillText(m, k.X(m) + 4, f.height - 12); h.fillText(m, 6, k.Y(m) - 5); }
-    }
-    h.fillStyle = T.nom === "dark" ? "rgba(148,163,184,.3)" : "rgba(15,23,42,.16)";
-    h.fillRect(0, k.Y(-k.bas + 25), f.width, f.height);
-    if (state.armContext === "rover") h.fillRect(0, k.Y(-p.h0), k.X(state.rover.dAv), k.Y(-k.bas + 25) - k.Y(-p.h0));
-    E.fond = f;
-  }
-  g.drawImage(E.fond, 0, 0);
-  if (pilote.onglet === "trajet") {
-    g.lineWidth = 4;
-    for (const s of pilote.apercu || []) { g.strokeStyle = s.ok ? "#059669" : "#dc2626"; g.beginPath(); g.moveTo(k.X(s.a.y), k.Y(s.a.x)); g.lineTo(k.X(s.b.y), k.Y(s.b.x)); g.stroke(); }
-    g.font = "600 22px Roboto, sans-serif";
-    pilote.points.forEach((q, i) => { g.fillStyle = T.encre; g.beginPath(); g.arc(k.X(q.ym), k.Y(q.xm), 7, 0, 7); g.fill(); g.fillText(i + 1, k.X(q.ym) + 11, k.Y(q.xm) - 9); });
-  }
-  const bras = (q, couleur, l) => {
-    const m = pointsDe(q); g.strokeStyle = g.fillStyle = couleur; g.lineWidth = l; g.lineJoin = g.lineCap = "round"; g.beginPath(); g.moveTo(k.X(0), k.Y(0));
-    for (const s of [m.A, m.B, m.M]) g.lineTo(k.X(s.y), k.Y(s.x));
-    g.stroke(); for (const s of [{ x: 0, y: 0 }, m.A, m.B]) { g.beginPath(); g.arc(k.X(s.y), k.Y(s.x), l * 1.1, 0, 7); g.fill(); }
-    return m.M;
-  };
-  if (pilote.objets.fantome && pilote.objets.fantome.visible) bras(pilote.cmd, "rgba(249,115,22,.75)", 3);
-  const M = bras(pilote.mesure || pilote.q, T.encre, 6);
-  g.fillStyle = "#dc2626"; g.beginPath(); g.arc(k.X(M.y), k.Y(M.x), 9, 0, 7); g.fill();
-}
-function cliquerVue2D(e) {
-  const c = e.currentTarget, k = repere2D(c), xm = k.versXm(e.offsetY * c.height / c.clientHeight), ym = k.versYm(e.offsetX * c.width / c.clientWidth);
-  if (pilote.onglet === "trajet") return ajouterPoint({ xm, ym });
-  if (pilote.onglet !== "coord") ouvrirOngletBras("coord");
-  choisirCible(Math.round(xm), Math.round(ym));
+  demander2D();
 }
 
 // ------------------------------------------------------------ tableaux et courbe
@@ -777,7 +725,7 @@ function updateArmStatePanel() {
     pilote.cleAlertes = cle;
     el("arm-alerts-list").innerHTML = a.map(([ok, t]) => `<div class="cdc-item"><span>${echapper(t)}</span><span class="cdc-tag ${ok ? "badge-ok" : "badge-warn"}">${ok ? "OK" : "!"}</span></div>`).join("");
   }
-  majFantome(); dessinerVue2D(); dessinerCourbe();
+  majFantome(); demander2D(); dessinerCourbe();
 }
 function dessinerCourbe() {
   const c = el("arm-courbe"), g = c.getContext("2d"), T = couleursTheme(), w = c.width, h = c.height, fin = performance.now() / 1000;
@@ -807,11 +755,10 @@ function setArmContext(ctx) {
   state.armContext = ctx;
   el("btn-ctx-bench").classList.toggle("active", ctx === "bench");
   el("btn-ctx-rover").classList.toggle("active", ctx === "rover");
-  syncRoverMountPosition(); syncOverlays(); appliquerGeometrie();
+  syncRoverMountPosition(); syncOverlays(); appliquerGeometrie(); majVue();
 }
 /** À appeler quand les dimensions ou le montage changent. */
 function appliquerGeometrie() {
-  pilote.espace.fond = null;
   if (!serveurPret() && !state.arduino.connected && refus(pilote.q)) pilote.q = [10, -22, -22, pilote.q[3]];
   if (refus(pilote.cmd)) pilote.cmd = [...pilote.q];
   pilote.cible = { ok: true, texte: "" };

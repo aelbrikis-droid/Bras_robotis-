@@ -18,7 +18,7 @@ function afficherTheme() {
 function reglerTheme(theme) {
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem("eguard_theme", theme); } catch (e) {}
-  afficherTheme();
+  afficherTheme(); demander2D();
   if (state.appMode === "simulation") updateArmStatePanel(); else { updateTippingStudy(); recomputePredictionWorkspace(); }
 }
 const basculerTheme = () => reglerTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
@@ -66,7 +66,8 @@ function consigner(texte) {
 /** Prépare un canvas net (×2) à sa taille affichée. */
 function toile(c) {
   const w = c.clientWidth || 280, h = c.clientHeight || 170, g = c.getContext("2d");
-  c.width = w * 2; c.height = h * 2; g.setTransform(2, 0, 0, 2, 0, 0);
+  if (c.width !== w * 2 || c.height !== h * 2) { c.width = w * 2; c.height = h * 2; }
+  g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, w, h);
   return { g, w, h };
 }
 const PENTES = Array.from({ length: 46 }, (_, i) => i - 20);

@@ -15,6 +15,8 @@ Groupe 7, EMINES (UM6P). Site d'étude du rover et de commande de son bras.
 
 Le volume bleu dans la vue 3D montre où la pince peut aller : foncé avec l'orientation choisie, clair avec une autre.
 
+Les boutons sous la vue donnent la 3D, la 2D ou les deux. La 2D suit le schéma cinématique du rapport : x vers le haut, y vers la gauche, angles θ₁ à θ₄. Dans le contrôle du bras, cliquer dans la vue 2D place la cible, et changer entre « sans rover » et « sur rover » change aussi le montage pris en compte pour les collisions.
+
 ## Préparer l'Arduino
 
 Le programme est `arduino/bras_eguard/bras_eguard.ino`. Les réglages sont en haut du fichier et **doivent être vérifiés sur votre montage** :

@@ -170,6 +170,7 @@
             <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="document.getElementById('hist-import-file').click()">Importer JSON</button>
             <input type="file" id="hist-import-file" accept=".json" style="display:none;" onchange="importHistoryJSON(this)" />
           </div>
+          <button class="btn btn-ghost" style="margin-top:7px;" onclick="openReportModal()">Bilan CDC (imprimer / PDF)</button>
         </section>
 
       <div data-modes="simulation">
@@ -219,7 +220,7 @@
             </div>
             <div class="seg" style="margin-top:10px;"><button id="btn-traj-lin" class="active" onclick="reglerModeTrajet('lineaire')">Lignes droites</button><button id="btn-traj-art" onclick="reglerModeTrajet('articulaire')">Direct moteurs</button></div>
             <div class="ctrl"><label>Vitesse en ligne droite (mm/s)</label><input type="range" id="sl-vlig" min="10" max="400" step="10" value="120" oninput="reglerVitesseLigne(this.value)"><input type="number" id="num-vlig" min="10" max="400" step="10" value="120" onchange="reglerVitesseLigne(this.value)"></div>
-            <label class="coche"><input type="checkbox" onchange="pilote.boucle=this.checked;tracerTrajet();dessinerVue2D()"> Répéter en boucle</label>
+            <label class="coche"><input type="checkbox" onchange="pilote.boucle=this.checked;tracerTrajet();demander2D()"> Répéter en boucle</label>
             <button class="btn motion-ctrl" onclick="lancerTrajet()">Lancer le trajet</button>
           </div>
           <div id="panel-camera" style="display:none;">
@@ -267,17 +268,10 @@
       </section>
     </aside>
 
-    <div id="centre">
-    <div id="actions">
-      <button id="btn-arduino-conn" class="arduino-pill" onclick="setAppMode('simulation')" title="Ouvrir le contrôle du bras"><span id="arduino-dot">○</span><span id="arduino-label">Simulation locale</span></button>
-      <span id="global-cdc-pill" class="cdc-pill">● CDC OK</span>
-      <button id="btn-save-top" class="btn-top" onclick="saveStudyToHistory('Étude manuelle')" title="Enregistrer l'étude dans l'historique">Sauver</button>
-      <button class="btn-top" onclick="openReportModal()">Bilan</button>
-      <button id="btn-estop" class="btn-stop" onclick="toggleEmergencyStop()" title="Arrêt d'urgence (Espace)">STOP</button>
-    </div>
     <div id="viewport-wrap">
       <div id="webgl-container"></div>
       <div id="labels-layer"></div>
+      <canvas id="vue-2d" role="img" aria-label="Vue 2D paramétrée du rover et du bras" onclick="clicVue2D(event)"></canvas>
       <div id="viewport-hud">
         <div id="global-intf-wrap" class="hud-bar" style="display:none;">
           <div class="alert-box c-err">
@@ -318,6 +312,7 @@
       </div>
 
 
+      <div id="barre-bas">
       <div id="viewport-tools">
         <button class="vp-btn" onclick="setCameraPreset('iso')">Iso</button>
         <button class="vp-btn" onclick="setCameraPreset('profil')">Profil</button>
@@ -328,10 +323,18 @@
         <button id="btn-espace" class="vp-btn active" data-modes="simulation" onclick="basculerEspace()">Espace atteignable</button>
         <span class="vp-hint">Clic G : orbite • Clic D : pan • Molette : zoom</span>
       </div>
+      <div id="choix-vue" data-modes="tipping prediction simulation" role="group" aria-label="Choix de la vue">
+        <button class="vp-btn" data-vue="3d" onclick="choisirVue('3d')">Vue 3D</button>
+        <button class="vp-btn" data-vue="2d" data-modes="tipping prediction" onclick="choisirVue('2d')">Vue 2D</button>
+        <button class="vp-btn" data-vue="2d" data-montage="bench" data-modes="simulation" onclick="choisirVue('2d','bench')">2D sans rover</button>
+        <button class="vp-btn" data-vue="2d" data-montage="rover" data-modes="simulation" onclick="choisirVue('2d','rover')">2D sur rover</button>
+        <button class="vp-btn" data-vue="duo" onclick="choisirVue('duo')">3D + 2D</button>
+      </div>
+      <button id="btn-estop" class="btn-stop" data-modes="mission simulation" onclick="toggleEmergencyStop()" title="Arrêt d'urgence (Espace)">STOP</button>
+      </div>
       <div id="carte-video" style="display:none;"><div><b>Caméra : cliquez pour viser</b><button class="vp-btn" onclick="this.parentNode.parentNode.classList.toggle('grande')" title="Agrandir" aria-label="Agrandir ou réduire">⤢</button></div><img id="video-cam" alt="Image de la caméra" onclick="cliquerVideo(event)"></div>
       <div id="kbd-hint" style="display:none;"><kbd>Z</kbd>/<kbd>S</kbd> Avancer · <kbd>Q</kbd>/<kbd>D</kbd> Latéral · <kbd>A</kbd>/<kbd>E</kbd> Pivot · <kbd>Espace</kbd> Stop</div>
       <div id="offline-msg"><h2>La vue 3D n'a pas pu être chargée. Rechargez la page.</h2></div>
-    </div>
     </div>
 
     <aside id="sidebar" aria-label="Résultats">
@@ -462,7 +465,7 @@
         </section>
         <section class="sec">
           <div class="sec-head"><span class="sec-title">Vue 2D : cliquez pour viser</span></div>
-          <canvas id="arm-ws-2d" class="chart" width="600" height="470" onclick="cliquerVue2D(event)"></canvas>
+          <canvas id="arm-ws-2d" class="chart" width="600" height="470" onclick="clicVue2D(event)"></canvas>
           <div class="legend"><span><i class="sw" style="background:#2563eb"></i>Atteignable avec cette orientation</span><span><i class="sw" style="background:#22b8cf"></i>Avec une autre orientation</span></div>
           <div class="kpi-grid" style="margin:0;">
             <div class="kpi"><div class="kpi-l">x<sub>M</sub> hauteur</div><div id="out-xm" class="kpi-v"></div></div>
@@ -527,6 +530,7 @@
   <script src="js/chassis_dragon.js"></script>
   <script src="js/interface.js"></script>
   <script src="js/pilotage.js"></script>
+  <script src="js/vue2d.js"></script>
 
 <script>
 if (typeof THREE === "undefined") {
@@ -588,6 +592,7 @@ const state = {
   // Coordonnées exactes des 2 galets fin de course extraites de Bras Prototype/Assemblage Bras Prototype.SLDASM
   fc1Roller: { x: -66.1, y: 33.6, r: 2.3 },
   fc2Roller: { x: -65.4, y: 33.6, r: 2.3 },
+  nuage: { sur: [], bloque: [] },   // points de l'espace de travail du module 2
   lastStability: null,
   lastDynamicStability: null,
   lastInterferences: [],
@@ -1830,6 +1835,7 @@ function syncOverlays() {
 }
 
 function rebuildTippingOverlay3D(stab) {
+  state.stabAffichee = stab; demander2D();
   while (tippingOverlayGroup.children.length) tippingOverlayGroup.remove(tippingOverlayGroup.children[0]);
   if (!stab) return;
   const xAv = ROVER_GEO.axleFrontX, xAr = ROVER_GEO.axleRearX, hw = ROVER_GEO.trackHalfZ;
@@ -2510,8 +2516,6 @@ function updateCDCChecklist(stab, intf) {
     tipSum.textContent = allOk ? `${okCount}/${items.length} OK` : `${okCount}/${items.length} (${items.length - okCount} NON)`;
     tipSum.className = allOk ? "c-ok" : "c-err";
   }
-  const pill = document.getElementById("global-cdc-pill");
-  if (pill) { pill.className = "cdc-pill" + (allOk ? "" : " err"); pill.textContent = allOk ? "● CDC OK" : "▲ HORS CDC"; }
 }
 
 function optimizeArmPositionForStabilityAndCDC() {
@@ -2601,6 +2605,7 @@ function recomputePredictionWorkspace() {
   }
   const dr = document.getElementById("pred-drange");
   if (dr) dr.textContent = yMax > yMin ? `[${(yMin - state.rover.dAv).toFixed(0)}, ${(yMax - state.rover.dAv).toFixed(0)}] mm` : "—";
+  state.nuage = { sur: s2, bloque: b2 }; demander2D();
   drawWorkspace2DMap(s2, b2);
 }
 
@@ -2609,7 +2614,8 @@ function drawWorkspace2DMap(safePts, blockedPts) {
   const { g, w, h } = toile(c);
   const p = state.params, rMax = p.L1 + p.L2 + p.L3 + 40;
   const pad = 20, sc = Math.min((w - 2*pad) / (rMax + 120), (h - 2*pad) / (rMax + 160));
-  const toPx = (x, y) => [pad + (y + 120) * sc, h - pad - (x + 160) * sc];
+  const toPx = (x, y) => [w - pad - (y + 120) * sc,   // y vers la gauche, comme le schéma
+     h - pad - (x + 160) * sc];
 
   g.fillStyle = "rgba(249, 115, 22, 0.34)"; for (const q of blockedPts) { const [px, py] = toPx(q.x, q.y); g.fillRect(px-1.5, py-1.5, 3, 3); }
   g.fillStyle = "rgba(37, 99, 235, 0.62)";  for (const q of safePts)    { const [px, py] = toPx(q.x, q.y); g.fillRect(px-1.5, py-1.5, 3, 3); }
@@ -2719,17 +2725,6 @@ function saveStudyToHistory(label, silent = false) {
   if (!silent) {
     const b = document.getElementById("hist-count");
     if (b) { b.style.background = "var(--ok-soft)"; setTimeout(() => { b.style.background = ""; }, 600); }
-    const topSave = document.getElementById("btn-save-top");
-    if (topSave) {
-      topSave.textContent = "Enregistré ✓";
-      topSave.style.borderColor = "var(--ok)";
-      topSave.style.color = "var(--ok)";
-      setTimeout(() => {
-        topSave.textContent = "Sauver";
-        topSave.style.borderColor = "";
-        topSave.style.color = "";
-      }, 1500);
-    }
   }
 }
 
@@ -2897,6 +2892,7 @@ function setGripperJawHalfGap(h) {
 function updateArmPose3D() {
   const p = state.params, pts = mgd3DDL(state.t1, state.t4, state.t3, p);
   lastPts = pts;
+  demander2D();
   const vA = new THREE.Vector3(pts.A.y, p.h0 + pts.A.x, 0);
   const vI = new THREE.Vector3(pts.I.y, p.h0 + pts.I.x, 0);
   const vJ = new THREE.Vector3(pts.J.y, p.h0 + pts.J.x, 0);
@@ -3015,7 +3011,9 @@ function setTippingSubTab(tab) {
 }
 
 /** Place la caméra en reculant quand la vue est étroite, pour garder le rover entier à l'écran. */
+let dernierCadrage = null;
 function placerCamera(position, cible) {
+  dernierCadrage = [position, cible];
   const recul = clamp(1.75 * container.clientHeight / Math.max(1, container.clientWidth), 1.1, 2.4);
   controls.target.set(...cible);
   camera.position.set(...position.map((v, i) => cible[i] + (v - cible[i]) * recul));
@@ -3058,7 +3056,7 @@ function setAppMode(mode) {
   else if (mode === "mission") { syncMissionArenaTarget(); updateMissionSyncStrip(); resetMission(); placerCamera([-540, 540, 860], [100, 130, 0]); }
   else if (mode === "history") { renderHistoryUI(); updateTippingStudy(); setCameraPreset("iso"); }
   updateArmPose3D();
-  requestAnimationFrame(handleResize);
+  requestAnimationFrame(majVue);
 }
 
 
@@ -3375,6 +3373,7 @@ function exportReportJSON() {
 // ============================================================================
 function handleResize() {
   const w = container.clientWidth, h = container.clientHeight;
+  demander2D();
   if (state.appMode === "tipping") { tracerStabilite(); drawTippingCurve2D(); }
   if (w > 0 && h > 0) { camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }
 }
@@ -3495,13 +3494,15 @@ function animate(now) {
 
   pilotageTic(dt);
   controls.update();
-  renderer.render(scene, camera);
+  if (!container.parentNode.classList.contains("vue-2d")) renderer.render(scene, camera);
+  dessinerVues2D();
   updateProjectedLabels();
 }
 
 // Initialisation : la dernière étude est reprise si elle existe
 initPilotage();
 initInterface();
+try { const v = localStorage.getItem("eguard_vue"); if (["2d", "duo"].includes(v)) vue.mode = v; } catch (e) {}
 const etudeGardee = chargerEtude();
 appliquerEtude(etudeGardee || etudeCourante());
 buildMissionArena();
