@@ -83,10 +83,10 @@ function viserObjet() {
 // ------------------------------------------------------------ dessin
 function couleurs2D() {
   return couleursTheme().nom === "dark"
-    ? { 1: "#4fbf3a", 2: "#8a80f5", 3: "#7d8aa3", 4: "#ee8fe0", 5: "#f7bd7a", trait: "#050a14", t1: "#7ddc68", t2: "#a9a1ff", t3: "#f07be0", t4: "#ff9a62", axe: "#e8eefc", cote: "#c3cde0",
+    ? { 1: "#dbe6ff", 2: "#3f74ea", 3: "#7d8aa3", 4: "#ff8a7c", 5: "#94a3bd", sur1: "#14213d", sur2: "#ffffff", trait: "#050a14", t1: "#dbe6ff", t2: "#8fb2ff", t3: "#4fd0de", t4: "#ff8a7c", axe: "#e8eefc", cote: "#c3cde0",
         sol: "#1c2942", bordSol: "#7f8da8", chassis: "#3a4254", bordNoir: "#76829a", pneu: "#2a313e", jante: "#aab4c5", moyeu: "#39414f", bois: "#c99a63", support: "#8d97a8", moteur: "#454e60",
         servo: "#465064", doigt: "#97a4ba", objet: "#1fb6c9", bouchon: "#f59a3c", ok: "#4fd3a5", err: "#ff8f8f", G: "#f3a04c", force: "#56b8f0", zone: "#5b9bf5", zoneLarge: "#38bdd0" }
-    : { 1: "#5dbb46", 2: "#7468e4", 3: "#5b6677", 4: "#ea8bdc", 5: "#f9c280", trait: "#1b2230", t1: "#2f8a1b", t2: "#4a3fc4", t3: "#b0209c", t4: "#d1440c", axe: "#14213d", cote: "#2b3650",
+    : { 1: "#203864", 2: "#2f66e0", 3: "#5b6677", 4: "#c0322a", 5: "#a9bfe8", sur1: "#ffffff", sur2: "#ffffff", trait: "#0f1a30", t1: "#203864", t2: "#1a4dbf", t3: "#0b7487", t4: "#c0322a", axe: "#14213d", cote: "#2b3650",
         sol: "#ccd4de", bordSol: "#5b6677", chassis: "#24272d", bordNoir: "#0c0e12", pneu: "#262a31", jante: "#c3cad4", moyeu: "#4a525f", bois: "#d9b48a", support: "#9aa3b0", moteur: "#2b2f37",
         servo: "#2d333d", doigt: "#8b96a8", objet: "#14a3b5", bouchon: "#f08a24", ok: "#04785a", err: "#cc2424", G: "#b45309", force: "#0878b8", zone: "#2f6fe0", zoneLarge: "#1597ab" };
 }
@@ -278,12 +278,12 @@ function dessinerSchema(c, complet) {
   nom("A", Math.cos(aA) * rA, Math.sin(aA) * rA); nom("B", r * 0.9, -r * 0.5); nom("M", 0, 13 * e + 13);
 
   if (genre === "prediction") {
-    const long = (a, b, s, u) => {   // longueur écrite dans la pièce
+    const long = (a, b, s, u, encreTexte) => {   // longueur écrite dans la pièce
       const A = P(a.x, a.y), B = P(b.x, b.y); let an = Math.atan2(B[1] - A[1], B[0] - A[0]); if (Math.abs(an) > Math.PI / 2) an += Math.PI;
       if (30 * e < 13 || Math.hypot(B[0] - A[0], B[1] - A[1]) < 90) return;
-      g.save(); g.translate(A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u); g.rotate(an); g.font = "700 12px Roboto, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#10151f"; g.fillText(s, 0, 1); g.restore();
+      g.save(); g.translate(A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u); g.rotate(an); g.font = "700 12px Roboto, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = encreTexte; g.fillText(s, 0, 1); g.restore();
     };
-    long(m.O, m.A, `L₁ = ${p.L1}`, 0.55); long(m.A, m.B, `L₂ = ${p.L2}`, 0.55);
+    long(m.O, m.A, `L₁ = ${p.L1}`, 0.55, K.sur1); long(m.A, m.B, `L₂ = ${p.L2}`, 0.55, K.sur2);
     // ---- distance de l'objet à la face avant, comme sur le terrain
     const face = dir === 1 ? "face avant" : "face arrière", bas = 30 / e, F = P(sol - bas, rv.dAv);
     ligne([P(-p.h0 + 26, rv.dAv), [F[0], F[1] + 14]], K.cote, 1.3, [6, 5]); ligne([P(sol + rv.objZPlat + 40, rv.dAv + rv.objD), P(sol - bas - 14 / e, rv.dAv + rv.objD)], K.cote, 1.3, [6, 5]);
