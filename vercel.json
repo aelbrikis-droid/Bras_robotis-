@@ -1,5 +1,1 @@
-{
-  "rewrites": [
-    { "source": "/", "destination": "/simulateur_3d.html" }
-  ]
-}
+{}

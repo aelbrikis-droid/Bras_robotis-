@@ -1,12 +1,313 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=simulateur_3d.html">
-  <title>Simulateur Rover Mecanum et Bras 3 DDL</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-GUARD — Rover d'intervention</title>
+  <link rel="icon" href="photos/logo%20E-Guard.jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500&family=Carlito:wght@400;700&display=swap" rel="stylesheet" />
+  <script>
+    // Appliqué avant l'affichage pour éviter un flash blanc en mode sombre
+    try { if (localStorage.getItem("eguard_theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+  </script>
+  <style>
+    /* La maquette est dessinée en 1920 × 1080 : --u vaut 1 px de cette maquette. */
+    :root {
+      --u: min(100vw / 1920, 100vh / 1080);
+      --bg: #ffffff;
+      --navy: #203864;
+      --rust: #843c0c;
+      --red: #d7492a;
+      --blue: #1a4dbf;
+      --blue-hover: #153f9e;
+      --btn-bg: rgba(255, 255, 255, 0.92);
+      --btn-hover: #eef3fd;
+      --btn-ink: #14213d;
+      --btn-line: #dfe6f5;
+      --foot: #525252;
+      --panel: #ffffff;
+      --focus: #1a4dbf;
+      --title: Calibri, Carlito, "Segoe UI", sans-serif;
+      --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --navy: #dbe6ff;
+      --rust: #f0a070;
+      --red: #ff7d5e;
+      --blue: #2c62dc;
+      --blue-hover: #3f74ea;
+      --btn-bg: rgba(20, 30, 51, 0.92);
+      --btn-hover: #22325a;
+      --btn-ink: #e8eefc;
+      --btn-line: #33456f;
+      --foot: #b3bdd0;
+      --panel: #141e33;
+      --focus: #9dbcff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    body {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--navy);
+      font-family: var(--title);
+      font-variant-ligatures: none;
+      transition: background 0.25s;
+    }
+    button { font: inherit; cursor: pointer; }
+    a { text-decoration: none; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+    /* ===== Scène centrale : maquette, titres, boutons ===== */
+    .stage {
+      position: absolute;
+      /* Pas de transform ici : il isolerait le mix-blend-mode du rover */
+      left: calc(50vw - 960 * var(--u)); top: calc(50vh - 540 * var(--u));
+      width: calc(1920 * var(--u));
+      height: calc(1080 * var(--u));
+    }
+    .rover {
+      position: absolute;
+      left: calc(157 * var(--u)); top: calc(79 * var(--u));
+      width: calc(1603 * var(--u));
+      filter: url(#blueprint);
+      opacity: 0.205;
+      pointer-events: none;
+      user-select: none;
+    }
+    /* Fond blanc du JPEG → noir, puis effacé par le mode « screen » */
+    [data-theme="dark"] .rover { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; opacity: 0.2; }
+
+    .stage h1, .stage .tagline {
+      position: absolute; left: 0; width: 100%;
+      text-align: center; font-weight: 700; line-height: 1; white-space: nowrap;
+    }
+    .stage h1 { top: calc(239 * var(--u)); left: calc(-2 * var(--u)); font-size: calc(64.5 * var(--u)); color: var(--navy); }
+    .stage .tagline { top: calc(329 * var(--u)); font-size: calc(48 * var(--u)); color: var(--rust); left: calc(-8 * var(--u)); }
+
+    .btn-start {
+      position: absolute;
+      left: calc(746 * var(--u)); top: calc(490 * var(--u));
+      width: calc(427 * var(--u)); height: calc(100 * var(--u));
+      display: flex; align-items: center; justify-content: center; gap: calc(27 * var(--u));
+      background: var(--blue); color: #fff;
+      border-radius: calc(17 * var(--u));
+      box-shadow: 0 calc(5 * var(--u)) calc(9 * var(--u)) rgba(0, 0, 0, 0.42);
+      font-family: var(--cond); font-weight: 700;
+      font-size: calc(38.6 * var(--u)); letter-spacing: 0.09em; padding: calc(4 * var(--u)) calc(8 * var(--u)) 0 0;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .btn-start:hover { background: var(--blue-hover); transform: translateY(-2px); }
+    .btn-start svg { width: calc(46 * var(--u)); height: calc(46 * var(--u)); flex-shrink: 0; }
+
+    .btn-alt {
+      position: absolute;
+      display: flex; align-items: center; justify-content: center; gap: calc(10 * var(--u));
+      background: var(--btn-bg); color: var(--btn-ink);
+      border: max(1px, calc(2 * var(--u))) solid var(--btn-line);
+      border-radius: calc(14 * var(--u));
+      font-family: var(--cond); font-weight: 700;
+      font-size: calc(26.4 * var(--u)); letter-spacing: 0.1em; white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-alt:hover { background: var(--btn-hover); border-color: var(--blue); }
+    .btn-alt svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
+    #btn-about { left: calc(573 * var(--u)); top: calc(659 * var(--u)); width: calc(222 * var(--u)); height: calc(76 * var(--u)); }
+    #btn-help  { left: calc(868 * var(--u)); top: calc(659 * var(--u)); width: calc(183 * var(--u)); height: calc(76 * var(--u)); }
+    #btn-quit  { left: calc(1125 * var(--u)); top: calc(656 * var(--u)); width: calc(240 * var(--u)); height: calc(79 * var(--u)); }
+
+    /* ===== En-tête ===== */
+    .brand { position: absolute; z-index: 2; left: calc(29 * var(--u)); top: calc(12 * var(--u)); display: flex; }
+    /* Les logos ont de larges marges : on cadre l'image sur sa partie utile */
+    .crop { position: relative; overflow: hidden; flex-shrink: 0; }
+    .crop img { position: absolute; max-width: none; }
+    .crop-eguard { width: calc(152 * var(--u)); height: calc(123 * var(--u)); }
+    .crop-eguard img { width: calc(181.8 * var(--u)); left: calc(-16.2 * var(--u)); top: calc(-11.6 * var(--u)); }
+    .brand-text { margin-left: calc(12 * var(--u)); padding-top: calc(11 * var(--u)); line-height: 1; white-space: nowrap; }
+    .brand-text strong { display: block; font-size: calc(48 * var(--u)); color: var(--navy); }
+    .brand-text span { display: block; margin-top: calc(-1 * var(--u)); font-size: calc(22.5 * var(--u)); color: var(--red); }
+
+    .head-right {
+      position: absolute; z-index: 2; right: calc(31.5 * var(--u)); top: calc(15 * var(--u));
+      display: flex; gap: calc(52 * var(--u));
+    }
+    #btn-theme {
+      margin-top: calc(15 * var(--u));
+      width: calc(268 * var(--u)); height: calc(71 * var(--u));
+      display: flex; align-items: center; justify-content: center; gap: calc(18 * var(--u));
+      background: var(--btn-bg); color: var(--btn-ink);
+      border: max(1px, calc(2 * var(--u))) solid var(--btn-line);
+      border-radius: 999px;
+      font-family: Barlow, "Segoe UI", sans-serif; font-weight: 500;
+      font-size: calc(25.5 * var(--u)); white-space: nowrap; padding-right: calc(8 * var(--u));
+    }
+    #theme-icon { font-size: calc(28 * var(--u)); }
+    #btn-theme:hover { background: var(--btn-hover); }
+    .crop-schools { width: calc(352 * var(--u)); height: calc(106 * var(--u)); }
+    .crop-schools img { width: calc(825.6 * var(--u)); left: calc(-237.5 * var(--u)); top: calc(-150.5 * var(--u)); }
+    /* Logos sombres : pastille blanche pour rester lisibles sur fond sombre */
+    [data-theme="dark"] .crop { background: #fff; border-radius: calc(12 * var(--u)); box-shadow: 0 0 0 calc(8 * var(--u)) #fff; }
+    [data-theme="dark"] .brand-text { margin-left: calc(24 * var(--u)); }
+
+    footer {
+      position: absolute; z-index: 2; left: calc(14 * var(--u)); bottom: calc(5 * var(--u));
+      font-size: max(12px, calc(21.2 * var(--u))); line-height: 1.2; color: var(--foot);
+    }
+
+    /* ===== Fenêtres À propos / Aide / Quitter ===== */
+    dialog {
+      margin: auto; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto;
+      padding: 28px; border: 1px solid var(--btn-line); border-radius: 14px;
+      background: var(--panel); color: var(--btn-ink); font-size: 17px; line-height: 1.5;
+    }
+    dialog::backdrop { background: rgba(10, 18, 34, 0.55); }
+    dialog h2 { font-size: 26px; line-height: 1.2; color: var(--navy); margin-bottom: 12px; }
+    dialog p, dialog ul { margin-bottom: 14px; }
+    dialog ul { padding-left: 20px; }
+    dialog li { margin-bottom: 6px; }
+    dialog button {
+      min-height: 44px; padding: 8px 24px; border: 0; border-radius: 9px;
+      background: var(--blue); color: #fff; font-weight: 700;
+    }
+    dialog button:hover { background: var(--blue-hover); }
+    #bye {
+      position: fixed; inset: 0; z-index: 5; background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      padding: 24px; text-align: center; font-size: 20px;
+    }
+    #bye h2 { font-size: 34px; }
+    #bye button { min-height: 48px; padding: 8px 26px; border: 0; border-radius: 9px; background: var(--blue); color: #fff; font-weight: 700; }
+
+    /* ===== Téléphone / tablette en portrait ===== */
+    @media (max-aspect-ratio: 1/1) {
+      :root { --u: min(100vw / 780, 1px); }
+      body { display: flex; flex-direction: column; overflow: auto; }
+      .brand { position: static; margin: calc(24 * var(--u)) calc(24 * var(--u)) 0; }
+      .head-right { position: static; margin: calc(24 * var(--u)); justify-content: space-between; gap: calc(16 * var(--u)); }
+      #btn-theme { height: max(44px, calc(71 * var(--u))); margin-top: 0; }
+      .stage {
+        position: relative; left: auto; top: auto; width: 100%; height: auto; flex: 1;
+        display: flex; flex-wrap: wrap; align-content: center; justify-content: center;
+        gap: calc(28 * var(--u)); padding: calc(40 * var(--u)) calc(24 * var(--u));
+      }
+      .rover { left: 0; width: 100%; top: 50%; transform: translateY(-50%); }
+      .stage h1, .stage .tagline, .btn-start, #btn-about, #btn-help, #btn-quit { position: relative; left: auto; top: auto; }
+      .stage h1 { font-size: calc(92 * var(--u)); }
+      .stage .tagline { font-size: calc(62 * var(--u)); margin-bottom: calc(50 * var(--u)); }
+      .btn-start { width: calc(540 * var(--u)); height: calc(124 * var(--u)); font-size: calc(54 * var(--u)); margin: 0 calc(90 * var(--u)) calc(16 * var(--u)); }
+      #btn-about, #btn-help, #btn-quit { width: calc(222 * var(--u)); height: max(44px, calc(88 * var(--u))); font-size: calc(33 * var(--u)); }
+      footer { position: static; padding: 12px; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
 </head>
 <body>
-  <p>Ouverture du simulateur… <a href="simulateur_3d.html">Continuer vers le simulateur</a></p>
+  <!-- Teinte « plan » de la maquette : lignes dorées éclaircies, gris légèrement bleutés -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="blueprint" color-interpolation-filters="sRGB">
+      <feColorMatrix values="1.7 0 0 0 0  0.5 1.2 0 0 0.04  1.2 0 1 0 0.05  0 0 0 1 0"/>
+    </filter>
+  </svg>
+  <header>
+    <div class="brand">
+      <div class="crop crop-eguard"><img src="photos/logo%20E-Guard.jpeg" alt="Logo E-GUARD" /></div>
+      <div class="brand-text"><strong>E-GUARD</strong><span>Rover d'intervention</span></div>
+    </div>
+    <div class="head-right">
+      <button id="btn-theme" type="button"><span id="theme-icon" aria-hidden="true">🌙</span><span id="theme-label">Mode Sombre</span></button>
+      <div class="crop crop-schools"><img src="photos/logo.png" alt="UM6P, University Mohammed VI Polytechnic · EMINES, School of Industrial Management" /></div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <img class="rover" src="photos/Photos%20maquette.jpeg" alt="" />
+    <h1>E-GUARD</h1>
+    <p class="tagline">Rover d'intervention</p>
+
+    <a class="btn-start" href="simulateur_3d.html">
+      <svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="#fff" fill-opacity="0.25"/><path d="M14 13.5v19L33 23z" fill="#fff"/></svg>
+      <span>COMMENCER</span>
+    </a>
+
+    <button class="btn-alt" id="btn-about" type="button">À PROPOS</button>
+    <button class="btn-alt" id="btn-help" type="button">? AIDE</button>
+    <button class="btn-alt" id="btn-quit" type="button">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 2l18 18M20 2L2 20" stroke="currentColor" stroke-width="3" fill="none"/></svg>
+      QUITTER
+    </button>
+  </main>
+
+  <footer><strong>GROUPE 7</strong> · Projet Rover d'intervention · EMINES — UM6P</footer>
+
+  <dialog id="dlg-about" aria-labelledby="about-title">
+    <h2 id="about-title">À propos d'E-GUARD</h2>
+    <p>E-GUARD est un rover d'intervention conçu par le Groupe 7 à l'EMINES — UM6P.</p>
+    <ul>
+      <li><strong>Châssis :</strong> 4 roues Mecanum motrices, essieu avant à liaison pivot ±15°.</li>
+      <li><strong>Bras :</strong> 3 degrés de liberté à parallélogramme, avec pince.</li>
+      <li><strong>Simulateur :</strong> stabilité, dimensionnement, mission et commande du bras via Arduino.</li>
+    </ul>
+    <form method="dialog"><button>Fermer</button></form>
+  </dialog>
+
+  <dialog id="dlg-help" aria-labelledby="help-title">
+    <h2 id="help-title">Aide</h2>
+    <p>Cliquez sur <strong>COMMENCER</strong> pour ouvrir le simulateur, puis choisissez un module :</p>
+    <ul>
+      <li><strong>1. Étude de stabilité :</strong> masses, pente et réactions aux 4 roues.</li>
+      <li><strong>2. Dimensionnement :</strong> longueurs L₁, L₂, L₃ du bras.</li>
+      <li><strong>3. Mission &amp; suspension :</strong> parcours complet ou pilotage au clavier (ZQSD).</li>
+      <li><strong>4. Contrôle Bras :</strong> commande simulée ou réelle via Arduino.</li>
+      <li><strong>5. Historique &amp; rapports :</strong> comparaison et export des études.</li>
+    </ul>
+    <p>Dans le simulateur, la touche <strong>Espace</strong> active ou lève l'arrêt d'urgence.</p>
+    <form method="dialog"><button>Fermer</button></form>
+  </dialog>
+
+  <div id="bye" hidden>
+    <h2>À bientôt !</h2>
+    <p>Vous pouvez fermer cet onglet.</p>
+    <button id="btn-back" type="button">Revenir à l'accueil</button>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const root = document.documentElement;
+
+    function showTheme() {
+      const dark = root.dataset.theme === "dark";
+      $("theme-icon").textContent = dark ? "☀️" : "🌙";
+      $("theme-label").textContent = dark ? "Mode Clair" : "Mode Sombre";
+    }
+    $("btn-theme").onclick = () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("eguard_theme", next); } catch (e) {}
+      showTheme();
+    };
+    showTheme();
+
+    $("btn-about").onclick = () => $("dlg-about").showModal();
+    $("btn-help").onclick = () => $("dlg-help").showModal();
+    document.querySelectorAll("dialog").forEach(d =>
+      d.addEventListener("click", e => {
+        const r = d.getBoundingClientRect();
+        const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        // Une activation au clavier donne des coordonnées (0, 0) : on ne traite que le fond
+        if (e.target === d && outside) d.close();
+      }));
+
+    // Un navigateur refuse souvent de fermer un onglet ouvert par l'utilisateur :
+    // l'écran « À bientôt » s'affiche alors.
+    $("btn-quit").onclick = () => { window.close(); $("bye").hidden = false; $("btn-back").focus(); };
+    $("btn-back").onclick = () => { $("bye").hidden = true; $("btn-quit").focus(); };
+  </script>
 </body>
 </html>
