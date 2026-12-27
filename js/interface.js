@@ -120,7 +120,7 @@ function etudeCourante() {
   const p = state.params, r = state.rover;
   return {
     params: { L1: p.L1, L2: p.L2, L3: p.L3, a: p.a, h0: p.h0 },
-    rover: { dir: r.dir, dAv: r.dAv, zLat: r.zLat, hRover: r.hRover, objD: r.objD, objZPlat: r.objZPlat, phiDeg: Math.round(deg(state.phiSaisie)) },
+    rover: { dir: r.dir, dAv: r.dAv, zLat: r.zLat, hRover: r.hRover, objD: r.objD, objZPlat: r.objZPlat, objDia: r.objDia, objH: r.objH, phiDeg: Math.round(deg(state.phiSaisie)) },
     tippingPriority: state.tippingPriority, mass: { ...state.mass },
   };
 }

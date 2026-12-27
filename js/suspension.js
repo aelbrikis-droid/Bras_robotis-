@@ -257,9 +257,14 @@ function reprendreReglagesDyn() {
 
 // ------------------------------------------------------------ bilan
 const bilan = { cle: "", courbe: [], lignes: [], etat: "ok" };
+/** Distance entre le contour du rover et un obstacle rectangulaire (0 = contact), rover droit ou retourné. */
+function jeuAvec(m, o) {
+  const s = Math.cos(m.yaw) > 0 ? 1 : -1, a = m.x + s * ROVER_GEO.wheelOuterRearX, b = m.x + s * ROVER_GEO.hornFrontX, hz = ROVER_GEO.wheelOuterHalfZ;
+  return Math.hypot(Math.max(o.x0 - Math.max(a, b), Math.min(a, b) - o.x1, 0), Math.max(o.z0 - m.z - hz, m.z - hz - o.z1, 0));
+}
 function analyserMission() {
   const S = state.suspension, bloque = S.pivotBloque, N = 500, courbe = [];
-  const pire = { vide: { v: 0 }, alpha: { v: 0 }, charge: { v: 1e9 }, garde: { v: 1e9 }, marge: { v: 1e9 }, mur: { v: 1e9 } };
+  const pire = { vide: { v: 0 }, alpha: { v: 0 }, charge: { v: 1e9 }, garde: { v: 1e9 }, marge: { v: 1e9 }, mur: { v: 1e9 }, objet: { v: 1e9 } };
   const noter = (k, v, mieux, plus) => { if (mieux(v, pire[k].v)) pire[k] = { v, ...plus }; };
   const max = (a, b) => a > b, min = (a, b) => a < b;
   for (let i = 0; i <= N; i++) {
@@ -270,6 +275,7 @@ function analyserMission() {
     if (e.leve < 0) e.charges.forEach((c, k) => noter("charge", c, min, { ou, roue: ROUES[k] }));
     noter("garde", gardeAuSol(m.x, m.z, m.yaw, e), min, { ou }); noter("marge", Math.min(e.stab.margAv, e.stab.margAr), min, { ou });
     noter("mur", checkRoverArenaCollision(m.x, m.z, m.yaw).clearMm, min, { ou });
+    for (const o of obstaclesArene(!m.carrying && !m.deposited, false)) noter("objet", jeuAvec(m, o), min, { ou });
   }
   const l = [], ajouter = (groupe, etat, nom, valeur, conseil = "") => l.push({ groupe, etat, nom, valeur, conseil });
   const niveau = (v, err, warn) => v < err ? "err" : v < warn ? "warn" : "ok", mm = v => `${v.toFixed(v < 10 ? 1 : 0)} mm`;
@@ -294,6 +300,8 @@ function analyserMission() {
   ajouter("m", "ok", "Sens de marche", state.rover.dir === 1 ? "bras devant (avant du rover)" : "bras devant (arrière du rover)");
   ajouter("m", poses.saisie ? "ok" : "err", "Saisie de l'objet", poses.saisie ? "atteinte" : "hors de portée", poses.saisie ? "" : "Changer D, d_av ou les longueurs dans le Dimensionnement.");
   if (poses.saisie) ajouter("m", poses.depot ? "ok" : "warn", "Mouvements du bras", poses.depot ? "tous possibles" : "une position n'est pas possible", poses.depot ? "" : `À revoir : ${poses.refusees.join(", ")}.`);
+  const support = state.rover.objZPlat > 1;
+  ajouter("m", niveau(pire.objet.v, 1, 15), support ? "Distance mini au support" : "Distance mini à l'objet", mm(pire.objet.v), !poses.saisie ? "" : support ? "Après la saisie, le rover recule et contourne le support." : "L'objet est au sol : une fois saisi, la voie est libre.");
   ajouter("m", niveau(pire.mur.v, 1, 30), "Distance mini aux murs et bords", mm(pire.mur.v));
   ajouter("m", niveau(pire.marge.v, 0, 40), "Marge avant basculement", `${mm(pire.marge.v)} (${pire.marge.ou})`);
   bilan.courbe = courbe; bilan.lignes = l;

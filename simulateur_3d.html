@@ -107,18 +107,6 @@
           <div class="ctrl"><label>Retrait d<sub>av</sub> (mm)</label><input type="range" id="sl-dav" min="70" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-dav" min="70" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
           <div class="ctrl"><label>Angle φ (°)</label><input type="range" id="sl-pred-phi" min="0" max="180" step="2" value="90" oninput="onPredPhiInput(this.value)"><input type="number" id="num-pred-phi" step="2" value="90" oninput="onPredPhiInput(this.value)"></div>
         </section>
-<section data-modes="prediction" class="sec">
-          <div class="sec-head"><span class="sec-title">Saisie cylindre Ø30×80</span></div>
-          <div class="ctrl"><label>Distance D (mm)</label><input type="range" id="sl-objd" min="80" max="240" step="2" value="150" oninput="onObjectPlacementInput('objd', this.value)"><input type="number" id="num-objd" step="2" value="150" oninput="onObjectPlacementInput('objd', this.value)"></div>
-          <div class="ctrl"><label>Support Z (mm)</label><input type="range" id="sl-objz" min="0" max="120" step="2" value="0" oninput="onObjectPlacementInput('objz', this.value)"><input type="number" id="num-objz" step="2" value="0" oninput="onObjectPlacementInput('objz', this.value)"></div>
-          <div class="chips">
-            <button class="chip" onclick="testCDCCorner(100, 0)">100 / 0</button>
-            <button class="chip" onclick="testCDCCorner(200, 0)">200 / 0</button>
-            <button class="chip" onclick="testCDCCorner(100, 100)">100 / 100</button>
-            <button class="chip" onclick="testCDCCorner(200, 100)">200 / 100</button>
-          </div>
-          <button class="btn motion-ctrl" onclick="simulateGraspObject()">Simuler saisie</button>
-        </section>
 <section data-modes="mission" class="sec">
           <div class="sec-head">
             <span class="sec-title">Mission CDC</span>
@@ -135,6 +123,26 @@
           <div class="ctrl"><label>Vitesse (m/s)</label><input type="range" id="sl-roverspeed" min="0.15" max="0.50" step="0.05" value="0.25" oninput="onRoverSpeedInput(this.value)"><input type="number" id="num-roverspeed" step="0.05" value="0.25" oninput="onRoverSpeedInput(this.value)"></div>
 
           <button id="btn-manual-drive" class="btn btn-ghost motion-ctrl" style="margin-top:8px;" onclick="toggleManualDrive()">Pilotage clavier (ZQSD)</button>
+        </section>
+<section data-modes="prediction mission" class="sec">
+          <div class="sec-head"><span class="sec-title">Objet à saisir</span></div>
+          <div class="ctrl" id="ctrl-objdia"><label>Diamètre (mm)</label><input type="range" id="sl-objdia" min="20" max="45" step="1" value="30" oninput="onObjectPlacementInput('objdia', this.value)"><input type="number" id="num-objdia" min="20" max="45" step="1" value="30" onchange="onObjectPlacementInput('objdia', this.value)"></div>
+          <div class="ctrl" id="ctrl-objh"><label>Hauteur (mm)</label><input type="range" id="sl-objh" min="40" max="150" step="2" value="80" oninput="onObjectPlacementInput('objh', this.value)"><input type="number" id="num-objh" min="40" max="150" step="2" value="80" onchange="onObjectPlacementInput('objh', this.value)"></div>
+          <div class="seg" role="group" aria-label="Emplacement de l'objet">
+            <button id="btn-obj-sol" class="active" onclick="poserObjet(false)">Sur le sol</button>
+            <button id="btn-obj-support" onclick="poserObjet(true)">Sur un support</button>
+          </div>
+          <div class="ctrl" id="ctrl-objz" hidden><label>Hauteur du support (mm)</label><input type="range" id="sl-objz" min="10" max="120" step="2" value="60" oninput="onObjectPlacementInput('objz', this.value)"><input type="number" id="num-objz" min="10" max="120" step="2" value="60" onchange="onObjectPlacementInput('objz', this.value)"></div>
+          <div class="ctrl" id="ctrl-objd"><label>Distance D (mm)</label><input type="range" id="sl-objd" min="80" max="240" step="2" value="150" oninput="onObjectPlacementInput('objd', this.value)"><input type="number" id="num-objd" min="80" max="240" step="2" value="150" onchange="onObjectPlacementInput('objd', this.value)"></div>
+          <div data-modes="prediction">
+          <div class="chips">
+            <button class="chip" onclick="testCDCCorner(100, 0)">100 / 0</button>
+            <button class="chip" onclick="testCDCCorner(200, 0)">200 / 0</button>
+            <button class="chip" onclick="testCDCCorner(100, 100)">100 / 100</button>
+            <button class="chip" onclick="testCDCCorner(200, 100)">200 / 100</button>
+          </div>
+          <button class="btn motion-ctrl" onclick="simulateGraspObject()">Simuler saisie</button>
+          </div>
         </section>
 <section data-modes="mission" class="sec">
           <div class="sec-head">
@@ -590,7 +598,7 @@ const ROVER_GEO = {
 
 const state = {
   params: { L1: 185, L2: 265, L3: 65, a: 55, h0: 56, t1Min: -22, t1Max: 75, t4Min: -75, t4Max: 16, t3Max: 120 },
-  rover: { dir: 1, dAv: 175, zLat: 0, hRover: 113.0, objD: 150, objZPlat: 0 },
+  rover: { dir: 1, dAv: 175, zLat: 0, hRover: 113.0, objD: 150, objZPlat: 0, objDia: 30, objH: 80 },   // objZPlat = 0 : objet posé au sol
   mass: { mRover: 6.9, mArm: 1.8, mObjG: 100, slopePct: 15, brakeTorqueNm: 0.5, frictionMu: 0.6, moveDuration: 2.0 },
   tippingPriority: -1,
   gripperHalfGap: 18,
@@ -1474,10 +1482,23 @@ function createBras1WithTabMesh(L1, width, thickness, woodMat) {
   return mesh;
 }
 
+// Objet à saisir : la pince le prend à mi-hauteur
+const DEMI_SUPPORT = 32;
+const hauteurSaisie = () => state.rover.objZPlat + state.rover.objH / 2;
+const pinceFermee = () => state.rover.objDia / 2 + 0.2;
+const pinceOuverte = () => clamp(state.rover.objDia / 2 + 5, 22, 26);
+/** Un gros objet toucherait le rail de la pince : il est alors pris un peu plus loin que le point M, vers le bout des mors. */
+function reculPince() {
+  const L3 = state.params.L3; if (L3 <= 2) return 0;
+  const rail = Math.max(clamp(L3 * 0.48, 24, 34) + 10, L3 * 0.56) + 4.5;
+  return clamp(state.rover.objDia / 2 + 1 - (L3 - rail), 0, 9);
+}
+
 function createTargetCylinderMesh() {
   const g = new THREE.Group();
-  addMeshWithEdges(g, new THREE.CylinderGeometry(15, 15, 72, 22), MAT_ROVER.cylinder).position.y = -4;
-  addMeshWithEdges(g, new THREE.CylinderGeometry(11, 11, 10, 18), MAT_ROVER.cylinderCap).position.y = 35;
+  const h = state.rover.objH, r = state.rover.objDia / 2;   // origine à mi-hauteur, là où la pince saisit
+  addMeshWithEdges(g, new THREE.CylinderGeometry(r, r, h - 8, 22), MAT_ROVER.cylinder).position.y = -4;
+  addMeshWithEdges(g, new THREE.CylinderGeometry(r * 0.73, r * 0.73, 10, 18), MAT_ROVER.cylinderCap).position.y = h / 2 - 5;
   return g;
 }
 
@@ -1539,7 +1560,7 @@ function createWristAndEffectorGroup(L3) {
     const jawLen = Math.max(18, L3 - railX + 10);
     addMeshWithEdges(grp, new THREE.BoxGeometry(9, 14, 52), MAT_AX12.bracket).position.set(railX, 0, 0);
 
-    // Deux mors parallèles avec patins antidérapants pour cylindre Ø30 mm
+    // Deux mors parallèles avec patins antidérapants
     const makeJaw = (side) => {
       const jg = new THREE.Group();
       addMeshWithEdges(jg, new THREE.BoxGeometry(jawLen, 13, 4.2), MAT.gripper).position.set(jawLen / 2, 0, side * 2.1);
@@ -1552,7 +1573,7 @@ function createWristAndEffectorGroup(L3) {
     grp.userData.jawRight = makeJaw(-1);
 
     const carried = createTargetCylinderMesh();
-    carried.position.set(L3, 0, 0);
+    carried.position.set(L3 + reculPince(), 0, 0);
     carried.visible = false;
     grp.add(carried);
     grp.userData.carriedCylinder = carried;
@@ -1788,8 +1809,8 @@ function rebuildRoverAndCDC() {
   cdcGroup.add(cdcBox);
 
   const objX = edgeX + rv.dir * rv.objD;
-  if (rv.objZPlat > 1) addMeshWithEdges(cdcGroup, new THREE.BoxGeometry(64, rv.objZPlat, 64), MAT_ROVER.platform).position.set(objX, rv.objZPlat / 2, rv.zLat);
-  const cyl = createTargetCylinderMesh(); cyl.position.set(objX, rv.objZPlat + 40, rv.zLat); cdcGroup.add(cyl);
+  if (rv.objZPlat > 1) addMeshWithEdges(cdcGroup, new THREE.BoxGeometry(2 * DEMI_SUPPORT, rv.objZPlat, 2 * DEMI_SUPPORT), MAT_ROVER.platform).position.set(objX, rv.objZPlat / 2, rv.zLat);
+  const cyl = createTargetCylinderMesh(); cyl.position.set(objX, hauteurSaisie(), rv.zLat); cdcGroup.add(cyl);
   syncRoverMountPosition();
   syncMissionArenaTarget();
 }
@@ -1915,7 +1936,7 @@ const ARENA = {
   narrowX0: 2360, narrowX1: 2960, narrowZ: 340, gapHalf: 305, // Couloir 610 mm vs Rover 444 mm (+83 mm/côté!)
   strafeExitX: 3320,   // Roues AR à 3021 > 2960 (+61 mm de marge avant retour Z=0!)
   objX: 3980,
-  depositX: 4620,
+  depositX: 4800,      // place suffisante pour contourner le support avant le bac
 };
 
 // Murs AABB pour détection & blocage anti-collision en temps réel
@@ -1924,14 +1945,21 @@ const ARENA_WALLS = [
   { x0: ARENA.narrowX0, x1: ARENA.narrowX1, z0: ARENA.narrowZ + ARENA.gapHalf,       z1: ARENA.narrowZ + ARENA.gapHalf + 240 },
 ];
 
-function checkRoverArenaCollision(x, z, yaw = 0) {
+/** Support, objet encore en place et bac : le rover ne doit pas les toucher. */
+function obstaclesArene(avecObjet = !state.mission.carryingObj && !state.mission.depositedObj, avecBac = true) {
+  const rv = state.rover, l = [], carre = (x, d) => l.push({ x0: x - d, x1: x + d, z0: rv.zLat - d, z1: rv.zLat + d });
+  if (rv.objZPlat > 1) carre(ARENA.objX, DEMI_SUPPORT); else if (avecObjet) carre(ARENA.objX, rv.objDia / 2);
+  if (avecBac) carre(ARENA.depositX + 90, 76);
+  return l;
+}
+function checkRoverArenaCollision(x, z, yaw = 0, obstacles = []) {
   // Rectangle qui contient le rover tourné de yaw (cornes du châssis dragon comprises)
   const c = Math.cos(yaw), si = Math.sin(yaw), hz = ROVER_GEO.wheelOuterHalfZ, coins = [];
   for (const a of [ROVER_GEO.wheelOuterRearX, ROVER_GEO.hornFrontX]) for (const b of [-hz, hz]) coins.push([x + a * c + b * si, z - a * si + b * c]);
   const rx0 = Math.min(...coins.map(k => k[0])), rx1 = Math.max(...coins.map(k => k[0]));
   const rz0 = Math.min(...coins.map(k => k[1])), rz1 = Math.max(...coins.map(k => k[1]));
   let minClear = 999;
-  for (const w of ARENA_WALLS) {
+  for (const w of [...ARENA_WALLS, ...obstacles]) {
     const dx = Math.max(w.x0 - rx1, rx0 - w.x1, 0);
     const dz = Math.max(w.z0 - rz1, rz0 - w.z1, 0);
     if (dx === 0 && dz === 0) return { hit: true, clearMm: 0 };
@@ -2073,9 +2101,6 @@ function buildMissionArena() {
   bin.position.set(0, 58, 0); missionBinGroup.add(bin);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(72, 4, 10, 28), new THREE.MeshStandardMaterial({ color: 0x059669 }));
   rim.rotation.x = Math.PI / 2; rim.position.set(0, 115, 0); missionBinGroup.add(rim);
-  missionDepositCylinder = createTargetCylinderMesh();
-  missionDepositCylinder.position.set(0, 42, 0); missionDepositCylinder.visible = false;
-  missionBinGroup.add(missionDepositCylinder);
   missionArenaGroup.add(missionBinGroup);
 
   syncMissionArenaTarget();
@@ -2091,12 +2116,24 @@ function syncMissionArenaTarget() {
   const zPlat = state.rover.objZPlat;
   const zLat = state.rover.zLat;
   if (zPlat > 1) {
-    addMeshWithEdges(missionTargetGroup, new THREE.BoxGeometry(64, zPlat, 64), MAT_ROVER.platform)
+    addMeshWithEdges(missionTargetGroup, new THREE.BoxGeometry(2 * DEMI_SUPPORT, zPlat, 2 * DEMI_SUPPORT), MAT_ROVER.platform)
       .position.set(ARENA.objX, ARENA.plateauY + zPlat / 2, zLat);
   }
   missionTargetCylinder = createTargetCylinderMesh();
-  missionTargetCylinder.position.set(ARENA.objX, ARENA.plateauY + zPlat + 40, zLat);
+  missionTargetCylinder.position.set(ARENA.objX, ARENA.plateauY + hauteurSaisie(), zLat);
+  missionTargetCylinder.visible = !state.mission.carryingObj && !state.mission.depositedObj;
   missionTargetGroup.add(missionTargetCylinder);
+  // Même taille pour l'objet déposé dans le bac et pour celui que tient la pince
+  if (missionDepositCylinder) missionBinGroup.remove(missionDepositCylinder);
+  missionDepositCylinder = createTargetCylinderMesh();
+  missionDepositCylinder.position.set(0, state.rover.objH / 2 + 2, 0); missionDepositCylinder.visible = state.mission.depositedObj;
+  missionBinGroup.add(missionDepositCylinder);
+  const tenu = wristEffector && wristEffector.userData.carriedCylinder;
+  if (tenu) {
+    const neuf = createTargetCylinderMesh();
+    neuf.position.set(state.params.L3 + reculPince(), 0, 0); neuf.visible = tenu.visible;
+    wristEffector.remove(tenu); wristEffector.add(neuf); wristEffector.userData.carriedCylinder = neuf;
+  }
   missionBinGroup.position.set(ARENA.depositX + 90, ARENA.plateauY, zLat);
 }
 
@@ -2141,7 +2178,7 @@ function poserRover(x, z, yaw, e, customBump = null) {
   return { pitch: e.tangage, rearRoll: e.roulis, alphaPivot: e.alpha, yCenter: e.y };
 }
 
-const MISSION_T0 = [0.00, 0.13, 0.36, 0.62, 0.83];
+const MISSION_T0 = [0.00, 0.12, 0.33, 0.55, 0.74], MISSION_DUREE = 34;   // début de chaque étape, durée en secondes
 
 /** Position du bras pour amener la pince à zSol (hauteur) et distFront (devant le rover), vérifiée contre les butées et le châssis. */
 function solveSafeMGI(zSol, distFront, fallback) {
@@ -2153,20 +2190,32 @@ function solveSafeMGI(zSol, distFront, fallback) {
 /** Positions du bras pendant la mission, calées sur l'étude (L1, L2, L3, d_av, D, Z). */
 function posesMission() {
   const objD = clamp(state.rover.objD, 100, 210), objZ = state.rover.objZPlat;
-  const grasp = solveSafeMGI(objZ + 40, objD, { t1: rad(25), t4: rad(-38), t3: rad(-38) });
-  const pre = solveSafeMGI(objZ + 115, Math.max(85, objD - 45), { t1: rad(5), t4: rad(-22), t3: rad(-22) });
-  const carry = solveSafeMGI(210, Math.max(80, objD - 45), { t1: rad(-6), t4: rad(-10), t3: rad(-10) });
-  const overBin = solveSafeMGI(195, 155, { t1: rad(-2), t4: rad(-8), t3: rad(-8) });
-  const inBin = solveSafeMGI(112, 155, { t1: rad(14), t4: rad(-24), t3: rad(-24) });
+  const zs = hauteurSaisie(), demi = state.rover.objH / 2, recul = reculPince();
+  const grasp = solveSafeMGI(zs, objD - recul, { t1: rad(25), t4: rad(-38), t3: rad(-38) });
+  const pre = solveSafeMGI(zs + 75, Math.max(85, objD - 45), { t1: rad(5), t4: rad(-22), t3: rad(-22) });
+  // Le bas de l'objet passe au-dessus du support, puis au-dessus du bord du bac (119 mm)
+  const carry = solveSafeMGI(Math.max(210, objZ + demi + 35), Math.max(80, objD - 45), { t1: rad(-6), t4: rad(-10), t3: rad(-10) });
+  const overBin = solveSafeMGI(Math.max(195, 134 + demi), 155 - recul, { t1: rad(-2), t4: rad(-8), t3: rad(-8) });
+  const inBin = solveSafeMGI(112, 155 - recul, { t1: rad(14), t4: rad(-24), t3: rad(-24) });
   const refusees = [["approche", pre], ["transport", carry], ["au-dessus du bac", overBin], ["dans le bac", inBin]].filter(o => !o[1].ok).map(o => o[0]);
   return { objD, grasp, pre, carry, overBin, inBin, saisie: grasp.ok, depot: !refusees.length, refusees };
+}
+
+/** Après la saisie : recule, se décale, dépasse le support puis revient devant le bac. Sans support, la voie est libre. */
+function trajetVersBac(v, xSaisie, xBac) {
+  if (state.rover.objZPlat <= 1) return { x: lerp(xSaisie, xBac, smoothstep(v)), z: 0 };
+  const cote = state.rover.zLat + DEMI_SUPPORT + ROVER_GEO.wheelOuterHalfZ + 60;   // 60 mm entre les roues et le support
+  const pts = [[0, xSaisie, 0], [0.12, xSaisie - 120, 0], [0.34, xSaisie - 120, cote], [0.68, xBac - 100, cote], [0.90, xBac - 100, 0], [1, xBac, 0]];
+  const i = Math.max(1, pts.findIndex(p => v <= p[0])), [a, b] = [pts[i - 1], pts[i]], s = smoothstep((v - a[0]) / (b[0] - a[0]));
+  return { x: lerp(a[1], b[1], s), z: lerp(a[2], b[2], s) };
 }
 
 function computeMissionStateAtT(t) {
   const fA = getArmFoldedAngles();
   const { objD, grasp: pGrasp, pre: pPre, carry: pCarry, overBin: pOverBin, inBin: pInBin, saisie } = posesMission();
   let x = -120, z = 0, yaw = yawMission(), speedMs = state.mission.roverSpeedMs;
-  let t1 = fA.t1, t4 = fA.t4, t3 = fA.t3, jawGap = 22;
+  const [, T2, T3, T4, T5] = MISSION_T0, ouverte = pinceOuverte(), fermee = pinceFermee();
+  let t1 = fA.t1, t4 = fA.t4, t3 = fA.t3, jawGap = ouverte;
   let carrying = false, deposited = false, showUS = true, showCam = false, collectTimer = 0, step = 1;
 
   // Le rover avance côté bras : bras à l'arrière, il roule donc tourné de 180°
@@ -2176,16 +2225,16 @@ function computeMissionStateAtT(t) {
   const stopGraspX = ARENA.objX - objD - bord;
   const stopDepX   = (ARENA.depositX + 90) - 155 - bord;
 
-  if (t < 0.13) {
+  if (t < T2) {
     step = 1;
-    x = lerp(-120, 320, smoothstep(t / 0.13));
-  } else if (t < 0.36) {
+    x = lerp(-120, 320, smoothstep(t / T2));
+  } else if (t < T3) {
     step = 2;
     // Monte toute la rampe 15% + sort complètement sur le plateau 
-    x = lerp(320, entree, smoothstep((t - 0.13) / 0.23));
-  } else if (t < 0.62) {
+    x = lerp(320, entree, smoothstep((t - T2) / (T3 - T2)));
+  } else if (t < T4) {
     step = 3;
-    const u = (t - 0.36) / 0.26;
+    const u = (t - T3) / (T4 - T3);
     if (u < 0.26) {
       // Translation latérale Mecanum pure sur plateau plat (100% hors rampe & +125 mm avant le mur!)
       x = entree;
@@ -2199,9 +2248,9 @@ function computeMissionStateAtT(t) {
       x = sortie;
       z = lerp(ARENA.narrowZ, 0, smoothstep((u - 0.74) / 0.26));
     }
-  } else if (t < 0.83) {
+  } else if (t < T5) {
     step = 4;
-    const u = (t - 0.62) / 0.21;
+    const u = (t - T4) / (T5 - T4);
     if (u < 0.20) {
       x = lerp(sortie, stopGraspX, smoothstep(u / 0.20));
       showCam = true;
@@ -2219,54 +2268,54 @@ function computeMissionStateAtT(t) {
         const s = smoothstep((gp - 0.30) / 0.25);
         t1 = lerp(pPre.t1, pGrasp.t1, s); t4 = lerp(pPre.t4, pGrasp.t4, s); t3 = lerp(pPre.t3, pGrasp.t3, s);
       } else if (gp < 0.72) {
-        // 3. Fermeture des mors sur le cylindre Ø30 mm
+        // 3. Fermeture des mors sur l'objet
         const s = smoothstep((gp - 0.55) / 0.17);
         t1 = pGrasp.t1; t4 = pGrasp.t4; t3 = pGrasp.t3;
-        jawGap = lerp(22, 15.2, s); carrying = s > 0.65;
+        jawGap = lerp(ouverte, fermee, s); carrying = s > 0.65;
       } else {
         // 4. Élévation verticale propre vers la pose de transport
         const s = smoothstep((gp - 0.72) / 0.28);
         t1 = lerp(pGrasp.t1, pCarry.t1, s); t4 = lerp(pGrasp.t4, pCarry.t4, s); t3 = lerp(pGrasp.t3, pCarry.t3, s);
-        jawGap = 15.2; carrying = true;
+        jawGap = fermee; carrying = true;
       }
     }
   } else {
     step = 5;
-    const u = (t - 0.83) / 0.17;
+    const u = (t - T5) / (1 - T5);
     collectTimer = 6.4;
-    if (u < 0.36) {
-      // Transport vers le bac de dépôt (cylindre porté bien au-dessus du rebord 115 mm)
-      x = lerp(stopGraspX, stopDepX, smoothstep(u / 0.36));
-      t1 = pCarry.t1; t4 = pCarry.t4; t3 = pCarry.t3; jawGap = 15.2; carrying = true;
-    } else if (u < 0.56) {
-      // Avancée du cylindre AU-DESSUS du bac (+35 mm au-dessus du rebord!)
+    if (u < 0.56) {
+      // Transport vers le bac de dépôt, en contournant le support
+      ({ x, z } = trajetVersBac(u / 0.56, stopGraspX, stopDepX));
+      t1 = pCarry.t1; t4 = pCarry.t4; t3 = pCarry.t3; jawGap = fermee; carrying = true;
+    } else if (u < 0.70) {
+      // Avancée de l'objet AU-DESSUS du bac
       x = stopDepX; speedMs = 0;
-      const s = smoothstep((u - 0.36) / 0.20);
+      const s = smoothstep((u - 0.56) / 0.14);
       t1 = lerp(pCarry.t1, pOverBin.t1, s); t4 = lerp(pCarry.t4, pOverBin.t4, s); t3 = lerp(pCarry.t3, pOverBin.t3, s);
-      jawGap = 15.2; carrying = true;
-    } else if (u < 0.74) {
+      jawGap = fermee; carrying = true;
+    } else if (u < 0.82) {
       // Descente verticale À L'INTÉRIEUR du bac
       x = stopDepX; speedMs = 0;
-      const s = smoothstep((u - 0.56) / 0.18);
+      const s = smoothstep((u - 0.70) / 0.12);
       t1 = lerp(pOverBin.t1, pInBin.t1, s); t4 = lerp(pOverBin.t4, pInBin.t4, s); t3 = lerp(pOverBin.t3, pInBin.t3, s);
-      jawGap = 15.2; carrying = true;
-    } else if (u < 0.86) {
+      jawGap = fermee; carrying = true;
+    } else if (u < 0.90) {
       // Ouverture pince + relèvement vertical au-dessus du rebord
       x = stopDepX; speedMs = 0;
-      const s = smoothstep((u - 0.74) / 0.12);
+      const s = smoothstep((u - 0.82) / 0.08);
       t1 = lerp(pInBin.t1, pOverBin.t1, s); t4 = lerp(pInBin.t4, pOverBin.t4, s); t3 = lerp(pInBin.t3, pOverBin.t3, s);
-      jawGap = lerp(15.2, 22, Math.min(1, s * 2)); deposited = true;
+      jawGap = lerp(fermee, ouverte, Math.min(1, s * 2)); deposited = true;
     } else {
       // Repli propre dans le gabarit
       x = stopDepX; speedMs = 0;
-      const s = smoothstep((u - 0.86) / 0.14);
+      const s = smoothstep((u - 0.90) / 0.10);
       t1 = lerp(pOverBin.t1, fA.t1, s); t4 = lerp(pOverBin.t4, fA.t4, s); t3 = lerp(pOverBin.t3, fA.t3, s);
-      jawGap = 22; deposited = true;
+      jawGap = ouverte; deposited = true;
     }
   }
   if (!saisie && step >= 4) {   // objet hors de portée : le rover s'arrête devant, bras replié
-    if (step === 5) x = stopGraspX;
-    t1 = fA.t1; t4 = fA.t4; t3 = fA.t3; jawGap = 22; carrying = deposited = false; collectTimer = 0;
+    if (step === 5) { x = stopGraspX; z = 0; }
+    t1 = fA.t1; t4 = fA.t4; t3 = fA.t3; jawGap = ouverte; carrying = deposited = false; collectTimer = 0;
   }
   return { x, z, yaw, speedMs, t1, t4, t3, jawGap, carrying, deposited, showUS, showCam, collectTimer, step };
 }
@@ -2290,7 +2339,7 @@ function applyMissionFrame(ms) {
   state.lastStability = stab;
   if (state.ui.showCoG) rebuildTippingOverlay3D(stab);
 
-  const colChk = checkRoverArenaCollision(ms.x, ms.z, ms.yaw);
+  const colChk = checkRoverArenaCollision(ms.x, ms.z, ms.yaw, obstaclesArene(!ms.carrying && !ms.deposited, false));
   state.mission.minWallClearMm = colChk.clearMm;
 
   document.querySelectorAll(".step-btn").forEach(el => {
@@ -2324,7 +2373,7 @@ function updateMissionSyncStrip() {
   if (elMis) {
     elMis.innerHTML =
       `<b>Étude active :</b> d<sub>av</sub>=${rv.dAv} mm · bras vers l'${rv.dir === 1 ? "avant" : "arrière"}, le rover avance de ce côté<br>L₁=${p.L1}, L₂=${p.L2}, L₃=${p.L3} mm<br>` +
-      `<b>Masse :</b> ${s.mTot.toFixed(2)} kg · <b>Objet :</b> D=${rv.objD} mm, Z=${rv.objZPlat} mm · <b>Interf. :</b> <span class="${state.lastInterferences.length ? 'c-err' : 'c-ok'}">${state.lastInterferences.length}</span>`;
+      `<b>Masse :</b> ${s.mTot.toFixed(2)} kg · <b>Objet :</b> Ø${rv.objDia} × ${rv.objH} mm, ${rv.objZPlat > 1 ? `sur support de ${rv.objZPlat} mm` : "au sol"}, D=${rv.objD} mm · <b>Interf. :</b> <span class="${state.lastInterferences.length ? 'c-err' : 'c-ok'}">${state.lastInterferences.length}</span>`;
   }
   const elPred = document.getElementById("pred-pos-strip");
   if (elPred) {
@@ -2704,7 +2753,7 @@ function buildCurrentStudySnapshot(label) {
     date: new Date().toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
     label: label || `Étude #${state.history.length + 1}`,
     params: { L1: state.params.L1, L2: state.params.L2, L3: state.params.L3, a: state.params.a, h0: state.params.h0 },
-    rover: { dir: state.rover.dir, dAv: state.rover.dAv, zLat: state.rover.zLat, hRover: state.rover.hRover, objD: state.rover.objD, objZPlat: state.rover.objZPlat, phiDeg: Math.round(deg(state.phiSaisie)) },
+    rover: { dir: state.rover.dir, dAv: state.rover.dAv, zLat: state.rover.zLat, hRover: state.rover.hRover, objD: state.rover.objD, objZPlat: state.rover.objZPlat, objDia: state.rover.objDia, objH: state.rover.objH, phiDeg: Math.round(deg(state.phiSaisie)) },
     tippingPriority: state.tippingPriority,
     mass: { ...state.mass },
     results: {
@@ -2763,6 +2812,7 @@ function appliquerEtude(item) {
   state.rover.zLat = item.rover.zLat;
   state.rover.objD = item.rover.objD;
   state.rover.objZPlat = item.rover.objZPlat;
+  state.rover.objDia = clamp(item.rover.objDia || 30, 20, 45); state.rover.objH = clamp(item.rover.objH || 80, 40, 150);   // anciennes études : Ø30×80
   state.tippingPriority = item.tippingPriority === 1 ? 1 : -1;
   state.phiSaisie = rad(item.rover.phiDeg ?? 90);
   Object.assign(state.mass, item.mass);
@@ -2777,8 +2827,7 @@ function appliquerEtude(item) {
   document.getElementById("p-a").value  = state.params.a;
   document.getElementById("p-h0").value = state.params.h0;
   for (const k of ["sl-dav","num-dav","sl-tip-dav","num-tip-dav"]) document.getElementById(k).value = state.rover.dAv;
-  document.getElementById("sl-objd").value = state.rover.objD; document.getElementById("num-objd").value = state.rover.objD;
-  document.getElementById("sl-objz").value = state.rover.objZPlat; document.getElementById("num-objz").value = state.rover.objZPlat;
+  afficherObjet();
   document.getElementById("sl-pred-phi").value = item.rover.phiDeg || 90; document.getElementById("num-pred-phi").value = item.rover.phiDeg || 90;
   document.getElementById("btn-dir-fwd").classList.toggle("active", state.rover.dir === 1);
   document.getElementById("btn-dir-rev").classList.toggle("active", state.rover.dir === -1);
@@ -3121,25 +3170,38 @@ function onPredPhiInput(val) {
   updateUI(); recomputePredictionWorkspace();
 }
 
-function onObjectPlacementInput(which, val) {
-  const v = parseFloat(val); if (Number.isNaN(v)) return;
-  document.getElementById("sl-" + which).value = v; document.getElementById("num-" + which).value = v;
-  if (which === "objd") state.rover.objD = v; else state.rover.objZPlat = v;
-  rebuildRoverAndCDC(); updateMissionSyncStrip(); viserObjet();
+const CHAMPS_OBJET = { objd: ["objD", 80, 240], objz: ["objZPlat", 0, 120], objdia: ["objDia", 20, 45], objh: ["objH", 40, 150] };
+/** Recopie l'objet dans les champs ; la hauteur du support n'est visible que s'il y en a un. */
+function afficherObjet() {
+  const support = state.rover.objZPlat > 1;
+  for (const [id, [cle]] of Object.entries(CHAMPS_OBJET)) if (id !== "objz" || support) document.getElementById("sl-" + id).value = document.getElementById("num-" + id).value = state.rover[cle];
+  document.getElementById("ctrl-objz").hidden = !support;
+  document.getElementById("btn-obj-sol").classList.toggle("active", !support);
+  document.getElementById("btn-obj-support").classList.toggle("active", support);
 }
+function onObjectPlacementInput(which, val) {
+  const [cle, min, max] = CHAMPS_OBJET[which]; let v = parseFloat(val);
+  if (Number.isNaN(v)) { afficherObjet(); return; }
+  v = clamp(v, min, max); if (which === "objz" && v < 10) v = 0;   // pas de support : l'objet est au sol
+  state.rover[cle] = v; graspAnim = null;
+  afficherObjet(); rebuildRoverAndCDC(); updateMissionSyncStrip(); viserObjet();
+  // Mission à l'arrêt : le rover et le bras se replacent tout de suite par rapport au nouvel objet
+  if (state.appMode === "mission" && !state.mission.manualDrive && !state.suspension.passage) applyMissionFrame(computeMissionStateAtT(state.mission.t));
+}
+const poserObjet = surSupport => onObjectPlacementInput("objz", surSupport ? document.getElementById("num-objz").value || 60 : 0);
 
 function testCDCCorner(D, Z) { onObjectPlacementInput("objd", D); onObjectPlacementInput("objz", Z); simulateGraspObject(); }
 
 function simulateGraspObject() {
   const p = state.params, D = state.rover.objD, Z = state.rover.objZPlat;
   const phi = rad(parseFloat(document.getElementById("num-pred-phi").value) || 90);
-  const res = mgi3DDL((Z + 40) - (state.rover.hRover + p.h0), state.rover.dAv + D, phi, p, "coude_haut");
+  const res = mgi3DDL(...positionObjet(phi), phi, p, "coude_haut");
   const out = document.getElementById("cdc-opt-out"); out.style.display = "block";
-  if (!res.ok) { graspAnim = null; setGripperJawHalfGap(22); out.innerHTML = `<b style="color:var(--err);">Hors portée</b> · ${res.msg}`; return; }
+  if (!res.ok) { graspAnim = null; setGripperJawHalfGap(pinceOuverte()); out.innerHTML = `<b style="color:var(--err);">Hors portée</b> · ${res.msg}`; return; }
   const chk = checkPosePhysicalConstraints(res.t1, res.t4, res.t3, p, state.rover.dAv, state.rover.hRover, true);
-  if (!chk.ok) { graspAnim = null; setGripperJawHalfGap(22); out.innerHTML = `<b style="color:var(--warn);">${chk.msg}</b>`; return; }
+  if (!chk.ok) { graspAnim = null; setGripperJawHalfGap(pinceOuverte()); out.innerHTML = `<b style="color:var(--warn);">${chk.msg}</b>`; return; }
   graspAnim = { t0_1: rad(10), t0_4: rad(-10), t0_3: phi + rad(-10) - Math.PI / 2, t1_1: res.t1, t1_4: res.t4, t1_3: res.t3, progress: 0 };
-  setGripperJawHalfGap(22);
+  setGripperJawHalfGap(pinceOuverte());
   out.innerHTML = `<b style="color:var(--ok);">Saisie en cours</b> (D=${D}, Z=${Z} mm)`;
 }
 
@@ -3446,9 +3508,9 @@ function animate(now) {
       state.t1 = lerp(graspAnim.t0_1, graspAnim.t1_1, s);
       state.t4 = lerp(graspAnim.t0_4, graspAnim.t1_4, s);
       state.t3 = lerp(graspAnim.t0_3, graspAnim.t1_3, s);
-      setGripperJawHalfGap(22); updateUI();
+      setGripperJawHalfGap(pinceOuverte()); updateUI();
     } else {
-      setGripperJawHalfGap(lerp(22, 15.2, (p - 0.72) / 0.28));
+      setGripperJawHalfGap(lerp(pinceOuverte(), pinceFermee(), (p - 0.72) / 0.28));
       if (p >= 1) {
         const out = document.getElementById("cdc-opt-out");
         if (out) out.innerHTML = `<b style="color:var(--ok);">Objet saisi</b> (D=${state.rover.objD}, Z=${state.rover.objZPlat} mm)`;
@@ -3459,7 +3521,7 @@ function animate(now) {
 
   if (state.appMode === "mission" && !state.mission.estop) {
     if (state.mission.playing) {
-      state.mission.t = Math.min(1, state.mission.t + dt / (28.0 / Math.max(0.2, state.mission.speedMult)));
+      state.mission.t = Math.min(1, state.mission.t + dt / (MISSION_DUREE / Math.max(0.2, state.mission.speedMult)));
       state.mission.batteryPct = Math.max(82, state.mission.batteryPct - dt * 0.12);
       applyMissionFrame(computeMissionStateAtT(state.mission.t));
       if (state.mission.t >= 1) {
@@ -3476,22 +3538,24 @@ function animate(now) {
       if (pressedKeys.has("a")) trn += 1;
       if (pressedKeys.has("e")) trn -= 1;
       let yaw = state.mission.pose.yaw + trn * vYaw * dt;
-      if (checkRoverArenaCollision(state.mission.pose.x, state.mission.pose.z, yaw).hit) yaw = state.mission.pose.yaw;
+      // Murs, support, objet et bac bloquent le rover ; s'il est déjà dedans (réglage changé), il peut en sortir
+      const obs = obstaclesArene().filter(o => !checkRoverArenaCollision(state.mission.pose.x, state.mission.pose.z, state.mission.pose.yaw, [o]).hit);
+      if (checkRoverArenaCollision(state.mission.pose.x, state.mission.pose.z, yaw, obs).hit) yaw = state.mission.pose.yaw;
       const dxL = fwd * state.rover.dir * vLin * dt, dzL = str * state.rover.dir * vLin * dt;   // « avancer » = côté bras
-      const candX = clamp(state.mission.pose.x + dxL * Math.cos(yaw) + dzL * Math.sin(yaw), -420, 4800);
+      const candX = clamp(state.mission.pose.x + dxL * Math.cos(yaw) + dzL * Math.sin(yaw), -420, 5000);
       const candZ = clamp(state.mission.pose.z - dxL * Math.sin(yaw) + dzL * Math.cos(yaw), -720, 720);
 
       // Anti-collision réel avec les murs du passage étroit et bords de rampe !
       let nx = state.mission.pose.x, nz = state.mission.pose.z;
-      if (!checkRoverArenaCollision(candX, candZ, yaw).hit) { nx = candX; nz = candZ; }
-      else if (!checkRoverArenaCollision(candX, nz, yaw).hit) { nx = candX; }
-      else if (!checkRoverArenaCollision(nx, candZ, yaw).hit) { nz = candZ; }
+      if (!checkRoverArenaCollision(candX, candZ, yaw, obs).hit) { nx = candX; nz = candZ; }
+      else if (!checkRoverArenaCollision(candX, nz, yaw, obs).hit) { nx = candX; }
+      else if (!checkRoverArenaCollision(nx, candZ, yaw, obs).hit) { nz = candZ; }
 
       const movedX = nx - state.mission.pose.x, movedZ = nz - state.mission.pose.z;
       tournerRoues(movedX, movedZ, yaw);
       state.mission.pose.x = nx; state.mission.pose.z = nz; state.mission.pose.yaw = yaw;
       const surf = applyRoverSuspensionAndPose(nx, nz, yaw);
-      const col = checkRoverArenaCollision(nx, nz, yaw);
+      const col = checkRoverArenaCollision(nx, nz, yaw, obs);
       document.getElementById("mis-speed").textContent = `${(Math.hypot(movedX, movedZ) / Math.max(dt, 1e-4) / 1000).toFixed(2)} m/s`;
       document.getElementById("mis-slope").textContent = `${(Math.tan(surf.pitch) * 100 * state.rover.dir).toFixed(1)} %`;
       document.getElementById("mis-clear").textContent = col.clearMm > 500 ? ">500 mm" : `${col.clearMm.toFixed(0)} mm`;

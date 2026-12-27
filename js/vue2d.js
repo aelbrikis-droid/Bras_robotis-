@@ -70,7 +70,8 @@ function saisieCDC(x, y) {   // mêmes conditions que le calcul du pourcentage C
   return r.ok && checkPosePhysicalConstraints(r.t1, r.t4, r.t3, p, rv.dAv, rv.hRover, true).ok ? r : null;
 }
 const saisieSure = (x, y) => { const r = saisieCDC(x, y); return !!r && Math.abs(Math.cos(r.t1 + r.t4)) >= 0.12; };
-const positionObjet = () => { const p = state.params, rv = state.rover; return [rv.objZPlat + 40 - rv.hRover - p.h0, rv.dAv + rv.objD]; };
+/** Point M à viser pour saisir l'objet à mi-hauteur. */
+const positionObjet = (phi = state.phiSaisie) => { const p = state.params, rv = state.rover, r = reculPince(); return [hauteurSaisie() - rv.hRover - p.h0 - r * Math.cos(phi), rv.dAv + rv.objD - r * Math.sin(phi)]; };
 /** Module 2 : le bras se place sur l'objet dès qu'un réglage change, s'il peut l'atteindre. */
 function viserObjet() {
   if (state.appMode !== "prediction" || graspAnim || state.mission.estop) return;
@@ -126,7 +127,7 @@ function dessinerSchema(c, complet) {
   for (const k of "AJBMI") coins.push([m[k].x + 18, m[k].y], [m[k].x, m[k].y + 18]);
   if (genre === "simulation") for (const o of pilote.espace.cellules) coins.push([o.x, o.y]);
   if (genre === "simulation") coins.push([p.L1 + 25, -60]);
-  if (genre === "prediction") { coins.push([sol + 140, rv.dAv + 215], [p.L1 + 40, 0]); for (const l of zone.traits) coins.push(l[0]); }
+  if (genre === "prediction") { coins.push([sol + Math.max(140, rv.objZPlat + rv.objH + 12), rv.dAv + Math.max(215, rv.objD + 40)], [p.L1 + 40, 0]); for (const l of zone.traits) coins.push(l[0]); }
   const marge = complet ? { h: 26, b: genre === "simulation" ? 40 : genre === "tipping" ? 84 : 66, c: 34 } : { h: 10, b: 14, c: 10 };
   if (complet) {
     const r = c.getBoundingClientRect(), hud = document.getElementById("viewport-hud").getBoundingClientRect(), bas = document.getElementById("barre-bas").getBoundingClientRect();
@@ -200,13 +201,14 @@ function dessinerSchema(c, complet) {
   // ---- sol
   surface([P(sol, y1 + 3000), P(sol, y0 - 3000), P(sol - 3000, y0 - 3000), P(sol - 3000, y1 + 3000)], K.sol); ligne([P(sol, y0 - 3000), P(sol, y1 + 3000)], K.bordSol, 2);
 
-  // ---- zone cible du CDC et objet (cylindre Ø30, saisi à 40 mm de haut)
+  // ---- zone cible du CDC et objet à saisir
   if (genre === "prediction") {
     for (const o of points) rond(P(o.x, o.y), clamp((o.cdc ? 3.6 : 2) * e, 1.1, o.cdc ? 4.5 : 2.6), o.ok ? K.ok : K.err);
     const y = rv.dAv + rv.objD, z = sol + rv.objZPlat;
-    if (rv.objZPlat > 1) rect(sol, z, y - 32, y + 32, K.support, K.trait);
-    rect(z + 72, z + 80, y - 11, y + 11, K.bouchon, K.trait); rect(z, z + 72, y - 15, y + 15, K.objet, K.trait);
-    g.globalAlpha = 0.28; rect(z + 1, z + 71, y + 6, y + 11, "#ffffff"); g.globalAlpha = 1;
+    if (rv.objZPlat > 1) rect(sol, z, y - DEMI_SUPPORT, y + DEMI_SUPPORT, K.support, K.trait);
+    const ro = rv.objDia / 2, hc = rv.objH - 8;
+    rect(z + hc, z + rv.objH, y - ro * 0.73, y + ro * 0.73, K.bouchon, K.trait); rect(z, z + hc, y - ro, y + ro, K.objet, K.trait);
+    g.globalAlpha = 0.28; rect(z + 1, z + hc - 1, y + ro * 0.4, y + ro * 0.73, "#ffffff"); g.globalAlpha = 1;
     if (complet) { const haut = rv.objZPlat < 50, o = P(sol + (haut ? 140 : 40), rv.dAv + (haut ? 150 : 92)); texte("zone cible", o[0], o[1] + (haut ? -14 : 14), K.ok, "600 13px Roboto, sans-serif", haut ? "center" : "right"); }
   }
 
@@ -285,7 +287,7 @@ function dessinerSchema(c, complet) {
     long(m.O, m.A, `L₁ = ${p.L1}`, 0.55, K.sur1); long(m.A, m.B, `L₂ = ${p.L2}`, 0.55, K.sur2);
     // ---- distance de l'objet à la face avant, comme sur le terrain
     const face = dir === 1 ? "face avant" : "face arrière", bas = 30 / e, F = P(sol - bas, rv.dAv);
-    ligne([P(-p.h0 + 26, rv.dAv), [F[0], F[1] + 14]], K.cote, 1.3, [6, 5]); ligne([P(sol + rv.objZPlat + 40, rv.dAv + rv.objD), P(sol - bas - 14 / e, rv.dAv + rv.objD)], K.cote, 1.3, [6, 5]);
+    ligne([P(-p.h0 + 26, rv.dAv), [F[0], F[1] + 14]], K.cote, 1.3, [6, 5]); ligne([P(sol + hauteurSaisie(), rv.dAv + rv.objD), P(sol - bas - 14 / e, rv.dAv + rv.objD)], K.cote, 1.3, [6, 5]);
     cote(P(sol - bas, rv.dAv + rv.objD), F, `D = ${rv.objD}`, 0, K.cote, -12);
     cote(F, P(sol - bas, 0), `d_av = ${rv.dAv}`, 0, K.cote, -12); ligne([P(sol, 0), P(sol - bas - 14 / e, 0)], K.cote, 1.3, [6, 5]);
     texte(face, F[0], F[1] + 23, K.cote, petit, "center", K.sol);
