@@ -3,930 +3,284 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UM6P · EMINES — Simulateur Rover Mecanum &amp; Bras 3 DDL</title>
+  <title>E-GUARD — Simulateur</title>
+  <link rel="icon" href="photos/logo-eguard-transparent.png" />
   <script>
     // Le module à ouvrir est donné par l'adresse (ex. simulateur_3d.html#mission).
     // Sans module, on passe par la page de choix.
     if (!["tipping", "prediction", "mission", "simulation", "history"].includes(location.hash.slice(1))) location.replace("modules.html");
+    try { if (localStorage.getItem("eguard_theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/examples/js/controls/OrbitControls.js"></script>
-  <script src="rover_solidworks_mesh.js"></script>
-  <script src="bras_solidworks_mesh.js"></script>
-  <style>
-    :root {
-      --bg: #edf1f6;
-      --surface: #ffffff;
-      --subtle: #f6f8fb;
-      --line: #dbe2ec;
-      --line-soft: #eaeff5;
-      --ink: #0f172a;
-      --ink-2: #334155;
-      --ink-3: #475569;
-      --accent: #1d4ed8;
-      --accent-soft: #eff6ff;
-      --ok: #059669;
-      --ok-soft: #ecfdf5;
-      --warn: #d97706;
-      --warn-soft: #fffbeb;
-      --err: #dc2626;
-      --err-soft: #fef2f2;
-      --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-      --mono: "IBM Plex Mono", "Consolas", monospace;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    sub { font-size: 0.72em; line-height: 0; vertical-align: -0.22em; }
-
-    body {
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--ink);
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ===== PAGE ACCUEIL ===== */
-    /* Remplacée par modules.html */
-    #page-home {
-      flex: 1;
-      overflow-y: auto;
-      background: var(--bg);
-      display: none;
-      flex-direction: column;
-    }
-    .home-header {
-      height: 56px;
-      background: #ffffff;
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 24px;
-      flex-shrink: 0;
-    }
-    .home-main {
-      max-width: 1060px;
-      width: 100%;
-      margin: 24px auto;
-      padding: 0 20px 32px;
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-    .home-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 18px 20px;
-    }
-    .home-card h1 { font-size: 18px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
-    .home-card h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); margin-bottom: 10px; }
-    .home-lead { font-size: 13px; color: var(--ink-2); line-height: 1.55; margin-bottom: 14px; }
-    .home-specs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .home-spec {
-      background: var(--subtle);
-      border: 1px solid var(--line-soft);
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-size: 12px;
-      color: var(--ink-2);
-    }
-    .home-spec strong { display: block; font-size: 11px; color: var(--ink); margin-bottom: 2px; }
-    .home-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .home-actions .btn { width: auto; padding: 8px 16px; font-size: 12.5px; }
-    .home-status-list { display: flex; flex-direction: column; gap: 6px; }
-    .home-status-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      padding: 6px 9px;
-      background: var(--subtle);
-      border: 1px solid var(--line-soft);
-      border-radius: 6px;
-    }
-    .home-mod-list { display: flex; flex-direction: column; gap: 6px; }
-    .home-mod-btn {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-      text-align: left;
-      border: 1px solid var(--line);
-      background: var(--subtle);
-      color: var(--ink);
-      font-family: var(--sans);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 8px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .home-mod-btn:hover { border-color: var(--accent); color: var(--accent); background: #fff; }
-    .home-mod-sub { font-size: 11px; font-weight: 400; color: var(--ink-3); }
-
-    /* ===== COQUE SIMULATEUR ===== */
-    #page-sim {
-      display: none;
-      flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
-    }
-    #module-nav {
-      height: 40px;
-      background: var(--subtle);
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 14px;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-    .arduino-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--mono);
-      font-size: 10.8px;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--subtle);
-      color: var(--ink-2);
-      cursor: pointer;
-    }
-    .arduino-pill:hover { border-color: var(--accent); color: var(--accent); }
-    .arduino-pill.connected { background: var(--ok-soft); color: var(--ok); border-color: #a7f3d0; }
-    .arduino-pill.error { background: var(--err-soft); color: var(--err); border-color: #fecaca; }
-
-    /* ===== PANNEAUX CONTRÔLE BRAS ===== */
-    #arm-cmd-panel {
-      width: 320px;
-      background: var(--surface);
-      border-right: 1px solid var(--line);
-      overflow-y: auto;
-      display: none;
-      flex-direction: column;
-      flex-shrink: 0;
-      z-index: 20;
-    }
-    #viewport-3d-pane {
-      flex: 1;
-      position: relative;
-      min-width: 0;
-      height: 100%;
-    }
-    #arm-2d-panel {
-      width: 330px;
-      background: var(--surface);
-      border-left: 1px solid var(--line);
-      display: none;
-      flex-direction: column;
-      padding: 12px 14px;
-      overflow-y: auto;
-      flex-shrink: 0;
-      z-index: 16;
-    }
-    #arm-view-switch {
-      display: none;
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      z-index: 18;
-      background: rgba(255,255,255,0.94);
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      padding: 2px;
-      gap: 2px;
-    }
-    #workspace.arm-workspace #sidebar { width: 300px; }
-    #arm-bottom-panel {
-      height: 158px;
-      background: var(--surface);
-      border-top: 1px solid var(--line);
-      display: none;
-      flex-direction: column;
-      flex-shrink: 0;
-      z-index: 22;
-    }
-    #arm-bottom-panel.collapsed { height: 34px; }
-    .bottom-head {
-      height: 34px;
-      background: var(--subtle);
-      border-bottom: 1px solid var(--line-soft);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 12px;
-      flex-shrink: 0;
-    }
-    .bottom-tabs { display: flex; gap: 4px; }
-    .bottom-tab {
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--ink-2);
-      font-family: var(--sans);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    .bottom-tab.active { background: #fff; color: var(--accent); border-color: var(--line); }
-    .bottom-body { flex: 1; overflow-y: auto; padding: 8px 14px; min-height: 0; }
-    #arm-bottom-panel.collapsed .bottom-body { display: none; }
-
-    .cmp-state-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: var(--mono);
-      font-size: 11px;
-      margin-bottom: 8px;
-    }
-    .cmp-state-table th, .cmp-state-table td {
-      padding: 5px 6px;
-      border-bottom: 1px solid var(--line-soft);
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-    .cmp-state-table th {
-      font-family: var(--sans);
-      font-size: 10.5px;
-      text-transform: uppercase;
-      color: var(--ink-3);
-      font-weight: 700;
-    }
-    .cmp-state-table th:first-child, .cmp-state-table td:first-child { text-align: left; font-family: var(--sans); color: var(--ink-2); font-weight: 600; }
-    .delta-warn { color: var(--warn); font-weight: 600; }
-    .log-list { font-family: var(--mono); font-size: 10.8px; color: var(--ink-2); line-height: 1.55; }
-    .log-line { padding: 2px 0; border-bottom: 1px dashed var(--line-soft); }
-    .log-tx { color: var(--accent); font-weight: 600; }
-    .log-rx { color: var(--ok); font-weight: 600; }
-    .log-err { color: var(--err); font-weight: 600; }
-
-    /* ===== EN-TÊTE ===== */
-    #topbar {
-      height: 52px;
-      background: #ffffff;
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 14px;
-      gap: 10px;
-      z-index: 40;
-      flex-shrink: 0;
-    }
-
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .logo-frame { position: relative; width: 132px; height: 36px; overflow: hidden; flex-shrink: 0; }
-    .logo-frame img {
-      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      height: 136px; width: auto; max-width: none; display: block; pointer-events: none;
-    }
-    .brand-sep { width: 1px; height: 24px; background: var(--line); flex-shrink: 0; }
-    .brand-name { font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; }
-
-    /* Navigation ordonnée 1 → 5 */
-    .top-nav {
-      display: flex;
-      background: var(--subtle);
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      padding: 3px;
-      gap: 2px;
-    }
-    .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--ink-2);
-      font-family: var(--sans);
-      font-size: 11.8px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 5px;
-      cursor: pointer;
-      transition: all 0.14s;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .nav-btn:hover { color: var(--ink); }
-    .nav-btn.active {
-      background: #ffffff;
-      color: var(--accent);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
-    }
-    .nav-cnt {
-      font-family: var(--mono);
-      font-size: 10px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 0 5px;
-      border-radius: 999px;
-    }
-    .nav-sep {
-      width: 1px;
-      height: 18px;
-      background: var(--line);
-      margin: 0 3px;
-      align-self: center;
-      flex-shrink: 0;
-    }
-    .tip-sticky-bar {
-      position: sticky;
-      top: 0;
-      z-index: 6;
-      background: var(--surface);
-      padding: 10px 15px 8px;
-      border-bottom: 1px solid var(--line-soft);
-    }
-    .tip-summary-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 10.6px;
-      color: var(--ink-2);
-      margin-bottom: 7px;
-    }
-
-    .top-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
-    .cdc-pill {
-      font-family: var(--mono);
-      font-size: 10.8px;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: var(--ok-soft);
-      color: var(--ok);
-      border: 1px solid #a7f3d0;
-    }
-    .cdc-pill.err { background: var(--err-soft); color: var(--err); border-color: #fecaca; }
-
-    .btn-top {
-      border: 1px solid var(--line);
-      background: #ffffff;
-      color: var(--ink-2);
-      font-family: var(--sans);
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 5px 9px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .btn-top:hover { border-color: var(--accent); color: var(--accent); }
-
-    .btn-stop {
-      border: 1px solid #b91c1c;
-      background: #dc2626;
-      color: #ffffff;
-      font-family: var(--sans);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .btn-stop:hover { background: #b91c1c; }
-    .btn-stop.engaged { background: #7f1d1d; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.32); }
-
-    /* ===== CORPS PRINCIPAL ===== */
-    #workspace { flex: 1; display: flex; min-height: 0; overflow: hidden; }
-    #viewport-wrap {
-      flex: 1;
-      display: flex;
-      position: relative;
-      background: radial-gradient(circle at 46% 40%, #f9fbfd 0%, #e4ecf5 100%);
-      overflow: hidden;
-      min-width: 0;
-    }
-    #webgl-container { width: 100%; height: 100%; position: relative; }
-    #labels-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-
-    .tag3d {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      font-family: var(--mono);
-      font-size: 10.5px;
-      font-weight: 500;
-      padding: 1px 5px;
-      border-radius: 3px;
-      white-space: nowrap;
-      user-select: none;
-      background: rgba(255, 255, 255, 0.90);
-      color: var(--ink);
-      border: 1px solid rgba(15, 23, 42, 0.14);
-    }
-    .tag-pivot { font-weight: 600; }
-    .tag-wrist { border-left: 3px solid #7c3aed; color: #5b21b6; }
-    .tag-effector { background: #dc2626; color: #fff; border-color: #b91c1c; }
-    .tag-cog { background: #d97706; color: #fff; border-color: #b45309; font-weight: 600; }
-    .tag-cog-err { background: #dc2626; color: #fff; border-color: #991b1b; font-weight: 600; }
-    .tag-susp { background: #0891b2; color: #fff; border-color: #0e7490; font-weight: 600; }
-    .tag-axis-x { border-left: 3px solid #2563eb; color: #1d4ed8; }
-    .tag-axis-y { border-left: 3px solid #10b981; color: #047857; }
-    .tag-axis-z { border-left: 3px solid #6366f1; color: #4338ca; }
-    .tag-dim-x { border-left: 3px solid #2563eb; color: #1d4ed8; }
-    .tag-dim-y { border-left: 3px solid #10b981; color: #047857; }
-    .tag-angle { border-left: 3px solid #f59e0b; color: #b45309; }
-    .tag-tick { background: transparent; border: none; color: #475569; font-size: 10.5px; padding: 0; }
-
-    /* Barre d'outils caméra & repères du viewport */
-    #viewport-tools {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      z-index: 15;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(203, 213, 225, 0.9);
-      border-radius: 8px;
-      padding: 5px 8px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-    }
-    .vp-btn {
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--ink-2);
-      font-family: var(--sans);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    .vp-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .vp-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-    .vp-sep { width: 1px; height: 16px; background: var(--line); }
-    .vp-hint { font-size: 10.5px; color: var(--ink-3); font-family: var(--sans); }
-
-    /* HUD Flottant */
-    #viewport-hud {
-      position: absolute; top: 12px; left: 12px; right: 12px;
-      pointer-events: none; display: flex; flex-direction: column; gap: 6px; z-index: 15;
-    }
-    .hud-bar {
-      pointer-events: auto;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(203, 213, 225, 0.9);
-      border-radius: 8px;
-      padding: 8px 12px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
-      max-width: 750px;
-    }
-
-    .stepper { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 6px; }
-    .step-btn {
-      border: 1px solid var(--line); background: var(--subtle); border-radius: 5px;
-      padding: 5px 7px; cursor: pointer; text-align: left; font-family: var(--sans);
-      font-size: 11px; font-weight: 600; color: var(--ink-2);
-      display: flex; align-items: center; gap: 5px; transition: all 0.14s;
-    }
-    .step-btn:hover { border-color: #0891b2; color: var(--ink); background: #fff; }
-    .step-btn.active { background: #ecfeff; border-color: #0891b2; color: #0e7490; }
-    .step-btn.done { background: var(--ok-soft); border-color: #6ee7b7; color: #065f46; }
-    .step-n {
-      width: 17px; height: 17px; border-radius: 50%;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 10px; font-weight: 700; color: #fff; flex-shrink: 0;
-    }
-    .step-btn[data-step="1"] .step-n, .step-btn[data-step="5"] .step-n { background: #10b981; }
-    .step-btn[data-step="2"] .step-n, .step-btn[data-step="3"] .step-n { background: #06b6d4; }
-    .step-btn[data-step="4"] .step-n { background: #f97316; }
-
-    .telem {
-      display: flex; flex-wrap: wrap; gap: 11px;
-      font-family: var(--mono); font-size: 10.8px; color: var(--ink-2); align-items: center;
-    }
-    .telem b { color: var(--ink); font-weight: 600; }
-    .c-ok { color: var(--ok) !important; }
-    .c-warn { color: var(--warn) !important; }
-    .c-err { color: var(--err) !important; }
-
-    #kbd-hint {
-      position: absolute; bottom: 12px; right: 12px;
-      background: rgba(15, 23, 42, 0.85); color: #f8fafc;
-      font-size: 10.5px; padding: 6px 10px; border-radius: 6px;
-      font-family: var(--mono); display: none; z-index: 15;
-    }
-    kbd { background: rgba(255,255,255,0.2); border-radius: 3px; padding: 1px 4px; }
-
-    /* ===== INSPECTEUR LATÉRAL ===== */
-    #sidebar {
-      width: 368px;
-      background: var(--surface);
-      border-left: 1px solid var(--line);
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      z-index: 20;
-      flex-shrink: 0;
-    }
-
-    .sec { padding: 12px 15px; border-bottom: 1px solid var(--line-soft); }
-    .sec:last-child { border-bottom: none; }
-
-    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; gap: 8px; }
-    .sec-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); }
-
-    .badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-family: var(--mono); font-size: 10px; font-weight: 600;
-      padding: 2px 7px; border-radius: 999px;
-    }
-    .badge-ok { color: var(--ok); background: var(--ok-soft); }
-    .badge-warn { color: var(--warn); background: var(--warn-soft); }
-    .badge-err { color: var(--err); background: var(--err-soft); }
-
-    .seg {
-      display: grid; grid-template-columns: 1fr 1fr;
-      border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
-      margin-bottom: 9px; background: var(--subtle);
-    }
-    .seg.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
-    .seg button {
-      padding: 5px 6px; border: none; background: transparent;
-      color: var(--ink-2); font-family: var(--sans); font-weight: 600; font-size: 11px; cursor: pointer;
-    }
-    .seg button + button { border-left: 1px solid var(--line); }
-    .seg button.active { background: var(--accent); color: #ffffff; }
-
-    .ctrl {
-      display: grid; grid-template-columns: 114px 1fr 62px;
-      align-items: center; gap: 8px; margin-bottom: 8px; font-size: 11.4px;
-    }
-    .ctrl:last-child { margin-bottom: 0; }
-    .ctrl label { color: var(--ink-2); font-weight: 500; }
-
-    input[type="range"] {
-      -webkit-appearance: none; appearance: none; width: 100%; height: 5px;
-      border-radius: 3px; background: #dce4ef; outline: none; cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none; width: 14px; height: 14px;
-      background: var(--accent); border: 2px solid #fff; border-radius: 50%;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25); cursor: pointer;
-    }
-    input[type="range"]::-moz-range-thumb {
-      width: 14px; height: 14px; background: var(--accent); border: 2px solid #fff; border-radius: 50%; cursor: pointer;
-    }
-
-    input[type="number"], input[type="text"] {
-      width: 100%; background: #fff; border: 1px solid var(--line); color: var(--ink);
-      border-radius: 5px; padding: 4px 6px; font-family: var(--mono);
-      font-size: 11.2px; font-weight: 500; font-variant-numeric: tabular-nums;
-    }
-    input[type="number"] { text-align: right; }
-    input[type="text"] { font-family: var(--sans); }
-    input:focus { outline: none; border-color: var(--accent); }
-    button:focus-visible, input:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-    button:disabled { opacity: 0.48; cursor: not-allowed; }
-    body.estop-active .motion-ctrl { opacity: 0.52; pointer-events: none; }
-
-    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
-    .kpi { background: var(--subtle); border: 1px solid var(--line-soft); border-radius: 6px; padding: 6px 9px; }
-    .kpi-l { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-3); font-weight: 600; }
-    .kpi-v { font-family: var(--mono); font-size: 12.2px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
-
-    .mass-bar { margin-top: 7px; padding: 7px 9px; background: var(--subtle); border: 1px solid var(--line-soft); border-radius: 6px; }
-    .mass-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; margin-bottom: 5px; }
-    .mass-track { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: flex; }
-
-    .wheel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-    .w-cell {
-      background: var(--subtle); border: 1px solid var(--line-soft); border-radius: 5px;
-      padding: 5px 8px; display: flex; justify-content: space-between; font-size: 11px;
-    }
-    .w-cell.lift { background: var(--err-soft); border-color: #fca5a5; color: var(--err); }
-    .w-cell b { font-family: var(--mono); }
-
-    .cdc-list { display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
-    .cdc-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 4px 8px; border-radius: 5px; background: var(--subtle); border: 1px solid var(--line-soft);
-    }
-    .cdc-tag { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
-
-    .btn {
-      background: var(--accent); color: #fff; border: 1px solid var(--accent);
-      border-radius: 6px; padding: 7px 10px; font-family: var(--sans);
-      font-size: 11.6px; font-weight: 600; cursor: pointer; width: 100%; transition: opacity 0.14s;
-    }
-    .btn:hover { opacity: 0.92; }
-    .btn-ok { background: var(--ok); border-color: var(--ok); }
-    .btn-warn { background: var(--warn); border-color: var(--warn); }
-    .btn-ghost { background: #fff; color: var(--ink); border-color: var(--line); }
-    .btn-ghost:hover { background: var(--subtle); opacity: 1; }
-    .btn-sm { padding: 4px 8px; font-size: 10.8px; width: auto; }
-
-    .btn-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
-    .chip {
-      border: 1px solid var(--line); background: var(--subtle); color: var(--ink-2);
-      font-size: 10.4px; font-weight: 600; padding: 3px 8px; border-radius: 999px; cursor: pointer;
-    }
-    .chip:hover { border-color: var(--accent); color: var(--accent); }
-
-    .alert-box {
-      font-size: 11px; padding: 7px 9px; border-radius: 6px; margin-bottom: 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .alert-warn { background: var(--warn-soft); border: 1px solid #fde68a; color: #92400e; }
-    .alert-err  { background: var(--err-soft);  border: 1px solid #fecaca; color: #991b1b; }
-
-    .sync-strip {
-      font-family: var(--mono); font-size: 10.3px; color: var(--ink-2);
-      background: var(--subtle); border: 1px solid var(--line-soft);
-      border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; line-height: 1.5;
-    }
-    .sync-strip b { color: var(--ink); }
-
-    .chart {
-      width: 100%; height: 158px; background: var(--subtle);
-      border: 1px solid var(--line); border-radius: 6px; display: block; margin-bottom: 7px;
-    }
-    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--ink-2); margin-bottom: 8px; }
-    .legend span { display: inline-flex; align-items: center; gap: 4px; }
-    .sw { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
-
-    .diag {
-      margin-top: 7px; padding: 7px 9px; border-radius: 5px;
-      background: var(--subtle); border: 1px solid var(--line);
-      font-family: var(--mono); font-size: 10.4px; line-height: 1.5; color: var(--ink-2);
-    }
-
-    /* Historique des études */
-    .hist-list { display: flex; flex-direction: column; gap: 7px; }
-    .hist-card {
-      background: var(--subtle); border: 1px solid var(--line); border-radius: 7px;
-      padding: 8px 10px; transition: border-color 0.14s;
-    }
-    .hist-card.selected { border-color: var(--accent); background: #f8fbff; }
-    .hist-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
-    .hist-name { font-size: 11.8px; font-weight: 700; color: var(--ink); }
-    .hist-meta { font-family: var(--mono); font-size: 10.8px; color: var(--ink-3); margin-bottom: 5px; }
-    .hist-vals { font-family: var(--mono); font-size: 10.4px; color: var(--ink-2); line-height: 1.5; margin-bottom: 7px; }
-    .hist-actions { display: flex; gap: 5px; }
-
-    .cmp-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 10.4px; margin-top: 6px; }
-    .cmp-table th, .cmp-table td { padding: 4px 6px; border-bottom: 1px solid var(--line-soft); text-align: right; }
-    .cmp-table th:first-child, .cmp-table td:first-child { text-align: left; font-family: var(--sans); color: var(--ink-2); }
-
-    details.dims-sec { padding: 10px 15px; background: var(--subtle); border-top: 1px solid var(--line-soft); }
-    details.dims-sec summary {
-      cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center;
-      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3);
-    }
-    details.dims-sec summary::-webkit-details-marker { display: none; }
-    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 9px; }
-    .field-item { display: flex; justify-content: space-between; align-items: center; font-size: 11.2px; color: var(--ink-2); gap: 6px; }
-    .unit-wrap { display: inline-flex; align-items: center; gap: 4px; }
-    .unit-wrap input { width: 58px; }
-    .unit-sfx { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
-
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
-      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
-    }
-    .modal-bg.open { display: flex; }
-    .modal { background: #fff; border-radius: 10px; width: 100%; max-width: 520px; padding: 18px; box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22); }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
-    .modal-head h3 { font-size: 14px; font-weight: 700; }
-
-    #offline-msg {
-      display: none; position: absolute; inset: 0; background: rgba(15, 23, 42, 0.88);
-      color: #fff; align-items: center; justify-content: center; text-align: center; padding: 24px; z-index: 60;
-    }
-
-    @media (max-width: 1220px) {
-      #workspace.arm-workspace #arm-view-switch { display: flex; }
-      #workspace.arm-workspace #arm-2d-panel { width: 100%; border-left: none; }
-      #workspace.arm-workspace.view-2d-only #viewport-3d-pane { display: none; }
-      #workspace.arm-workspace:not(.view-2d-only) #arm-2d-panel { display: none !important; }
-    }
-    @media (max-width: 1024px) {
-      .brand-name { display: none; }
-      .home-main { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 960px) {
-      body { height: auto; overflow: auto; }
-      #page-sim { height: auto; overflow: visible; }
-      #topbar { flex-wrap: wrap; height: auto; padding: 8px 12px; }
-      #module-nav { height: auto; padding: 6px 10px; }
-      .top-nav { overflow-x: auto; max-width: 100%; }
-      #workspace { flex-direction: column; overflow: visible; }
-      #arm-cmd-panel { width: 100%; border-right: none; border-bottom: 1px solid var(--line); }
-      #viewport-wrap { height: 56vh; min-height: 360px; }
-      #viewport-tools .vp-hint { display: none; }
-      #sidebar, #workspace.arm-workspace #sidebar { width: 100%; border-left: none; border-top: 1px solid var(--line); }
-      #arm-bottom-panel { height: auto; max-height: 220px; }
-      .stepper { display: flex; overflow-x: auto; gap: 5px; padding-bottom: 2px; }
-      .step-btn { flex-shrink: 0; white-space: nowrap; }
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/simulateur.css" />
 </head>
 <body>
-
-  <!-- 1. PAGE ACCUEIL -->
-  <div id="page-home">
-    <header class="home-header">
-      <div class="brand">
-        <div class="logo-frame" title="UM6P · EMINES">
-          <img src="photos/logo.png" alt="UM6P · EMINES" />
-        </div>
-        <span class="brand-sep"></span>
-        <span class="brand-name">UM6P · EMINES — Simulateur Rover Mecanum &amp; Bras 3 DDL</span>
-      </div>
-      <button class="btn" style="width:auto;" onclick="openSimulator('tipping')">Ouvrir le simulateur →</button>
-    </header>
-
-    <main class="home-main">
-      <div style="display:flex; flex-direction:column; gap:16px;">
-        <section class="home-card">
-          <h1>Plateforme d'étude et de commande · Rover &amp; Bras 3 DDL</h1>
-          <p class="home-lead">
-            Outil de validation technique et de pilotage temps réel pour le projet UM6P / EMINES :
-            analyse de stabilité statique et dynamique, dimensionnement du bras par rapport au cahier des charges,
-            simulation de mission avec suspension pivot, et commande directe via Arduino.
-          </p>
-          <div class="home-specs">
-            <div class="home-spec"><strong>Châssis Mecanum</strong>4 roues motrices, essieu avant à liaison pivot ±15°, masse cible ≤ 12 kg.</div>
-            <div class="home-spec"><strong>Bras 3 DDL + Pince AX-12A</strong>Cinématique à parallélogramme (θ₁, θ₄, θ₃), fins de course FC1 / FC2.</div>
-          </div>
-          <div class="home-actions">
-            <button class="btn" onclick="openSimulator('tipping')">Ouvrir le simulateur →</button>
-            <button class="btn btn-ghost" onclick="openModal('modal-help')">Guide de prise en main</button>
-          </div>
-        </section>
-
-        <section class="home-card">
-          <h2>Workflow recommandé</h2>
-          <div class="home-specs" style="grid-template-columns:1fr; margin-bottom:0;">
-            <div class="home-spec"><strong>1. Étude de stabilité → 2. Dimensionnement → 3. Mission &amp; suspension</strong>Validez l'implantation d<sub>av</sub>, optimisez L₁/L₂/L₃ sur la zone CDC 5×5, puis testez le franchissement et la saisie.</div>
-            <div class="home-spec"><strong>4. Contrôle Bras (Temps réel) &amp; 5. Historique</strong>Pilotez le bras en simulation ou via port série Arduino avec comparaison Commandé / Mesuré, et comparez vos révisions.</div>
-          </div>
-        </section>
-      </div>
-
-      <div style="display:flex; flex-direction:column; gap:16px;">
-        <section class="home-card">
-          <h2>État de disponibilité</h2>
-          <div class="home-status-list">
-            <div class="home-status-row"><span>Moteur 3D WebGL</span><b id="home-webgl-status" class="c-ok">Vérification…</b></div>
-            <div class="home-status-row"><span>Interface série Arduino</span><b id="home-serial-status">—</b></div>
-            <div class="home-status-row"><span>Études enregistrées</span><b id="home-hist-status">0</b></div>
-          </div>
-        </section>
-
-        <section class="home-card">
-          <h2>Accès direct par module</h2>
-          <div class="home-mod-list">
-            <button class="home-mod-btn" onclick="openSimulator('tipping')"><span>1. Étude de stabilité</span><span class="home-mod-sub">Masses, pente, 4 roues</span></button>
-            <button class="home-mod-btn" onclick="openSimulator('prediction')"><span>2. Dimensionnement</span><span class="home-mod-sub">L₁/L₂/L₃, zone CDC 5×5</span></button>
-            <button class="home-mod-btn" onclick="openSimulator('mission')"><span>3. Mission &amp; suspension</span><span class="home-mod-sub">Parcours CDC, ZQSD, pivot</span></button>
-            <button class="home-mod-btn" onclick="openSimulator('simulation')"><span>4. Contrôle Bras</span><span class="home-mod-sub">Temps réel Arduino, 3D + 2D</span></button>
-            <button class="home-mod-btn" onclick="openSimulator('history')"><span>5. Historique &amp; rapports</span><span class="home-mod-sub">Comparateur, JSON, Bilan</span></button>
-          </div>
-        </section>
-      </div>
-    </main>
-  </div>
-
-  <!-- 2. PAGE SIMULATEUR -->
   <div id="page-sim">
-  <!-- BARRE SUPÉRIEURE -->
   <header id="topbar">
-    <div class="brand">
-      <button class="logo-frame" style="border:none; background:transparent; cursor:pointer; padding:0;" onclick="goHome()" title="Retour au choix du module">
-        <img src="photos/logo.png" alt="UM6P · EMINES" />
-      </button>
-      <span class="brand-sep"></span>
-      <span class="brand-name">Rover Mecanum · Bras 3 DDL</span>
-    </div>
-
-    <div class="top-right">
-      <button id="btn-arduino-conn" class="arduino-pill" onclick="toggleArduinoConnection()" title="Connecter / déconnecter l'Arduino (WebSerial)">
-        <span id="arduino-dot">○</span>
-        <span id="arduino-label">Arduino : Simulé</span>
-      </button>
-      <span id="global-cdc-pill" class="cdc-pill">● CDC OK</span>
-      <button id="btn-save-top" class="btn-top" onclick="saveStudyToHistory('Étude manuelle')" title="Enregistrer l'étude complète dans l'historique">Sauver</button>
-      <button class="btn-top" onclick="openReportModal()">Bilan</button>
-      <button class="btn-top" onclick="openModal('modal-help')">Aide</button>
-      <button id="btn-estop" class="btn-stop" onclick="toggleEmergencyStop()" title="Arrêt d'urgence (Espace)">STOP</button>
-    </div>
+    <a class="nav-top" href="modules.html" title="Retour au choix du module"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 8H1.500M6 3.500L1.500 8 6 12.500"/></svg><span>Retour</span></a>
+    <i class="barre" aria-hidden="true">/</i>
+    <a class="brand" href="index.html"><img src="photos/logo-eguard-transparent.png" alt="Logo E-GUARD" /><span><strong>E-GUARD</strong><span>Rover d'intervention</span></span></a>
+    <i class="barre" aria-hidden="true">/</i>
+    <h1 id="titre-module"></h1>
+    <nav aria-label="Navigation">
+      <a class="nav-top" href="index.html" title="Accueil"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 7.500L8 1.500l7 6M2.800 6.500v8h10.400v-8M6.300 14.500h3.400"/></svg><span>Accueil</span></a>
+      <button class="nav-top" onclick="openModal('modal-help')" title="Aide">? <span>Aide</span></button>
+      <button class="nav-top" onclick="openModal('modal-config')" title="Configuration">⚙ <span>Configuration</span></button>
+      <button class="nav-top quitter" onclick="quitter()" title="Quitter">✕ <span>Quitter</span></button>
+      <button class="nav-top" onclick="basculerTheme()" title="Changer de mode"><b id="theme-icon" aria-hidden="true">🌙</b><span id="theme-label">Mode Sombre</span></button>
+    </nav>
+    <div class="schools"><img class="on-light" src="photos/logo-ecoles-transparent.png" alt="UM6P · EMINES" /><img class="on-dark" src="photos/logo-ecoles-sombre.png" alt="UM6P · EMINES" /></div>
   </header>
 
-  <!-- NAVIGATION DES MODULES -->
   <div id="module-nav">
-    <nav class="top-nav">
-      <button id="btn-app-tip"  class="nav-btn active" data-mode="tipping" onclick="setAppMode('tipping')">1. Étude de stabilité</button>
-      <button id="btn-app-pred" class="nav-btn" data-mode="prediction" onclick="setAppMode('prediction')">2. Dimensionnement</button>
-      <button id="btn-app-mis"  class="nav-btn" data-mode="mission" onclick="setAppMode('mission')">3. Mission &amp; suspension</button>
-      <span class="nav-sep" aria-hidden="true"></span>
-      <button id="btn-app-sim"  class="nav-btn" data-mode="simulation" onclick="setAppMode('simulation')">4. Contrôle Bras</button>
-      <span class="nav-sep" aria-hidden="true"></span>
-      <button id="btn-app-hist" class="nav-btn" data-mode="history" onclick="setAppMode('history')">5. Historique &amp; rapports <span id="hist-count" class="nav-cnt">0</span></button>
+    <nav class="top-nav" aria-label="Modules">
+      <button class="nav-btn" data-mode="tipping" onclick="setAppMode('tipping')">1. Basculement</button>
+      <button class="nav-btn" data-mode="prediction" onclick="setAppMode('prediction')">2. Dimensionnement</button>
+      <button class="nav-btn" data-mode="mission" onclick="setAppMode('mission')">3. Mission</button>
+      <button class="nav-btn" data-mode="simulation" onclick="setAppMode('simulation')">4. Contrôle bras</button>
+      <button class="nav-btn" data-mode="history" onclick="setAppMode('history')">5. Historique <span id="hist-count" class="nav-cnt">0</span></button>
     </nav>
+    <div class="top-right">
+      <button id="btn-arduino-conn" class="arduino-pill" onclick="setAppMode('simulation')" title="Ouvrir le contrôle du bras"><span id="arduino-dot">○</span><span id="arduino-label">Simulation locale</span></button>
+      <span id="global-cdc-pill" class="cdc-pill">● CDC OK</span>
+      <button id="btn-save-top" class="btn-top" onclick="saveStudyToHistory('Étude manuelle')" title="Enregistrer l'étude dans l'historique">Sauver</button>
+      <button class="btn-top" onclick="openReportModal()">Bilan</button>
+      <button id="btn-estop" class="btn-stop" onclick="toggleEmergencyStop()" title="Arrêt d'urgence (Espace)">STOP</button>
+    </div>
   </div>
 
-  <div id="workspace">
-    <!-- PANNEAU DE COMMANDE GAUCHE (MODULE CONTRÔLE BRAS) -->
-    <aside id="arm-cmd-panel">
-      <div id="view-simulation">
-        <section class="sec">
+  <main id="workspace">
+    <aside id="panneau" aria-label="Paramètres">
+<section data-modes="tipping" class="sec">
           <div class="sec-head">
-            <span class="sec-title">Panneau de commande</span>
-            <span id="status-badge" class="badge badge-ok">NOMINAL</span>
+            <span class="sec-title">Masses (CDC ≤ 12 kg)</span>
+            <span id="tip-mass-badge" class="badge badge-ok">≤ 12 KG</span>
           </div>
 
+          <div class="ctrl"><label>Maquette (kg)</label><input type="range" id="sl-mrover" min="1.5" max="11.0" step="0.1" value="6.9" oninput="onMassInput('mRover', this.value)"><input type="number" id="num-mrover" step="0.1" value="6.9" oninput="onMassInput('mRover', this.value)"></div>
+          <div class="ctrl"><label>Bras (kg)</label><input type="range" id="sl-marm" min="0.3" max="15.0" step="0.1" value="1.8" oninput="onMassInput('mArm', this.value)"><input type="number" id="num-marm" min="0.1" step="0.1" value="1.8" oninput="onMassInput('mArm', this.value)"></div>
+
+          <div class="mass-bar">
+            <div class="mass-head">
+              <span>Total</span>
+              <span id="mass-total-txt" style="font-family:var(--mono);">8.70 / 12.00 kg</span>
+            </div>
+            <div class="mass-track">
+              <div id="mseg-rover" style="background:#475569;"></div>
+              <div id="mseg-arm"   style="background:#d97706;"></div>
+            </div>
+          </div>
+          <div id="rover-cog-auto" class="sync-strip" style="margin-top:8px; margin-bottom:0;"></div>
+        </section>
+<section data-modes="tipping" class="sec">
+          <div class="sec-head"><span class="sec-title">Position bras &amp; Pente</span></div>
           <div class="seg">
-            <button id="btn-ctx-bench" class="active" onclick="setArmContext('bench')">Banc isolé</button>
-            <button id="btn-ctx-rover" onclick="setArmContext('rover')">Monté sur Rover</button>
+            <button id="btn-dir-fwd" class="active" onclick="setArmDirection(1)">Avant (+X)</button>
+            <button id="btn-dir-rev" onclick="setArmDirection(-1)">Arrière (−X)</button>
           </div>
-
           <div class="seg">
-            <button id="tab-mgd" class="active" onclick="setSimMode('mgd')">Articulations (MGD)</button>
-            <button id="tab-mgi" onclick="setSimMode('mgi')">Effecteur (MGI)</button>
+            <button id="btn-priority-rear" class="active" onclick="setTippingPriority(-1)">Priorité : bras arrière</button>
+            <button id="btn-priority-front" onclick="setTippingPriority(1)">Priorité : bras avant</button>
+          </div>
+          <div class="ctrl"><label>Bras d<sub>av</sub> (mm)</label><input type="range" id="sl-tip-dav" min="165" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-tip-dav" min="165" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
+          <div class="ctrl"><label>Pente (%)</label><input type="range" id="sl-slope" min="-20" max="25" step="1" value="0" oninput="onMassInput('slopePct', this.value)"><input type="number" id="num-slope" step="1" value="0" oninput="onMassInput('slopePct', this.value)"></div>
+          <div class="ctrl"><label>Couple frein / roue (N·m)</label><input type="range" id="sl-brake" min="0" max="2.0" step="0.05" value="0.0" oninput="onMassInput('brakeTorqueNm', this.value)"><input type="number" id="num-brake" min="0" max="2.0" step="0.05" value="0.0" oninput="onMassInput('brakeTorqueNm', this.value)"></div>
+          <div class="ctrl"><label>Adhérence pneus μ</label><input type="range" id="sl-friction" min="0.2" max="0.9" step="0.05" value="0.6" oninput="onMassInput('frictionMu', this.value)"><input type="number" id="num-friction" min="0.2" max="0.9" step="0.05" value="0.6" oninput="onMassInput('frictionMu', this.value)"></div>
+          <div class="ctrl"><label>Durée mouvement (s)</label><input type="range" id="sl-move-duration" min="0.5" max="5" step="0.1" value="2.0" oninput="onMassInput('moveDuration', this.value)"><input type="number" id="num-move-duration" min="0.5" max="5" step="0.1" value="2.0" oninput="onMassInput('moveDuration', this.value)"></div>
+
+          <div class="chips">
+            <button class="chip" onclick="applyTippingScenario('flat')">Plat 0%</button>
+            <button class="chip" onclick="applyTippingScenario('ramp_up')">Rampe +15%</button>
+            <button class="chip" onclick="applyTippingScenario('ramp_down')">Descente −15%</button>
+          </div>
+          <div class="btn-2">
+            <button class="btn" onclick="optimizeArmPositionForStabilityAndCDC()">Optimiser d<sub>av</sub></button>
+            <button class="btn btn-ghost" onclick="setAppMode('prediction')">Étape 2 : Longueurs →</button>
+          </div>
+          <button class="btn btn-ghost motion-ctrl" style="margin-top:6px; width:100%;" onclick="startTippingMotion()">Tester le mouvement sur la pente</button>
+          <div id="tip-opt-out" class="diag" style="display:none;"></div>
+        </section>
+<section data-modes="prediction" class="sec">
+          <div class="sec-head">
+            <span class="sec-title">Implantation &amp; saisie</span>
+            <span id="pred-badge" class="badge badge-ok">CDC 100%</span>
           </div>
 
-          <div id="panel-mgd">
-            <div class="ctrl"><label>θ<sub>1</sub> Bras 1 (°)</label><input type="range" id="sl-t1" min="-55" max="75" step="0.1" value="10" oninput="onAngleInput('t1', this.value)"><input type="number" id="num-t1" step="0.1" value="10" oninput="onAngleInput('t1', this.value)"></div>
-            <div class="ctrl"><label>θ<sub>4</sub> Manivelle (°)</label><input type="range" id="sl-t4" min="-75" max="60" step="0.1" value="-22" oninput="onAngleInput('t4', this.value)"><input type="number" id="num-t4" step="0.1" value="-22" oninput="onAngleInput('t4', this.value)"></div>
-            <div class="ctrl"><label>θ<sub>3</sub> Poignet (°)</label><input type="range" id="sl-t3" min="-120" max="120" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"><input type="number" id="num-t3" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"></div>
-            <div class="ctrl"><label>Pince AX-12A</label><input type="range" id="sl-grip" min="10" max="26" step="1" value="18" oninput="onGripperInput(this.value)"><input type="number" id="num-grip" step="1" value="18" oninput="onGripperInput(this.value)"></div>
+          <div id="pred-pos-strip" class="sync-strip"></div>
+
+          <div class="ctrl"><label>Retrait d<sub>av</sub> (mm)</label><input type="range" id="sl-dav" min="70" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-dav" min="70" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
+          <div class="ctrl"><label>Angle φ (°)</label><input type="range" id="sl-pred-phi" min="0" max="180" step="2" value="90" oninput="onPredPhiInput(this.value)"><input type="number" id="num-pred-phi" step="2" value="90" oninput="onPredPhiInput(this.value)"></div>
+        </section>
+<section data-modes="prediction" class="sec">
+          <div class="sec-head"><span class="sec-title">Saisie cylindre Ø30×80</span></div>
+          <div class="ctrl"><label>Distance D (mm)</label><input type="range" id="sl-objd" min="80" max="240" step="2" value="150" oninput="onObjectPlacementInput('objd', this.value)"><input type="number" id="num-objd" step="2" value="150" oninput="onObjectPlacementInput('objd', this.value)"></div>
+          <div class="ctrl"><label>Support Z (mm)</label><input type="range" id="sl-objz" min="0" max="120" step="2" value="0" oninput="onObjectPlacementInput('objz', this.value)"><input type="number" id="num-objz" step="2" value="0" oninput="onObjectPlacementInput('objz', this.value)"></div>
+          <div class="chips">
+            <button class="chip" onclick="testCDCCorner(100, 0)">100 / 0</button>
+            <button class="chip" onclick="testCDCCorner(200, 0)">200 / 0</button>
+            <button class="chip" onclick="testCDCCorner(100, 100)">100 / 100</button>
+            <button class="chip" onclick="testCDCCorner(200, 100)">200 / 100</button>
+          </div>
+          <button class="btn motion-ctrl" onclick="simulateGraspObject()">Simuler saisie</button>
+        </section>
+<section data-modes="mission" class="sec">
+          <div class="sec-head">
+            <span class="sec-title">Mission CDC</span>
+            <span id="mis-status-badge" class="badge badge-ok">PRÊT</span>
           </div>
 
-          <div id="panel-mgi" style="display:none;">
-            <div class="ctrl"><label>x<sub>M</sub> Vert. (mm)</label><input type="range" id="sl-xm" min="-150" max="480" step="1" value="134" oninput="onTargetInput('xm', this.value)"><input type="number" id="num-xm" step="1" value="134" oninput="onTargetInput('xm', this.value)"></div>
-            <div class="ctrl"><label>y<sub>M</sub> Horiz. (mm)</label><input type="range" id="sl-ym" min="40" max="540" step="1" value="327" oninput="onTargetInput('ym', this.value)"><input type="number" id="num-ym" step="1" value="327" oninput="onTargetInput('ym', this.value)"></div>
-            <div class="ctrl"><label>φ Orient. (°)</label><input type="range" id="sl-phi" min="0" max="180" step="1" value="90" oninput="onTargetInput('phi', this.value)"><input type="number" id="num-phi" step="1" value="90" oninput="onTargetInput('phi', this.value)"></div>
+
+          <div class="btn-2" style="margin-bottom:8px;">
+            <button id="btn-mis-play" class="btn motion-ctrl" onclick="toggleMissionPlayback()">Lancer</button>
+            <button class="btn btn-ghost" onclick="resetMission()">Reset</button>
+          </div>
+
+          <div class="ctrl"><label>Vitesse anim. (×)</label><input type="range" id="sl-misspeed" min="0.4" max="2.5" step="0.1" value="1.0" oninput="onMissionSpeedInput(this.value)"><input type="number" id="num-misspeed" step="0.1" value="1.0" oninput="onMissionSpeedInput(this.value)"></div>
+          <div class="ctrl"><label>Vitesse (m/s)</label><input type="range" id="sl-roverspeed" min="0.15" max="0.50" step="0.05" value="0.25" oninput="onRoverSpeedInput(this.value)"><input type="number" id="num-roverspeed" step="0.05" value="0.25" oninput="onRoverSpeedInput(this.value)"></div>
+
+          <button id="btn-manual-drive" class="btn btn-ghost motion-ctrl" style="margin-top:8px;" onclick="toggleManualDrive()">Pilotage clavier (ZQSD)</button>
+        </section>
+<section data-modes="mission" class="sec">
+          <div class="sec-head">
+            <span class="sec-title">Suspension avant</span>
+            <span id="susp-badge" class="badge badge-ok">4/4 ROUES</span>
+          </div>
+
+          <div class="seg cols-3">
+            <button id="btn-bump-off" class="active" onclick="setSuspensionBench('off')">Plat</button>
+            <button id="btn-bump-fl" onclick="setSuspensionBench('fl')">Bosse AV-G</button>
+            <button id="btn-bump-fr" onclick="setSuspensionBench('fr')">Bosse AV-D</button>
+          </div>
+
+          <div class="ctrl"><label>Obstacle (mm)</label><input type="range" id="sl-bump" min="0" max="65" step="1" value="0" oninput="onBumpHeightInput(this.value)"><input type="number" id="num-bump" step="1" value="0" oninput="onBumpHeightInput(this.value)"></div>
+
+          <div class="btn-2" style="margin:8px 0;">
+            <button id="btn-susp-osc" class="btn motion-ctrl" onclick="toggleSuspensionOscillation()">Oscillation ±12°</button>
+            <button class="btn btn-ghost" onclick="setCameraPreset('pivot')">Focus Pivot</button>
+          </div>
+
+        </section>
+<section data-modes="history" class="sec">
+          <div class="sec-head">
+            <span class="sec-title">Enregistrer l'étude</span>
+            <span id="hist-total-badge" class="badge badge-ok">0 SAVED</span>
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <input type="text" id="hist-label-input" placeholder="Nom / note (ex: Rev 2 · Masse réelle)" />
+            <button class="btn btn-sm" style="white-space:nowrap;" onclick="saveStudyFromInput()">Sauver</button>
+          </div>
+          <div class="btn-2">
+            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="exportHistoryJSON()">Exporter JSON</button>
+            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="document.getElementById('hist-import-file').click()">Importer JSON</button>
+            <input type="file" id="hist-import-file" accept=".json" style="display:none;" onchange="importHistoryJSON(this)" />
           </div>
         </section>
 
+      <div data-modes="simulation">
+        <div id="arm-annonce" class="annonce" style="display:none;" role="status"></div>
         <section class="sec">
-          <div class="sec-head"><span class="sec-title">Poses prédéfinies</span></div>
-          <div class="btn-2" style="margin-bottom:6px;">
-            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="applyArmPreset('nominal')">Pose nominale</button>
-            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="applyArmPreset('folded')">Pose repliée</button>
+          <div class="sec-head"><span class="sec-title">Connexion</span><span id="srv-etat" class="badge badge-warn">Hors ligne</span></div>
+          <div class="pile">
+            <button id="btn-srv" class="btn" onclick="basculerServeur()">Connecter le serveur</button>
+            <div id="bloc-carte" style="display:none;"><div class="ligne">
+              <select id="sel-port" aria-label="Port de l'Arduino"><option value="">Aucune carte détectée</option></select>
+              <button class="btn btn-ghost btn-sm" onclick="envoyer({type:'ports'})" title="Actualiser la liste" aria-label="Actualiser la liste des ports">↻</button>
+              <button id="btn-carte" class="btn btn-sm" onclick="basculerCarte()">Connecter</button>
+            </div></div>
+            <div id="bloc-usb"><button id="btn-usb" class="btn btn-ghost" onclick="toggleArduinoConnection()">USB direct, sans serveur</button></div>
           </div>
-          <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="homeArmToLimitSwitches()">Initialiser sur butées (FC1 / FC2)</button>
+          <div id="alerte-origine" class="avis" style="display:none;"><span>Le bras ne connaît pas encore sa position. Dégagez la zone, puis lancez la prise d'origine.</span><button class="btn btn-warn motion-ctrl" onclick="homeArmToLimitSwitches()">Prise d'origine</button></div>
         </section>
-
         <section class="sec">
-          <div class="sec-head"><span class="sec-title">Exécution &amp; Sécurité</span></div>
-          <div style="display:flex; flex-direction:column; gap:6px;">
-            <button class="btn btn-ghost motion-ctrl" onclick="previewArmCommand()">Prévisualiser (Simulation)</button>
-            <button id="btn-arm-exec" class="btn motion-ctrl" onclick="executeArmCommand()">Exécuter sur Arduino</button>
-            <button class="btn btn-stop" style="width:100%; padding:6px 10px;" onclick="stopArmMotion()">Arrêter le mouvement</button>
+          <div class="sec-head"><span class="sec-title">Commande</span></div>
+          <div class="seg"><button id="btn-ctx-bench" class="active" onclick="setArmContext('bench')">Banc isolé</button><button id="btn-ctx-rover" onclick="setArmContext('rover')">Sur le rover</button></div>
+          <div class="seg">
+            <button id="tab-coord" class="active" onclick="ouvrirOngletBras('coord')">Point</button><button id="tab-joint" onclick="ouvrirOngletBras('joint')">Angles</button><button id="tab-trajet" onclick="ouvrirOngletBras('trajet')">Trajet</button><button id="tab-camera" onclick="ouvrirOngletBras('camera')">Caméra</button>
           </div>
+          <div id="panel-coord">
+            <div class="ctrl"><label>x<sub>M</sub> hauteur (mm)</label><input type="range" id="sl-xm" min="-200" max="480" step="1" value="134" oninput="onTargetInput('xm', this.value)"><input type="number" id="num-xm" min="-200" max="480" step="1" value="134" onchange="onTargetInput('xm', this.value)"></div>
+            <div class="ctrl"><label>y<sub>M</sub> avancée (mm)</label><input type="range" id="sl-ym" min="40" max="540" step="1" value="327" oninput="onTargetInput('ym', this.value)"><input type="number" id="num-ym" min="40" max="540" step="1" value="327" onchange="onTargetInput('ym', this.value)"></div>
+            <div class="ctrl"><label>φ orientation (90° = horizontale)</label><input type="range" id="sl-phi" min="0" max="180" step="1" value="90" oninput="onTargetInput('phi', this.value)"><input type="number" id="num-phi" min="0" max="180" step="1" value="90" onchange="onTargetInput('phi', this.value)"></div>
+            <label class="coche"><input type="checkbox" id="chk-phi" checked onchange="reglerPhiAuto(this.checked)"> Orientation automatique</label>
+            <div class="ctrl"><label>Pince, demi-ouverture (mm)</label><input type="range" id="sl-grip2" min="10" max="26" step="1" value="18" oninput="onGripperInput(this.value)"><input type="number" id="num-grip2" min="10" max="26" step="1" value="18" onchange="onGripperInput(this.value)"></div>
+            <div id="cible-etat" class="cible-etat c-ok">● Atteignable</div>
+            <label class="coche motion-ctrl"><input type="checkbox" class="chk-direct" checked onchange="reglerDirect(this.checked)"> Suivre les curseurs en temps réel</label>
+            <button id="btn-aller" class="btn motion-ctrl" onclick="allerAuPoint()">Aller au point</button>
+          </div>
+          <div id="panel-joint" style="display:none;">
+            <div class="ctrl"><label>θ<sub>1</sub> Bras 1 (°)</label><input type="range" id="sl-t1" min="-22" max="75" step="0.1" value="10" oninput="onAngleInput('t1', this.value)"><input type="number" id="num-t1" min="-22" max="75" step="0.1" value="10" onchange="onAngleInput('t1', this.value)"></div>
+            <div class="ctrl"><label>θ<sub>4</sub> Manivelle (°)</label><input type="range" id="sl-t4" min="-75" max="16" step="0.1" value="-22" oninput="onAngleInput('t4', this.value)"><input type="number" id="num-t4" min="-75" max="16" step="0.1" value="-22" onchange="onAngleInput('t4', this.value)"></div>
+            <div class="ctrl"><label>θ<sub>3</sub> Poignet (°)</label><input type="range" id="sl-t3" min="-120" max="120" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"><input type="number" id="num-t3" min="-120" max="120" step="0.5" value="-22" onchange="onAngleInput('t3', this.value)"></div>
+            <div class="ctrl"><label>Pince, demi-ouverture (mm)</label><input type="range" id="sl-grip" min="10" max="26" step="1" value="18" oninput="onGripperInput(this.value)"><input type="number" id="num-grip" min="10" max="26" step="1" value="18" onchange="onGripperInput(this.value)"></div>
+            <label class="coche motion-ctrl"><input type="checkbox" class="chk-direct" checked onchange="reglerDirect(this.checked)"> Suivre les curseurs en temps réel</label>
+            <button class="btn motion-ctrl" onclick="executerArticulations()">Exécuter</button>
+          </div>
+          <div id="panel-trajet" style="display:none;">
+            <div id="liste-points"></div>
+            <div class="pile">
+              <button class="btn btn-ghost" onclick="ajouterPositionActuelle()">Ajouter la position actuelle</button>
+              <div class="btn-2"><button class="btn btn-ghost" onclick="exempleTrajet()">Exemple : carré</button><button class="btn btn-ghost" onclick="viderPoints()">Tout effacer</button></div>
+            </div>
+            <div class="seg" style="margin-top:10px;"><button id="btn-traj-lin" class="active" onclick="reglerModeTrajet('lineaire')">Lignes droites</button><button id="btn-traj-art" onclick="reglerModeTrajet('articulaire')">Direct moteurs</button></div>
+            <div class="ctrl"><label>Vitesse en ligne droite (mm/s)</label><input type="range" id="sl-vlig" min="10" max="400" step="10" value="120" oninput="reglerVitesseLigne(this.value)"><input type="number" id="num-vlig" min="10" max="400" step="10" value="120" onchange="reglerVitesseLigne(this.value)"></div>
+            <label class="coche"><input type="checkbox" onchange="pilote.boucle=this.checked;tracerTrajet();dessinerVue2D()"> Répéter en boucle</label>
+            <button class="btn motion-ctrl" onclick="lancerTrajet()">Lancer le trajet</button>
+          </div>
+          <div id="panel-camera" style="display:none;">
+            <div id="cam-hors-serveur" class="avis" style="margin:0 0 9px;">La caméra demande le serveur Python : lancez demarrer_serveur.bat, puis « Connecter le serveur ».</div>
+            <div class="ligne"><label class="bloc">Caméra n°<input type="number" id="cam-index" value="0" min="0" max="9"></label><button id="btn-cam" class="btn" style="flex:1;align-self:end;" onclick="basculerCamera()">Démarrer la caméra</button></div>
+            <div id="cam-etat" class="diag"></div>
+            <div id="cam-objets" class="cdc-list" style="margin:9px 0;"></div>
+            <div class="duo">
+              <label>Couleur de l'objet<select id="cam-couleur" onchange="reglerCamera()"><option>orange</option><option>rouge</option><option>jaune</option><option>vert</option><option>bleu</option></select></label>
+              <label>Hauteur (mm)<input type="number" id="cam-hauteur" value="80" min="5" max="300" onchange="reglerCamera()"></label>
+              <label>Diamètre (mm)<input type="number" id="cam-diametre" value="30" min="5" max="50"></label>
+              <label>Hauteur du support (mm)<input type="number" id="cam-plan" value="0" min="-500" max="500" onchange="majCamera()"></label>
+            </div>
+            <label class="coche"><input type="checkbox" id="chk-depot"> Déposer ensuite en :</label>
+            <div class="duo"><label>x<sub>M</sub> (mm)<input type="number" id="depot-xm" value="0" ></label><label>y<sub>M</sub> (mm)<input type="number" id="depot-ym" value="250" ></label></div>
+            <details style="margin-top:11px;"><summary>Calibrer la caméra</summary>
+              <ol class="etapes diag" style="padding-left:26px;">
+                <li><a id="lien-mire" target="_blank" rel="noopener" style="color:var(--accent-text)">Imprimer la mire</a> à 100 % et mesurer un carré.<div class="duo"><label>Carré mesuré (mm)<input type="number" id="cam-carre" value="30" min="5" max="100" step="0.1" onchange="reglerCamera()"></label></div></li>
+                <li>Montrer la mire sous des angles variés, une photo à chaque fois : <b id="calib-vues">—</b>
+                  <div class="btn-2" style="margin-top:5px;"><button class="btn btn-ghost" onclick="envoyer({type:'calib_vue'})">Photo</button><button class="btn btn-ghost" onclick="envoyer({type:'calib_optique'})">Calculer</button></div></li>
+                <li>Fixer la caméra, poser la mire à plat devant le bras, et mesurer depuis l'axe de l'épaule :
+                  <div class="duo"><label>Distance au bord (mm)<input type="number" id="calib-distance" value="200" ></label><label>Décalage à droite (mm)<input type="number" id="calib-decalage" value="0" ></label></div>
+                  <button class="btn btn-ghost" style="margin-top:6px;" onclick="envoyer({type:'calib_pose',distance:+el('calib-distance').value,decalage:+el('calib-decalage').value})">Enregistrer la position</button></li>
+              </ol></details>
+          </div>
+        </section>
+        <section class="sec">
+          <div class="ctrl"><label>Vitesse du bras (%)</label><input type="range" id="sl-vit" min="5" max="100" step="5" value="60" oninput="reglerVitesse(this.value)"><input type="number" id="num-vit" min="5" max="100" step="5" value="60" onchange="reglerVitesse(this.value)"></div>
+          <div class="btn-2"><button class="btn btn-ghost motion-ctrl" onclick="applyArmPreset('nominal')">Pose nominale</button><button class="btn btn-ghost motion-ctrl" onclick="applyArmPreset('folded')">Pose repliée</button></div>
+          <button class="btn btn-ghost motion-ctrl" style="margin:7px 0;" onclick="homeArmToLimitSwitches()">Prise d'origine (FC1 / FC2)</button>
+          <button id="btn-stop-bras" class="btn btn-danger" onclick="stopArmMotion()">Arrêter le mouvement</button>
         </section>
       </div>
+<section data-modes="tipping prediction mission simulation" id="arm-dims-sec" class="sec">
+        <div class="sec-head" style="margin-bottom:8px;">
+          <span class="sec-title">Dimensions du bras (mm)</span>
+        </div>
+        <div class="field-grid" style="margin-top:0;">
+          <div class="field-item"><span>L<sub>1</sub></span><span class="unit-wrap"><input type="number" id="p-L1" value="185" min="80" max="500" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
+          <div class="field-item"><span>L<sub>2</sub></span><span class="unit-wrap"><input type="number" id="p-L2" value="265" min="80" max="500" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
+          <div class="field-item"><span>L<sub>3</sub></span><span class="unit-wrap"><input type="number" id="p-L3" value="65" min="0" max="250" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
+          <div class="field-item"><span>a</span><span class="unit-wrap"><input type="number" id="p-a" value="55" min="25" max="140" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
+          <div class="field-item"><span>h<sub>0</sub></span><span class="unit-wrap"><input type="number" id="p-h0" value="56" min="35" max="180" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
+        </div>
+      </section>
     </aside>
 
-    <!-- ESPACE DE TRAVAIL (VIEWPORT 3D + VUE 2D SYNCHRONISÉE) -->
     <div id="viewport-wrap">
-      <div id="viewport-3d-pane">
-        <div id="webgl-container"></div>
-        <div id="labels-layer"></div>
-
-        <div id="arm-view-switch">
-          <button id="btn-sw-3d" class="vp-btn active" onclick="setArmWorkspaceView('3d')">Vue 3D</button>
-          <button id="btn-sw-2d" class="vp-btn" onclick="setArmWorkspaceView('2d')">Vue 2D</button>
-        </div>
-
-      <!-- HUD FLOTTANT -->
+      <div id="webgl-container"></div>
+      <div id="labels-layer"></div>
       <div id="viewport-hud">
-        <div id="global-intf-wrap" class="hud-bar" style="display:none; padding:6px 10px; border-color:#fecaca; background:rgba(254,242,242,0.96);">
-          <div class="alert-box alert-err" style="margin-bottom:0; padding:2px 4px; background:transparent; border:none;">
+        <div id="global-intf-wrap" class="hud-bar" style="display:none;">
+          <div class="alert-box c-err">
             <span id="global-intf-msg">Interférence détectée</span>
-            <button class="btn btn-sm" style="background:var(--err); border-color:var(--err);" onclick="autoResolveInterferences()">Corriger</button>
+            <button class="btn btn-sm" onclick="autoResolveInterferences()">Corriger</button>
           </div>
         </div>
 
@@ -961,6 +315,7 @@
         </div>
       </div>
 
+
       <div id="viewport-tools">
         <button class="vp-btn" onclick="setCameraPreset('iso')">Iso</button>
         <button class="vp-btn" onclick="setCameraPreset('profil')">Profil</button>
@@ -968,198 +323,34 @@
         <button class="vp-btn" onclick="setCameraPreset('top')">Dessus</button>
         <span class="vp-sep" aria-hidden="true"></span>
         <button id="btn-toggle-labels" class="vp-btn active" onclick="toggleViewportLabels()">Labels</button>
-        <span class="vp-hint">Clic G : orbite · Clic D : pan · Molette : zoom</span>
+        <button id="btn-espace" class="vp-btn active" data-modes="simulation" onclick="basculerEspace()">Espace atteignable</button>
+        <span class="vp-hint">Clic G : orbite • Clic D : pan • Molette : zoom</span>
       </div>
-
-      <div id="kbd-hint">
-        <kbd>Z</kbd>/<kbd>S</kbd> Avancer · <kbd>Q</kbd>/<kbd>D</kbd> Latéral · <kbd>A</kbd>/<kbd>E</kbd> Pivot · <kbd>Espace</kbd> Stop
-      </div>
-
-      <div id="offline-msg">
-        <div>
-          <h2>Connexion requise pour Three.js WebGL</h2>
-          <p style="margin-top:8px; color:#cbd5e1;">Rechargez la page une fois connecté.</p>
-        </div>
-      </div>
-      </div>
-
-      <!-- VUE 2D SYNCHRONISÉE (CONTRÔLE BRAS) -->
-      <div id="arm-2d-panel">
-        <div class="sec-head">
-          <span class="sec-title">Vue 2D synchronisée (X, Y)</span>
-          <span class="badge badge-ok" id="arm-2d-ctx-badge">BANC</span>
-        </div>
-        <canvas id="arm-ws-2d" class="chart" width="300" height="220" style="height:220px;"></canvas>
-        <div class="legend" style="margin-bottom:8px;">
-          <span><i class="sw" style="background:#2563eb;"></i>Atteignable</span>
-          <span><i class="sw" style="background:#dc2626;"></i>Châssis / Limites</span>
-          <span><i class="sw" style="background:#0f172a;"></i>Bras actuel</span>
-        </div>
-        <div class="sync-strip" id="arm-2d-limits" style="margin-bottom:0;">
-          Limites : θ₁ ∈ [<span id="lim-t1-min">-22</span>°, 75°] · θ₄ ∈ [-75°, <span id="lim-t4-max">16</span>°] · |θ₁+θ₄| ≤ 68°
-        </div>
-      </div>
+      <div id="carte-video" style="display:none;"><div><b>Caméra : cliquez pour viser</b><button class="vp-btn" onclick="this.parentNode.parentNode.classList.toggle('grande')" title="Agrandir" aria-label="Agrandir ou réduire">⤢</button></div><img id="video-cam" alt="Image de la caméra" onclick="cliquerVideo(event)"></div>
+      <div id="kbd-hint" style="display:none;"><kbd>Z</kbd>/<kbd>S</kbd> Avancer · <kbd>Q</kbd>/<kbd>D</kbd> Latéral · <kbd>A</kbd>/<kbd>E</kbd> Pivot · <kbd>Espace</kbd> Stop</div>
+      <div id="offline-msg"><h2>La vue 3D n'a pas pu être chargée. Rechargez la page.</h2></div>
     </div>
 
-    <!-- INSPECTEUR LATÉRAL DROIT -->
-    <aside id="sidebar">
-
-      <!-- ÉTAT DU BRAS (AFFICHÉ EN MODE CONTRÔLE BRAS) -->
-      <div id="view-sim-state" style="display:none;">
-        <section class="sec">
-          <div class="sec-head">
-            <span class="sec-title">État du bras · Commandé vs Mesuré</span>
-            <span id="arm-meas-badge" class="badge badge-warn">SIMULÉ</span>
-          </div>
-          <table class="cmp-state-table">
-            <thead>
-              <tr><th>Axe</th><th>Commandé</th><th>Mesuré (Arduino)</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>θ₁ Bras 1</td><td id="cmd-t1">10.0°</td><td id="meas-t1">—</td></tr>
-              <tr><td>θ₄ Manivelle</td><td id="cmd-t4">-22.0°</td><td id="meas-t4">—</td></tr>
-              <tr><td>θ₃ Poignet</td><td id="cmd-t3">-22.0°</td><td id="meas-t3">—</td></tr>
-              <tr><td>Pince AX-12A</td><td id="cmd-grip">18 mm</td><td id="meas-grip">—</td></tr>
-            </tbody>
-          </table>
-          <div class="sync-strip" id="arm-rx-age" style="margin-bottom:0;">Retour Arduino : non connecté (valeurs mesurées indisponibles).</div>
-        </section>
-
-        <section class="sec">
-          <div class="sec-head"><span class="sec-title">Cible &amp; Position effecteur M</span></div>
-          <div class="kpi-grid" style="margin-bottom:0;">
-            <div class="kpi"><div class="kpi-l">x<sub>M</sub> (vert. / O)</div><div id="out-xm" class="kpi-v">—</div></div>
-            <div class="kpi"><div class="kpi-l">y<sub>M</sub> (horiz. / O)</div><div id="out-ym" class="kpi-v">—</div></div>
-            <div class="kpi"><div class="kpi-l">φ orientation</div><div id="out-phi" class="kpi-v">—</div></div>
-            <div class="kpi"><div class="kpi-l">Z<sub>sol</sub> (x<sub>M</sub> + h<sub>0</sub>)</div><div id="out-zsol" class="kpi-v">—</div></div>
-          </div>
-        </section>
-
-        <section class="sec">
-          <div class="sec-head"><span class="sec-title">Alertes &amp; Limites</span></div>
-          <div id="arm-alerts-list" class="cdc-list"></div>
-        </section>
-      </div>
-
-      <!-- 2. LONGUEURS DU BRAS, SAISIE CDC & BRAS REPLIÉ (UTILISE d_av DE L'ÉTAPE 1) -->
-      <div id="view-prediction" style="display:none;">
-        <section class="sec">
-          <div class="sec-head">
-            <span class="sec-title">2 · Longueurs &amp; Saisie CDC</span>
-            <span id="pred-badge" class="badge badge-ok">CDC 100%</span>
-          </div>
-
-          <div id="pred-pos-strip" class="sync-strip"></div>
-
-          <div class="ctrl"><label>Retrait d<sub>av</sub> (mm)</label><input type="range" id="sl-dav" min="70" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-dav" min="70" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
-          <div class="ctrl"><label>Angle φ (°)</label><input type="range" id="sl-pred-phi" min="0" max="180" step="2" value="90" oninput="onPredPhiInput(this.value)"><input type="number" id="num-pred-phi" step="2" value="90" oninput="onPredPhiInput(this.value)"></div>
-        </section>
-
-        <section class="sec">
-          <div class="sec-head"><span class="sec-title">Optimisation (Saisie + Bras replié)</span></div>
-          <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-l">Zone CDC 5×5</div><div id="cdc-cov" class="kpi-v">—</div></div>
-            <div class="kpi"><div class="kpi-l">Portée D / AV</div><div id="pred-drange" class="kpi-v">—</div></div>
-            <div class="kpi"><div class="kpi-l">Hauteur plié</div><div id="pred-fold-h" class="kpi-v">—</div></div>
-            <div class="kpi"><div class="kpi-l">Gabarit plié X</div><div id="pred-fold-x" class="kpi-v">—</div></div>
-          </div>
-
-          <canvas id="ws-canvas-2d" class="chart" width="336" height="158"></canvas>
-          <div class="legend">
-            <span><i class="sw" style="background:#2563eb;"></i>Atteignable</span>
-            <span><i class="sw" style="background:#f97316;"></i>Bloqué</span>
-            <span><i class="sw" style="background:#10b981;"></i>Zone CDC</span>
-          </div>
-          <div class="btn-2" style="margin-bottom:6px;">
-            <button class="btn" onclick="optimizeArmForCDC()">Optimiser L₁,L₂,L₃</button>
-            <button class="btn btn-ghost" onclick="previewFoldedArmOnRover()">Voir bras replié</button>
-          </div>
-          <button class="btn btn-ghost" onclick="launchMissionFromCurrentStudy()">Étape 3 : Tester Mission →</button>
-        </section>
-
-        <section class="sec">
-          <div class="sec-head"><span class="sec-title">Saisie cylindre Ø30×80 (sync. Mission)</span></div>
-          <div class="ctrl"><label>Distance D (mm)</label><input type="range" id="sl-objd" min="80" max="240" step="2" value="150" oninput="onObjectPlacementInput('objd', this.value)"><input type="number" id="num-objd" step="2" value="150" oninput="onObjectPlacementInput('objd', this.value)"></div>
-          <div class="ctrl"><label>Support Z (mm)</label><input type="range" id="sl-objz" min="0" max="120" step="2" value="0" oninput="onObjectPlacementInput('objz', this.value)"><input type="number" id="num-objz" step="2" value="0" oninput="onObjectPlacementInput('objz', this.value)"></div>
-          <div class="chips">
-            <button class="chip" onclick="testCDCCorner(100, 0)">100 / 0</button>
-            <button class="chip" onclick="testCDCCorner(200, 0)">200 / 0</button>
-            <button class="chip" onclick="testCDCCorner(100, 100)">100 / 100</button>
-            <button class="chip" onclick="testCDCCorner(200, 100)">200 / 100</button>
-          </div>
-          <button class="btn motion-ctrl" onclick="simulateGraspObject()">Simuler saisie</button>
-          <div id="cdc-opt-out" class="diag" style="display:none;"></div>
-        </section>
-      </div>
-
-      <!-- 1. ÉTUDE DE BASCULEMENT & POSITIONNEMENT DU BRAS -->
-      <div id="view-tipping">
+    <aside id="sidebar" aria-label="Résultats">
+      <div data-modes="tipping">
         <div class="tip-sticky-bar">
-          <div class="tip-summary-strip">
-            <span>Conformité CDC : <b id="tip-cdc-summary" class="c-ok">—</b></span>
-            <span>K<sub>stab</sub> : <b id="tip-kstab-mini">—</b></span>
-          </div>
-          <div class="seg" style="margin-bottom:0;">
-            <button id="tab-tip-params" class="active" onclick="setTippingSubTab('params')">Paramètres &amp; Scénarios</button>
-            <button id="tab-tip-results" onclick="setTippingSubTab('results')">Résultats &amp; CDC</button>
-          </div>
+          <div class="tip-summary-strip"><span>CONFORMITÉ CDC : <b id="tip-cdc-summary" class="c-ok">—</b></span><span>K<sub>stab</sub> <b id="tip-kstab-mini">—</b></span></div>
+          <div class="seg" style="margin:0;"><button id="tab-tip-params" class="active" onclick="setTippingSubTab('params')">Synthèse</button><button id="tab-tip-results" onclick="setTippingSubTab('results')">Résultats &amp; CDC</button></div>
         </div>
-
-        <div id="tip-panel-params">
-        <section class="sec">
-          <div class="sec-head">
-            <span class="sec-title">1 · Masses (CDC ≤ 12 kg)</span>
-            <span id="tip-mass-badge" class="badge badge-ok">≤ 12 KG</span>
+        <div id="tip-panel-params"><section class="sec">
+          <div class="sec-head"><span class="sec-title">Marges en temps réel</span></div>
+          <div class="cadre-graphe"><canvas id="graphe-k" class="chart" style="height:190px;" role="img" aria-label="Marges de basculement avant et arrière selon la pente"></canvas><div id="bulle-k" class="bulle" hidden></div></div>
+          <details style="margin-bottom:9px;"><summary>Voir les valeurs</summary><table id="table-k" class="cmp-table"></table></details>
+          <div class="kpi-grid" style="margin:0;">
+            <div class="kpi"><div class="kpi-l">K<sub>stab</sub></div><div id="syn-k" class="kpi-v"></div></div>
+            <div class="kpi"><div class="kpi-l">Marge AV</div><div id="syn-av" class="kpi-v"></div></div>
+            <div class="kpi"><div class="kpi-l">Marge AR</div><div id="syn-ar" class="kpi-v"></div></div>
+            <div class="kpi"><div class="kpi-l">Interférences</div><div id="syn-intf" class="kpi-v"></div></div>
+            <div class="kpi large"><div class="kpi-l">Statut</div><div id="syn-statut" class="kpi-v"></div></div>
           </div>
-
-          <div class="ctrl"><label>Maquette (kg)</label><input type="range" id="sl-mrover" min="1.5" max="11.0" step="0.1" value="6.9" oninput="onMassInput('mRover', this.value)"><input type="number" id="num-mrover" step="0.1" value="6.9" oninput="onMassInput('mRover', this.value)"></div>
-          <div class="ctrl"><label>Bras (kg)</label><input type="range" id="sl-marm" min="0.3" max="15.0" step="0.1" value="1.8" oninput="onMassInput('mArm', this.value)"><input type="number" id="num-marm" min="0.1" step="0.1" value="1.8" oninput="onMassInput('mArm', this.value)"></div>
-
-          <div class="mass-bar">
-            <div class="mass-head">
-              <span>Total</span>
-              <span id="mass-total-txt" style="font-family:var(--mono);">8.70 / 12.00 kg</span>
-            </div>
-            <div class="mass-track">
-              <div id="mseg-rover" style="background:#475569;"></div>
-              <div id="mseg-arm"   style="background:#d97706;"></div>
-            </div>
-          </div>
-          <div id="rover-cog-auto" class="sync-strip" style="margin-top:8px; margin-bottom:0;"></div>
-        </section>
-
-        <section class="sec">
-          <div class="sec-head"><span class="sec-title">Position bras &amp; Pente</span></div>
-          <div class="seg">
-            <button id="btn-dir-fwd" class="active" onclick="setArmDirection(1)">Avant (+X)</button>
-            <button id="btn-dir-rev" onclick="setArmDirection(-1)">Arrière (−X)</button>
-          </div>
-          <div class="seg">
-            <button id="btn-priority-rear" class="active" onclick="setTippingPriority(-1)">Priorité : bras arrière</button>
-            <button id="btn-priority-front" onclick="setTippingPriority(1)">Priorité : bras avant</button>
-          </div>
-          <div class="ctrl"><label>Bras d<sub>av</sub> (mm)</label><input type="range" id="sl-tip-dav" min="165" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-tip-dav" min="165" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
-          <div class="ctrl"><label>Pente (%)</label><input type="range" id="sl-slope" min="-20" max="25" step="1" value="0" oninput="onMassInput('slopePct', this.value)"><input type="number" id="num-slope" step="1" value="0" oninput="onMassInput('slopePct', this.value)"></div>
-          <div class="ctrl"><label>Couple frein / roue (N·m)</label><input type="range" id="sl-brake" min="0" max="2.0" step="0.05" value="0.0" oninput="onMassInput('brakeTorqueNm', this.value)"><input type="number" id="num-brake" min="0" max="2.0" step="0.05" value="0.0" oninput="onMassInput('brakeTorqueNm', this.value)"></div>
-          <div class="ctrl"><label>Adhérence pneus μ</label><input type="range" id="sl-friction" min="0.2" max="0.9" step="0.05" value="0.6" oninput="onMassInput('frictionMu', this.value)"><input type="number" id="num-friction" min="0.2" max="0.9" step="0.05" value="0.6" oninput="onMassInput('frictionMu', this.value)"></div>
-          <div class="ctrl"><label>Durée mouvement (s)</label><input type="range" id="sl-move-duration" min="0.5" max="5" step="0.1" value="2.0" oninput="onMassInput('moveDuration', this.value)"><input type="number" id="num-move-duration" min="0.5" max="5" step="0.1" value="2.0" oninput="onMassInput('moveDuration', this.value)"></div>
-
-          <div class="chips">
-            <button class="chip" onclick="applyTippingScenario('flat')">Plat 0%</button>
-            <button class="chip" onclick="applyTippingScenario('ramp_up')">Rampe +15%</button>
-            <button class="chip" onclick="applyTippingScenario('ramp_down')">Descente −15%</button>
-          </div>
-          <div class="btn-2">
-            <button class="btn" onclick="optimizeArmPositionForStabilityAndCDC()">Optimiser d<sub>av</sub></button>
-            <button class="btn btn-ghost" onclick="setAppMode('prediction')">Étape 2 : Longueurs →</button>
-          </div>
-          <button class="btn btn-ghost motion-ctrl" style="margin-top:6px; width:100%;" onclick="startTippingMotion()">Tester le mouvement sur la pente</button>
-          <div id="tip-opt-out" class="diag" style="display:none;"></div>
-        </section>
-        </div>
-
+        </section></div>
         <div id="tip-panel-results" style="display:none;">
-        <section class="sec">
+<section class="sec">
           <div class="sec-head">
             <span class="sec-title">Étude dynamique du mouvement</span>
             <span id="tip-dynamic-badge" class="badge badge-ok">CALCUL</span>
@@ -1173,8 +364,7 @@
           <div id="tip-dynamic-summary" class="diag"></div>
           <div class="diag">Le test suppose une descente (sens déduit du signe de la pente). Calcul par masses ponctuelles, accélérations du bras, gravité et freinage limité par le couple aux roues et l’adhérence. Modèle à valider avec les masses et mesures réelles ; ce n’est pas une certification de sécurité.</div>
         </section>
-
-        <section class="sec">
+<section class="sec">
           <div class="sec-head">
             <span class="sec-title">Stabilité &amp; 4 roues</span>
             <span id="tip-stab-badge" class="badge badge-ok">STABLE</span>
@@ -1192,179 +382,147 @@
             <div class="w-cell" id="wc-rr"><span>AR-D</span><b id="wn-rr">— N</b></div>
           </div>
         </section>
-
-        <section class="sec">
+<section class="sec">
           <div class="sec-head"><span class="sec-title">Marges selon d<sub>av</sub></span></div>
-          <canvas id="tip-canvas-2d" class="chart" width="336" height="158"></canvas>
+          <canvas id="tip-canvas-2d" class="chart"></canvas>
           <div class="legend" style="margin-bottom:0;">
             <span><i class="sw" style="background:#059669;"></i>Zone optimale</span>
             <span><i class="sw" style="background:#2563eb;"></i>Marge AV</span>
             <span><i class="sw" style="background:#d97706;"></i>Marge AR 15%</span>
           </div>
         </section>
-
-        <section class="sec">
+<section class="sec">
           <div class="sec-head"><span class="sec-title">Conformité &amp; Interférences</span></div>
           <div id="cdc-checklist" class="cdc-list"></div>
         </section>
         </div>
       </div>
-
-      <!-- 4. MISSION & SUSPENSION PIVOT -->
-      <div id="view-mission" style="display:none;">
-        <section class="sec">
-          <div class="sec-head">
-            <span class="sec-title">3 · Mission CDC (paramètres synchronisés)</span>
-            <span id="mis-status-badge" class="badge badge-ok">PRÊT</span>
+<section data-modes="prediction" class="sec">
+          <div class="sec-head"><span class="sec-title">Longueurs du bras</span></div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-l">Zone CDC 5×5</div><div id="cdc-cov" class="kpi-v">—</div></div>
+            <div class="kpi"><div class="kpi-l">Portée D / AV</div><div id="pred-drange" class="kpi-v">—</div></div>
+            <div class="kpi"><div class="kpi-l">Hauteur plié</div><div id="pred-fold-h" class="kpi-v">—</div></div>
+            <div class="kpi"><div class="kpi-l">Gabarit plié X</div><div id="pred-fold-x" class="kpi-v">—</div></div>
           </div>
 
-          <div id="mis-sync-strip" class="sync-strip"></div>
-
-          <div class="btn-2" style="margin-bottom:8px;">
-            <button id="btn-mis-play" class="btn motion-ctrl" onclick="toggleMissionPlayback()">Lancer</button>
-            <button class="btn btn-ghost" onclick="resetMission()">Reset</button>
+          <canvas id="ws-canvas-2d" class="chart"></canvas>
+          <div class="legend">
+            <span><i class="sw" style="background:#2563eb;"></i>Atteignable</span>
+            <span><i class="sw" style="background:#f97316;"></i>Bloqué</span>
+            <span><i class="sw" style="background:#10b981;"></i>Zone CDC</span>
           </div>
-
-          <div class="ctrl"><label>Vitesse anim. (×)</label><input type="range" id="sl-misspeed" min="0.4" max="2.5" step="0.1" value="1.0" oninput="onMissionSpeedInput(this.value)"><input type="number" id="num-misspeed" step="0.1" value="1.0" oninput="onMissionSpeedInput(this.value)"></div>
-          <div class="ctrl"><label>Vitesse (m/s)</label><input type="range" id="sl-roverspeed" min="0.15" max="0.50" step="0.05" value="0.25" oninput="onRoverSpeedInput(this.value)"><input type="number" id="num-roverspeed" step="0.05" value="0.25" oninput="onRoverSpeedInput(this.value)"></div>
-
-          <button id="btn-manual-drive" class="btn btn-ghost motion-ctrl" style="margin-top:8px;" onclick="toggleManualDrive()">Pilotage clavier (ZQSD)</button>
+          <div class="btn-2" style="margin-bottom:6px;">
+            <button class="btn" onclick="optimizeArmForCDC()">Optimiser L₁,L₂,L₃</button>
+            <button class="btn btn-ghost" onclick="previewFoldedArmOnRover()">Voir bras replié</button>
+          </div>
+          <button class="btn btn-ghost" onclick="launchMissionFromCurrentStudy()">Étape 3 : Tester Mission →</button>
+          <div id="cdc-opt-out" class="diag" style="display:none;"></div>
         </section>
-
-        <section class="sec">
-          <div class="sec-head">
-            <span class="sec-title">Suspension avant (Liaison Pivot)</span>
-            <span id="susp-badge" class="badge badge-ok">4/4 ROUES</span>
-          </div>
-
-          <div class="seg cols-3">
-            <button id="btn-bump-off" class="active" onclick="setSuspensionBench('off')">Plat</button>
-            <button id="btn-bump-fl" onclick="setSuspensionBench('fl')">Bosse AV-G</button>
-            <button id="btn-bump-fr" onclick="setSuspensionBench('fr')">Bosse AV-D</button>
-          </div>
-
-          <div class="ctrl"><label>Obstacle (mm)</label><input type="range" id="sl-bump" min="0" max="65" step="1" value="0" oninput="onBumpHeightInput(this.value)"><input type="number" id="num-bump" step="1" value="0" oninput="onBumpHeightInput(this.value)"></div>
-
-          <div class="btn-2" style="margin:8px 0;">
-            <button id="btn-susp-osc" class="btn motion-ctrl" onclick="toggleSuspensionOscillation()">Oscillation ±12°</button>
-            <button class="btn btn-ghost" onclick="setCameraPreset('pivot')">Focus Pivot</button>
-          </div>
-
+      <section class="sec" data-modes="mission"><div class="sec-head"><span class="sec-title">Étude testée</span></div>
+          <div id="mis-sync-strip" class="sync-strip"></div>
+      </section>
+      <section class="sec" data-modes="mission"><div class="sec-head"><span class="sec-title">État de la suspension</span></div>
           <div class="kpi-grid" style="margin-bottom:0;">
             <div class="kpi"><div class="kpi-l">Angle pivot α</div><div id="susp-alpha" class="kpi-v">0.0°</div></div>
             <div class="kpi"><div class="kpi-l">Roulis AR</div><div id="susp-rear-roll" class="kpi-v">0.0°</div></div>
             <div class="kpi"><div class="kpi-l">Débattement</div><div id="susp-travel" class="kpi-v">0.0 mm</div></div>
             <div class="kpi"><div class="kpi-l">Butée ±15°</div><div id="susp-limit" class="kpi-v c-ok">LIBRE</div></div>
           </div>
-        </section>
-      </div>
-
-      <!-- 5. HISTORIQUE DES ÉTUDES (PERSISTANT + COMPARATEUR + IMPORT/EXPORT) -->
-      <div id="view-history" style="display:none;">
-        <section class="sec">
+      </section>
+<section data-modes="history" class="sec" id="hist-compare-sec" style="display:none;">
           <div class="sec-head">
-            <span class="sec-title">5 · Enregistrer l'étude courante</span>
-            <span id="hist-total-badge" class="badge badge-ok">0 SAVED</span>
-          </div>
-          <div style="display:flex; gap:6px; margin-bottom:8px;">
-            <input type="text" id="hist-label-input" placeholder="Nom / note (ex: Rev 2 · Masse réelle)" />
-            <button class="btn btn-sm" style="white-space:nowrap;" onclick="saveStudyFromInput()">Sauver</button>
-          </div>
-          <div class="btn-2">
-            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="exportHistoryJSON()">Exporter JSON</button>
-            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="document.getElementById('hist-import-file').click()">Importer JSON</button>
-            <input type="file" id="hist-import-file" accept=".json" style="display:none;" onchange="importHistoryJSON(this)" />
-          </div>
-        </section>
-
-        <section class="sec" id="hist-compare-sec" style="display:none;">
-          <div class="sec-head">
-            <span class="sec-title">Comparaison vs état actuel</span>
+            <span class="sec-title">Comparaison avec l'étude actuelle</span>
             <button class="btn-top" style="padding:2px 6px; font-size:10px;" onclick="clearComparison()">Fermer</button>
           </div>
           <div id="hist-compare-body"></div>
         </section>
-
-        <section class="sec">
+<section data-modes="history" class="sec">
           <div class="sec-head">
             <span class="sec-title">Études enregistrées</span>
             <button class="btn-top" style="padding:2px 7px; font-size:10px;" onclick="clearHistoryAll()">Vider</button>
           </div>
           <div id="hist-list" class="hist-list"></div>
         </section>
+
+      <div data-modes="simulation">
+        <section class="sec">
+          <div class="sec-head"><span class="sec-title">État du bras</span><span id="arm-meas-badge" class="badge badge-warn">VIRTUEL</span></div>
+          <div id="arm-etape">À l'arrêt</div>
+          <div class="progres"><div id="arm-prog"></div></div>
+          <table class="cmp-table"><thead><tr><th>Axe</th><th>Commandé</th><th>Mesuré</th></tr></thead><tbody>
+            <tr><td>θ₁ Bras 1</td><td id="cmd-t1"></td><td id="meas-t1"></td></tr>
+            <tr><td>θ₄ Manivelle</td><td id="cmd-t4"></td><td id="meas-t4"></td></tr>
+            <tr><td>θ₃ Poignet</td><td id="cmd-t3"></td><td id="meas-t3"></td></tr>
+            <tr><td>Pince</td><td id="cmd-g"></td><td id="meas-g"></td></tr></tbody></table>
+          <div id="arm-rx-age" class="diag"></div>
+        </section>
+        <section class="sec">
+          <div class="sec-head"><span class="sec-title">Vue 2D : cliquez pour viser</span></div>
+          <canvas id="arm-ws-2d" class="chart" width="600" height="470" onclick="cliquerVue2D(event)"></canvas>
+          <div class="legend"><span><i class="sw" style="background:#2563eb"></i>Atteignable avec cette orientation</span><span><i class="sw" style="background:#22b8cf"></i>Avec une autre orientation</span></div>
+          <div class="kpi-grid" style="margin:0;">
+            <div class="kpi"><div class="kpi-l">x<sub>M</sub> hauteur</div><div id="out-xm" class="kpi-v"></div></div>
+            <div class="kpi"><div class="kpi-l">y<sub>M</sub> avancée</div><div id="out-ym" class="kpi-v"></div></div>
+            <div class="kpi"><div class="kpi-l">φ orientation</div><div id="out-phi" class="kpi-v"></div></div>
+            <div class="kpi"><div class="kpi-l">x<sub>M</sub> + h<sub>0</sub></div><div id="out-zsol" class="kpi-v"></div></div>
+          </div>
+        </section>
+        <section class="sec"><div class="sec-head"><span class="sec-title">Alertes &amp; limites</span></div><div id="arm-alerts-list" class="cdc-list"></div></section>
+        <section class="sec">
+          <div class="sec-head"><span class="sec-title">Angles (12 dernières s)</span></div>
+          <canvas id="arm-courbe" class="chart" width="600" height="220"></canvas>
+          <div class="legend"><span><i class="sw" style="background:#2563eb"></i>θ₁</span><span><i class="sw" style="background:#059669"></i>θ₄</span><span><i class="sw" style="background:#d97706"></i>θ₃</span><span>trait fin : mesuré, large : commandé</span></div>
+        </section>
+        <section class="sec"><div class="sec-head"><span class="sec-title">Journal</span></div><div id="arm-journal" class="log-list">Aucune commande envoyée.</div></section>
       </div>
-
-      <!-- DIMENSIONS DU BRAS -->
-      <section id="arm-dims-sec" class="sec" style="background:var(--subtle);">
-        <div class="sec-head" style="margin-bottom:8px;">
-          <span class="sec-title">Dimensions du bras (mm)</span>
-        </div>
-        <div class="field-grid" style="margin-top:0;">
-          <div class="field-item"><span>L<sub>1</sub></span><span class="unit-wrap"><input type="number" id="p-L1" value="185" min="80" max="500" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
-          <div class="field-item"><span>L<sub>2</sub></span><span class="unit-wrap"><input type="number" id="p-L2" value="265" min="80" max="500" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
-          <div class="field-item"><span>L<sub>3</sub></span><span class="unit-wrap"><input type="number" id="p-L3" value="65" min="0" max="250" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
-          <div class="field-item"><span>a</span><span class="unit-wrap"><input type="number" id="p-a" value="55" min="25" max="140" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
-          <div class="field-item"><span>h<sub>0</sub></span><span class="unit-wrap"><input type="number" id="p-h0" value="56" min="35" max="180" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
-        </div>
-      </section>
-
+      <section class="sec" data-modes="tipping prediction mission"><div class="sec-head"><span class="sec-title">Rapports et logs</span></div><div id="journal-etude" class="log-list" data-vide="1">En attente…</div></section>
     </aside>
+  </main>
   </div>
 
-  <!-- PANNEAU INFÉRIEUR (CONTRÔLE BRAS) -->
-  <section id="arm-bottom-panel">
-    <div class="bottom-head">
-      <div class="bottom-tabs">
-        <button id="btab-cmds" class="bottom-tab active" onclick="setBottomTab('cmds')">Historique des commandes</button>
-        <button id="btab-traj" class="bottom-tab" onclick="setBottomTab('traj')">Évolution de la trajectoire</button>
-        <button id="btab-diag" class="bottom-tab" onclick="setBottomTab('diag')">Diagnostic Arduino</button>
-      </div>
-      <button id="btn-bottom-collapse" class="btn-top" style="padding:2px 8px; font-size:10.5px;" onclick="toggleBottomPanel()">Réduire</button>
-    </div>
-    <div class="bottom-body">
-      <div id="bpanel-cmds" class="log-list"><div class="log-line">Aucune commande envoyée pour cette session.</div></div>
-      <div id="bpanel-traj" style="display:none;">
-        <canvas id="arm-traj-canvas" width="760" height="96" style="width:100%; height:96px; background:var(--subtle); border:1px solid var(--line); border-radius:5px; display:block;"></canvas>
-      </div>
-      <div id="bpanel-diag" class="log-list" style="display:none;">
-        <div class="log-line">Port série : prêt (WebSerial 115200 bauds) ou mode simulation locale.</div>
-      </div>
-    </div>
-  </section>
-  </div>
+  <div id="modal-help" class="modal-bg" onclick="if(event.target===this) closeModal('modal-help')"><div class="modal" role="dialog" aria-label="Aide">
+    <div class="modal-head"><h3>Aide</h3><button class="btn-top" onclick="closeModal('modal-help')" aria-label="Fermer">✕</button></div>
+    <ul>
+      <li><b>1. Basculement :</b> réglez les masses, la position du bras et la pente ; K<sub>stab</sub> doit rester au-dessus de 1.</li>
+      <li><b>2. Dimensionnement :</b> trouvez L₁, L₂, L₃ qui couvrent toute la zone de saisie du CDC.</li>
+      <li><b>3. Mission :</b> lancez le parcours ou pilotez au clavier (ZQSD, A/E pour pivoter).</li>
+      <li><b>4. Contrôle bras :</b> donnez un point, des angles, un trajet ou un objet vu par la caméra. Le volume bleu montre où la pince peut aller.</li>
+      <li><b>5. Historique :</b> comparez, rechargez ou exportez vos études.</li>
+    </ul>
+    <h4>Piloter le vrai bras</h4>
+    <ul>
+      <li>Branchez l'Arduino, lancez <b>demarrer_serveur.bat</b>, choisissez le port, puis faites la prise d'origine.</li>
+      <li>Le bras travaille dans un seul plan : un objet décalé de plus de 8 mm sur le côté demande de déplacer le rover.</li>
+      <li><kbd>Espace</kbd> active ou lève l'arrêt d'urgence. Gardez aussi un interrupteur sur l'alimentation des moteurs : un bouton à l'écran ne le remplace pas.</li>
+    </ul>
+    <p>Votre étude en cours est gardée automatiquement dans ce navigateur.</p>
+  </div></div>
 
-  <!-- MODAL AIDE / GUIDE -->
-  <div id="modal-help" class="modal-bg" onclick="if(event.target===this) closeModal('modal-help')">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>Guide · Simulateur Rover &amp; Bras 3 DDL</h3>
-        <button class="btn-top" onclick="closeModal('modal-help')">✕</button>
-      </div>
-      <div class="diag" style="margin-top:0; margin-bottom:10px;">
-        <b>1. Étude de stabilité :</b> réglez les masses, le retrait d<sub>av</sub> et la pente pour vérifier K<sub>stab</sub> et les réactions aux 4 roues.<br>
-        <b>2. Dimensionnement :</b> optimisez L₁, L₂, L₃ pour couvrir la zone CDC 5×5 et valider le gabarit replié.<br>
-        <b>3. Mission &amp; suspension :</b> simulez le parcours complet ou pilotez au clavier (ZQSD).<br>
-        <b>4. Contrôle Bras :</b> commandez en MGD/MGI, comparez Commandé vs Mesuré et connectez un Arduino via WebSerial (115200 bauds).<br>
-        <b>Raccourci sécurité :</b> la touche <kbd>Espace</kbd> active ou lève l'arrêt d'urgence à tout moment.
-      </div>
-      <button class="btn" onclick="closeModal('modal-help')">Fermer</button>
-    </div>
-  </div>
+  <div id="modal-config" class="modal-bg" onclick="if(event.target===this) closeModal('modal-config')"><div class="modal" role="dialog" aria-label="Configuration">
+    <div class="modal-head"><h3>Configuration</h3><button class="btn-top" onclick="closeModal('modal-config')" aria-label="Fermer">✕</button></div>
+    <h4>Apparence</h4>
+    <label class="coche"><input type="radio" name="theme" value="light" onchange="reglerTheme(this.value)"> Mode Clair</label>
+    <label class="coche"><input type="radio" name="theme" value="dark" onchange="reglerTheme(this.value)"> Mode Sombre</label>
+    <h4>Serveur Python du bras</h4>
+    <div class="ligne"><input type="text" id="cfg-serveur" aria-label="Adresse du serveur" spellcheck="false"><button class="btn" onclick="reglerServeur()">Enregistrer</button></div>
+    <p id="cfg-info" class="bloc" style="margin-top:7px;">Champ vide : adresse habituelle (127.0.0.1:8000).</p>
+  </div></div>
 
-  <!-- MODAL BILAN CDC -->
-  <div id="modal-report" class="modal-bg" onclick="if(event.target===this) closeModal('modal-report')">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>Bilan CDC — Rover Mecanum &amp; Bras 3 DDL</h3>
-        <button class="btn-top" onclick="closeModal('modal-report')">✕</button>
-      </div>
-      <div id="report-content"></div>
-      <div class="btn-2" style="margin-top:12px;">
-        <button class="btn btn-ghost" onclick="exportReportJSON()">Exporter JSON</button>
-        <button class="btn" onclick="window.print()">Imprimer / PDF</button>
-      </div>
-    </div>
-  </div>
+  <div id="modal-report" class="modal-bg" onclick="if(event.target===this) closeModal('modal-report')"><div class="modal" role="dialog" aria-label="Bilan">
+    <div class="modal-head"><h3>Bilan CDC</h3><button class="btn-top" onclick="closeModal('modal-report')" aria-label="Fermer">✕</button></div>
+    <div id="report-content"></div>
+    <div class="btn-2"><button class="btn btn-ghost" onclick="exportReportJSON()">Exporter JSON</button><button class="btn" onclick="window.print()">Imprimer / PDF</button></div>
+  </div></div>
+
+  <div id="bye" hidden><h2>À bientôt !</h2><p>Vous pouvez fermer cet onglet.</p><button class="btn" style="width:auto;padding:12px 26px;" onclick="document.getElementById('bye').hidden=true">Revenir au simulateur</button></div>
+
+  <script src="js/lib/three.min.js"></script>
+  <script src="js/lib/OrbitControls.js"></script>
+  <script src="rover_solidworks_mesh.js"></script>
+  <script src="bras_solidworks_mesh.js"></script>
+  <script src="js/interface.js"></script>
+  <script src="js/pilotage.js"></script>
 
 <script>
 if (typeof THREE === "undefined") {
@@ -1397,7 +555,7 @@ const ROVER_GEO = {
 const state = {
   params: { L1: 185, L2: 265, L3: 65, a: 55, h0: 56, t1Min: -22, t1Max: 75, t4Min: -75, t4Max: 16, t3Max: 120 },
   rover: { dir: 1, dAv: 175, zLat: 0, hRover: 113.0, objD: 150, objZPlat: 0 },
-  mass: { mRover: 6.9, mArm: 1.8, mObjG: 100, slopePct: 0, brakeTorqueNm: 0.0, frictionMu: 0.6, moveDuration: 2.0 },
+  mass: { mRover: 6.9, mArm: 1.8, mObjG: 100, slopePct: 15, brakeTorqueNm: 0.5, frictionMu: 0.6, moveDuration: 2.0 },
   tippingPriority: -1,
   gripperHalfGap: 18,
   suspension: { benchMode: "off", bumpH: 0, oscillating: false, oscPhase: 0, alphaPivot: 0, rearRoll: 0, pitch: 0, wheelsOnGround: 4 },
@@ -1413,20 +571,16 @@ const state = {
   appMode: "tipping",
   simMode: "mgd",
   armContext: "bench",
-  armWorkspaceView: "3d",
   arduino: {
     connected: false, port: null, reader: null, writer: null, baudRate: 115200,
     lastRxAt: null,
-    measured: { t1: null, t4: null, t3: null, grip: null },
-    cmdHistory: [],
-    trajHistory: [],
-    logs: [],
   },
   t1: 10 * Math.PI / 180,
   t4: -22 * Math.PI / 180,
   t3: -22 * Math.PI / 180,
+  phiSaisie: Math.PI / 2,   // orientation de la pince pour la saisie CDC (module 2)
   target: { xm: 134.2, ym: 327.2, phi: 90 * Math.PI / 180 },
-  mgiOk: true, fc1Active: false, fc2Active: false, chassisBlocked: false,
+  fc1Active: false, fc2Active: false, chassisBlocked: false,
   // Coordonnées exactes des 2 galets fin de course extraites de Bras Prototype/Assemblage Bras Prototype.SLDASM
   fc1Roller: { x: -66.1, y: 33.6, r: 2.3 },
   fc2Roller: { x: -65.4, y: 33.6, r: 2.3 },
@@ -1517,28 +671,22 @@ function updatePhysicalStopAngles() {
   if (sl4) sl4.max = p.t4Max.toFixed(1);
 }
 
-function homeArmToLimitSwitches() {
-  updatePhysicalStopAngles();
-  state.t1 = rad(state.params.t1Min);
-  state.t4 = rad(state.params.t4Max);
-  state.t3 = 0;
-  state.fc1Active = true;
-  state.fc2Active = true;
-  updateUI();
-  updateTippingStudy();
-}
 
 /**
  * Calcule dynamiquement une pose repliée COMPACTE & SANS INTERFÉRENCE pour les
  * dimensions actuelles (L1, L2, L3) : reste strictement dans le gabarit X ≤ 216 mm,
  * au-dessus du châssis/batterie (Y ≥ 140 mm), sous 490 mm et dans les butées FC1/FC2.
  */
+const posesRepliees = new Map();
 function getArmFoldedAngles(pOverride = null, dAvOverride = null, dirOverride = null) {
   const p = pOverride || state.params;
   const dAv = dAvOverride !== null ? dAvOverride : state.rover.dAv;
   const dir = dirOverride !== null ? dirOverride : state.rover.dir;
   const xO = dir === 1 ? (ROVER_GEO.frontX - dAv) : (ROVER_GEO.rearX + dAv);
   const yO = state.rover.hRover + p.h0;
+  const cle = [p.L1, p.L2, p.L3, p.a, p.h0, p.t1Min, p.t4Max, dAv, dir, state.rover.hRover].join();
+  const connu = posesRepliees.get(cle);
+  if (connu) return { ...connu };
   const t1Lo = Math.ceil(p.t1Min + 2.5);
 
   let best = null;
@@ -1561,7 +709,10 @@ function getArmFoldedAngles(pOverride = null, dAvOverride = null, dirOverride = 
       }
     }
   }
-  return best ? { t1: best.t1, t4: best.t4, t3: best.t3 } : { t1: rad(-18), t4: rad(-46), t3: rad(-110) };
+  const pose = best ? { t1: best.t1, t4: best.t4, t3: best.t3 } : { t1: rad(-18), t4: rad(-46), t3: rad(-110) };
+  if (posesRepliees.size > 2000) posesRepliees.clear();
+  posesRepliees.set(cle, pose);
+  return { ...pose };
 }
 
 function checkPosePhysicalConstraints(t1, t4, t3, p, dAv, hRover, withRover) {
@@ -1925,7 +1076,7 @@ function computeDynamicTippingStudy(options = {}) {
 }
 
 function evaluateWorstCaseStabilityAtDav(dAv, dirOverride = null) {
-  const p = state.params, phiRad = state.target.phi || rad(90);
+  const p = state.params, phiRad = state.phiSaisie;
   const dir = dirOverride !== null ? dirOverride : state.rover.dir;
   const res = mgi3DDL(40 - (state.rover.hRover + p.h0), dAv + 200, phiRad, p, "coude_haut");
   const flatDeployed = computeStabilityAnalysis({
@@ -3203,6 +2354,12 @@ function updateTippingStudy() {
       ? `<b style="color:var(--ok);">Aucun basculement (bras replié).</b> Phase critique : ${dynamic.worst.phase}, marge ${dynamic.minMargin >= 0 ? "+" : ""}${dynamic.minMargin.toFixed(0)} mm.`
       : `<b style="color:var(--err);">Risque de ${dynamic.worst.tipMode} (${dynamic.worst.phase}).</b> Ajuster d<sub>av</sub> ou réduire le couple de freinage.`;
   }
+  setK("syn-k", kTxt, kCol);
+  setK("syn-av", `${stab.margAv >= 0 ? "+" : ""}${stab.margAv.toFixed(0)} mm`);
+  setK("syn-ar", `${stab.margAr >= 0 ? "+" : ""}${stab.margAr.toFixed(0)} mm`);
+  setK("syn-intf", `${intf.length}`, intf.length ? "var(--err)" : "var(--ok)");
+  setK("syn-statut", stab.tipMode, kCol);
+  document.getElementById("hud-tipping").classList.toggle("instable", !stab.stable);
   setK("tip-cog-xy", `${stab.cog.x.toFixed(0)}, ${stab.cog.y.toFixed(0)} mm`);
   setK("tip-kstab", kTxt, kCol);
   setK("tip-kstab-mini", kTxt, kCol);
@@ -3250,6 +2407,7 @@ function updateTippingStudy() {
   }
 
   if (state.appMode !== "simulation") rebuildTippingOverlay3D(stab);
+  tracerStabilite();
   drawTippingCurve2D();
   updateCDCChecklist(stab, intf);
   updateMissionSyncStrip();
@@ -3257,13 +2415,12 @@ function updateTippingStudy() {
 
 function drawTippingCurve2D() {
   const c = document.getElementById("tip-canvas-2d");
-  if (!c) return;
-  const g = c.getContext("2d"), w = c.width, h = c.height;
-  g.clearRect(0, 0, w, h);
+  if (!c || !c.clientWidth) return;   // onglet caché : rien à dessiner
+  const { g, w, h } = toile(c), T = couleursTheme();
   const pL = 34, pR = 12, pT = 14, pB = 22, dMin = 40, dMax = 360, mMin = -40, mMax = 290;
   const toX = d => pL + ((d - dMin) / (dMax - dMin)) * (w - pL - pR);
   const toY = m => h - pB - ((m - mMin) / (mMax - mMin)) * (h - pT - pB);
-  const phiRad = state.target.phi || rad(90), ptsAv = [], ptsAr = [];
+  const phiRad = state.phiSaisie, ptsAv = [], ptsAr = [];
 
   for (let d = dMin; d <= dMax; d += 8) {
     const wc = evaluateWorstCaseStabilityAtDav(d);
@@ -3276,10 +2433,10 @@ function drawTippingCurve2D() {
     }
   }
 
-  g.strokeStyle = "#e2e8f0"; g.lineWidth = 1;
+  g.strokeStyle = T.grille; g.lineWidth = 1;
   for (let mv = 0; mv <= 250; mv += 50) {
     const py = toY(mv); g.beginPath(); g.moveTo(pL, py); g.lineTo(w - pR, py); g.stroke();
-    g.fillStyle = "#64748b"; g.font = "500 9px IBM Plex Mono, monospace"; g.fillText(`${mv}`, 4, py + 3);
+    g.fillStyle = T.texte; g.font = "11px Roboto, sans-serif"; g.fillText(`${mv}`, 4, py + 3);
   }
   g.strokeStyle = "#ef4444"; g.lineWidth = 1.2; g.setLineDash([4, 3]);
   g.beginPath(); g.moveTo(pL, toY(0)); g.lineTo(w - pR, toY(0)); g.stroke(); g.setLineDash([]);
@@ -3292,13 +2449,13 @@ function drawTippingCurve2D() {
   drawL(ptsAv, "#2563eb"); drawL(ptsAr, "#d97706");
 
   const xC = toX(clamp(state.rover.dAv, dMin, dMax));
-  g.strokeStyle = "#0f172a"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(xC, pT); g.lineTo(xC, h - pB); g.stroke();
-  g.fillStyle = "#0f172a"; g.font = "600 9px IBM Plex Mono, monospace";
+  g.strokeStyle = T.encre; g.lineWidth = 1.5; g.beginPath(); g.moveTo(xC, pT); g.lineTo(xC, h - pB); g.stroke();
+  g.fillStyle = T.encre; g.font = "600 11px Roboto, sans-serif";
   g.fillText(`d=${state.rover.dAv}`, clamp(xC - 14, pL, w - 45), h - 6);
 }
 
 function updateCDCChecklist(stab, intf) {
-  const ev = evaluateCDC(state.params, state.rover.dAv, state.rover.hRover, state.target.phi || rad(90));
+  const ev = evaluateCDC(state.params, state.rover.dAv, state.rover.hRover, state.phiSaisie);
   const wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv);
   const items = [
     { l: `Masse ≤ 12 kg (${stab.mTot.toFixed(2)} kg)`, ok: stab.massOk },
@@ -3323,7 +2480,7 @@ function updateCDCChecklist(stab, intf) {
 }
 
 function optimizeArmPositionForStabilityAndCDC() {
-  const phiRad = state.target.phi || rad(90);
+  const phiRad = state.phiSaisie;
   let best = null;
   const bestByDir = { "-1": null, "1": null };
   for (const dir of [-1, 1]) for (let dAv = 172; dAv <= 280; dAv += 2) {
@@ -3388,7 +2545,7 @@ function applyTippingScenario(kind) {
 
 function recomputePredictionWorkspace() {
   while (workspaceGroup.children.length) workspaceGroup.remove(workspaceGroup.children[0]);
-  const p = state.params, phi = state.target.phi || rad(90);
+  const p = state.params, phi = state.phiSaisie;
   const s3 = [], b3 = [], s2 = [], b2 = [];
   let yMin = 1e9, yMax = -1e9;
   for (let t1d = -50; t1d <= p.t1Max; t1d += 3.5) {
@@ -3414,7 +2571,7 @@ function recomputePredictionWorkspace() {
 
 function drawWorkspace2DMap(safePts, blockedPts) {
   const c = document.getElementById("ws-canvas-2d"); if (!c) return;
-  const g = c.getContext("2d"), w = c.width, h = c.height; g.clearRect(0, 0, w, h);
+  const { g, w, h } = toile(c);
   const p = state.params, rMax = p.L1 + p.L2 + p.L3 + 40;
   const pad = 20, sc = Math.min((w - 2*pad) / (rMax + 120), (h - 2*pad) / (rMax + 160));
   const toPx = (x, y) => [pad + (y + 120) * sc, h - pad - (x + 160) * sc];
@@ -3431,7 +2588,7 @@ function drawWorkspace2DMap(safePts, blockedPts) {
   const cur = mgd3DDL(state.t1, state.t4, state.t3, p).M, [mx, my] = toPx(cur.x, cur.y);
   g.fillStyle = "#ef4444"; g.beginPath(); g.arc(mx, my, 4, 0, Math.PI * 2); g.fill();
 
-  const ev = evaluateCDC(p, rv.dAv, rv.hRover, state.target.phi || rad(90)), ok = ev.pct >= 100;
+  const ev = evaluateCDC(p, rv.dAv, rv.hRover, state.phiSaisie), ok = ev.pct >= 100;
   const cov = document.getElementById("cdc-cov");
   if (cov) { cov.textContent = `${ev.pct.toFixed(0)} %`; cov.style.color = ok ? "var(--ok)" : "var(--err)"; }
   const b = document.getElementById("pred-badge");
@@ -3439,7 +2596,7 @@ function drawWorkspace2DMap(safePts, blockedPts) {
 }
 
 function optimizeArmForCDC() {
-  const phiRad = state.target.phi || rad(90), dAv = state.rover.dAv, hRover = state.rover.hRover;
+  const phiRad = state.phiSaisie, dAv = state.rover.dAv, hRover = state.rover.hRover;
   let best = null;
   for (let L1 = 130; L1 <= 400; L1 += 15) for (let L2 = 160; L2 <= 440; L2 += 15) for (let L3 = 55; L3 <= 135; L3 += 10) {
     const testP = { ...state.params, L1, L2, L3 };
@@ -3467,12 +2624,15 @@ function optimizeArmForCDC() {
 // ============================================================================
 const HIST_KEY = "um6p_emines_rover_studies_v1";
 
+const historiqueValide = h => etudeValide(h) && /^[\w-]+$/.test(h.id) && !!h.results
+  && ["mTot", "cdcPct", "foldedH", "margAv", "margAr15", "intfCount"].every(k => Number.isFinite(h.results[k]));
+
 function loadHistoryFromStorage() {
   try {
     const raw = localStorage.getItem(HIST_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) state.history = parsed;
+      if (Array.isArray(parsed)) state.history = parsed.filter(historiqueValide);
     }
   } catch (e) {}
   renderHistoryUI();
@@ -3486,7 +2646,7 @@ function buildCurrentStudySnapshot(label) {
   const stab = computeStabilityAnalysis({ includeObj: false });
   const dynamic = computeDynamicTippingStudy();
   const wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv);
-  const ev = evaluateCDC(state.params, state.rover.dAv, state.rover.hRover, state.target.phi || rad(90));
+  const ev = evaluateCDC(state.params, state.rover.dAv, state.rover.hRover, state.phiSaisie);
   const intf = checkAssemblyInterferences();
   const allOk = stab.massOk && stab.heightOk && dynamic.stable && ev.pct >= 100 && wc.flatDeployed.stable && wc.rampUpFolded.stable && intf.length === 0;
   return {
@@ -3494,7 +2654,7 @@ function buildCurrentStudySnapshot(label) {
     date: new Date().toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
     label: label || `Étude #${state.history.length + 1}`,
     params: { L1: state.params.L1, L2: state.params.L2, L3: state.params.L3, a: state.params.a, h0: state.params.h0 },
-    rover: { dir: state.rover.dir, dAv: state.rover.dAv, zLat: state.rover.zLat, hRover: state.rover.hRover, objD: state.rover.objD, objZPlat: state.rover.objZPlat, phiDeg: Math.round(deg(state.target.phi || rad(90))) },
+    rover: { dir: state.rover.dir, dAv: state.rover.dAv, zLat: state.rover.zLat, hRover: state.rover.hRover, objD: state.rover.objD, objZPlat: state.rover.objZPlat, phiDeg: Math.round(deg(state.phiSaisie)) },
     tippingPriority: state.tippingPriority,
     mass: { ...state.mass },
     results: {
@@ -3517,11 +2677,13 @@ function buildCurrentStudySnapshot(label) {
 function saveStudyToHistory(label, silent = false) {
   const snap = buildCurrentStudySnapshot(label);
   state.history.unshift(snap);
+  state.history.length = Math.min(state.history.length, 60);
+  consigner(`Étude enregistrée : ${snap.label} (${snap.results.cdcOk ? "conforme au CDC" : "hors CDC"})`);
   persistHistory();
   renderHistoryUI();
   if (!silent) {
     const b = document.getElementById("hist-count");
-    if (b) { b.style.background = "#bbf7d0"; setTimeout(() => { b.style.background = ""; }, 600); }
+    if (b) { b.style.background = "var(--ok-soft)"; setTimeout(() => { b.style.background = ""; }, 600); }
     const topSave = document.getElementById("btn-save-top");
     if (topSave) {
       topSave.textContent = "Enregistré ✓";
@@ -3546,6 +2708,16 @@ function saveStudyFromInput() {
 function restoreStudyFromHistory(id) {
   const item = state.history.find(h => h.id === id);
   if (!item) return;
+  appliquerEtude(item);
+  rebuildMechanicalAssembly();
+  updateUI();
+  updateTippingStudy();
+  renderHistoryUI();
+  consigner(`Étude chargée : ${item.label}`);
+}
+
+/** Recopie une étude (historique ou sauvegarde automatique) dans l'état et dans les champs. */
+function appliquerEtude(item) {
   Object.assign(state.params, item.params);
   state.rover.dir = item.rover.dir;
   state.rover.dAv = item.rover.dAv;
@@ -3553,7 +2725,7 @@ function restoreStudyFromHistory(id) {
   state.rover.objD = item.rover.objD;
   state.rover.objZPlat = item.rover.objZPlat;
   state.tippingPriority = item.tippingPriority === 1 ? 1 : -1;
-  state.target.phi = rad(item.rover.phiDeg || 90);
+  state.phiSaisie = rad(item.rover.phiDeg ?? 90);
   Object.assign(state.mass, item.mass);
   if (item.mass.brakeTorqueNm === undefined && Number.isFinite(item.mass.brakeAcc)) {
     state.mass.brakeTorqueNm = clamp(item.mass.brakeAcc * state.mass.mRover * (ROVER_GEO.wheelRadius / 1000) / 4, 0, 2);
@@ -3572,12 +2744,8 @@ function restoreStudyFromHistory(id) {
   document.getElementById("btn-dir-fwd").classList.toggle("active", state.rover.dir === 1);
   document.getElementById("btn-dir-rev").classList.toggle("active", state.rover.dir === -1);
   setTippingPriority(state.tippingPriority);
+  for (const id of ["sl-tip-dav", "num-tip-dav"]) { const e = document.getElementById(id); e.min = state.rover.dir === 1 ? 165 : 70; e.max = state.rover.dir === 1 ? 353 : 258; e.value = state.rover.dAv; }
   syncMassInputsUI();
-
-  rebuildMechanicalAssembly();
-  updateUI();
-  updateTippingStudy();
-  renderHistoryUI();
 }
 
 function compareStudy(id) {
@@ -3593,6 +2761,7 @@ function deleteHistoryItem(id) {
 }
 
 function clearHistoryAll() {
+  if (!state.history.length || !confirm("Effacer définitivement toutes les études enregistrées ?")) return;
   state.history = []; state.compareId = null;
   persistHistory(); renderHistoryUI();
 }
@@ -3609,11 +2778,11 @@ function importHistoryJSON(input) {
     try {
       const obj = JSON.parse(e.target.result);
       const arr = Array.isArray(obj) ? obj : obj.history;
-      if (Array.isArray(arr)) {
-        state.history = [...arr, ...state.history].slice(0, 60);
-        persistHistory(); renderHistoryUI();
-      }
-    } catch (err) {}
+      const bons = arr.filter(historiqueValide), deja = new Set(bons.map(h => h.id));
+      if (!bons.length) throw new Error("aucune étude");
+      state.history = [...bons, ...state.history.filter(h => !deja.has(h.id))].slice(0, 60);
+      persistHistory(); renderHistoryUI();
+    } catch (err) { alert("Ce fichier ne contient pas d'étude valide."); }
   };
   r.readAsText(file);
   input.value = "";
@@ -3632,7 +2801,7 @@ function renderHistoryUI() {
       const fmtD = (a, b, unit = "") => { const d = a - b; return `${d >= 0 ? "+" : ""}${Number(d.toFixed(2))}${unit}`; };
       cmpSec.style.display = "block";
       cmpBody.innerHTML = `
-        <div style="font-size:11px; font-weight:600; color:var(--accent); margin-bottom:4px;">Réf : ${ref.label} (${ref.date})</div>
+        <div style="font-size:11px; font-weight:600; color:var(--accent); margin-bottom:4px;">Réf : ${echapper(ref.label)} (${echapper(ref.date)})</div>
         <table class="cmp-table">
           <thead><tr><th>Critère</th><th>Réf.</th><th>Actuel</th><th>Δ</th></tr></thead>
           <tbody>
@@ -3656,10 +2825,10 @@ function renderHistoryUI() {
   list.innerHTML = state.history.map(h => `
     <div class="hist-card ${state.compareId === h.id ? 'selected' : ''}">
       <div class="hist-top">
-        <span class="hist-name">${h.label}</span>
+        <span class="hist-name">${echapper(h.label)}</span>
         <span class="badge ${h.results.cdcOk ? 'badge-ok' : 'badge-err'}">${h.results.cdcOk ? 'CDC OK' : 'HORS CDC'}</span>
       </div>
-      <div class="hist-meta">${h.date} · Interf: ${h.results.intfCount}</div>
+      <div class="hist-meta">${echapper(h.date)} · Interf: ${h.results.intfCount}</div>
       <div class="hist-vals">
         L=${h.params.L1}/${h.params.L2}/${h.params.L3} · d<sub>av</sub>=${h.rover.dAv} mm · Plié ${h.results.foldedH} mm<br>
         M=${h.results.mTot} kg · CDC=${h.results.cdcPct}% · AV +${h.results.margAv} · AR15 +${h.results.margAr15}
@@ -3687,15 +2856,8 @@ function setGripperJawHalfGap(h) {
       wristEffector.userData.gripServoHorn.rotation.z = (h - 18) * 0.08;
     }
   }
-  const sl = document.getElementById("sl-grip"), nm = document.getElementById("num-grip");
-  if (sl) sl.value = Math.round(h);
-  if (nm) nm.value = Math.round(h);
 }
 
-function onGripperInput(val) {
-  const v = clamp(parseFloat(val) || 18, 10, 26);
-  setGripperJawHalfGap(v);
-}
 
 function updateArmPose3D() {
   const p = state.params, pts = mgd3DDL(state.t1, state.t4, state.t3, p);
@@ -3739,7 +2901,7 @@ function updateArmPose3D() {
     const u4 = Math.PI + state.t4 * i / 20; a4.push(new THREE.Vector3(46 * Math.cos(u4), p.h0 + 46 * Math.sin(u4), zP + 1));
   }
   arcTheta1.geometry.setFromPoints(a1); arcTheta4.geometry.setFromPoints(a4);
-  targetRing.visible = (state.appMode === "simulation" && state.simMode === "mgi") || state.appMode === "prediction";
+  targetRing.visible = state.appMode === "prediction";
   targetRing.position.set(state.target.ym, p.h0 + state.target.xm, zP + 2);
 }
 
@@ -3753,7 +2915,7 @@ function projectObjToScreen(obj, localVec) {
 }
 
 function updateProjectedLabels() {
-  if (!state.ui.showLabels || !lastPts) { labelsLayer.innerHTML = ""; return; }
+  if (!state.ui.showLabels || !lastPts) { labelsLayer.innerHTML = labelsLayer.dernier = ""; return; }
   const p = state.params, pts = lastPts, zP = -28, items = [];
   if (state.appMode === "simulation") {
     items.push({ obj: armMountGroup, pos: new THREE.Vector3(0, p.h0 + 142, zP), text: "X (vertical)", cls: "tag-axis-x" });
@@ -3780,38 +2942,26 @@ function updateProjectedLabels() {
   } else if (state.appMode === "mission") {
     items.push({ obj: roverTippingGroup, pos: new THREE.Vector3(126, ROVER_GEO.pivotAxisY + 26, 0), text: `α = ${deg(state.suspension.alphaPivot).toFixed(1)}°`, cls: "tag-susp" });
   }
-  if (!state.ui.showLabels) { labelsLayer.innerHTML = ""; return; }
+  if (!state.ui.showLabels) { labelsLayer.innerHTML = labelsLayer.dernier = ""; return; }
   let html = "";
   for (const it of items) {
     const s = projectObjToScreen(it.obj, it.pos);
     if (s) html += `<div class="tag3d ${it.cls}" style="left:${s.x.toFixed(1)}px;top:${s.y.toFixed(1)}px;">${it.text}</div>`;
   }
-  labelsLayer.innerHTML = html;
+  if (html !== labelsLayer.dernier) { labelsLayer.innerHTML = html; labelsLayer.dernier = html; }
 }
 
 function updateUI() {
   const p = state.params, pts = mgd3DDL(state.t1, state.t4, state.t3, p);
-  const setP = (id, v) => { const sl = document.getElementById("sl-" + id), nm = document.getElementById("num-" + id); if (sl) sl.value = v; if (nm) nm.value = Number(v).toFixed(1); };
-  if (state.simMode === "mgd") { setP("xm", pts.M.x); setP("ym", pts.M.y); setP("phi", deg(pts.phi)); state.target = { xm: pts.M.x, ym: pts.M.y, phi: pts.phi }; }
-  else { setP("t1", deg(state.t1)); setP("t4", deg(state.t4)); setP("t3", deg(state.t3)); }
-
+  if (state.appMode !== "simulation") state.target = { xm: pts.M.x, ym: pts.M.y, phi: pts.phi };
   document.getElementById("out-xm").textContent = `${pts.M.x.toFixed(1)} mm`;
   document.getElementById("out-ym").textContent = `${pts.M.y.toFixed(1)} mm`;
   document.getElementById("out-phi").textContent = `${deg(pts.phi).toFixed(1)}°`;
   document.getElementById("out-zsol").textContent = `${(pts.M.x + p.h0).toFixed(1)} mm`;
 
-  const b = document.getElementById("status-badge");
-  if (b) {
-    let cls = "badge-ok", txt = "NOMINAL";
-    if (!state.mgiOk) { cls = "badge-err"; txt = "HORS PORTÉE"; }
-    else if (state.chassisBlocked) { cls = "badge-warn"; txt = "CHÂSSIS"; }
-    else if (state.fc1Active || state.fc2Active) { cls = "badge-warn"; txt = "BUTÉE FC"; }
-    b.className = "badge " + cls; b.textContent = txt;
-  }
   updateArmPose3D();
   if (state.appMode === "simulation") {
     updateArmStatePanel();
-    drawArm2DSync();
   }
   if (state.appMode !== "simulation" && state.appMode !== "mission") updateTippingStudy();
 }
@@ -3826,34 +2976,33 @@ function setTippingSubTab(tab) {
   if (pResults) pResults.style.display = isParams ? "none" : "block";
   if (bParams) bParams.classList.toggle("active", isParams);
   if (bResults) bResults.classList.toggle("active", !isParams);
-  if (!isParams) drawTippingCurve2D();
+  if (isParams) tracerStabilite(); else drawTippingCurve2D();
+}
+
+/** Place la caméra en reculant quand la vue est étroite, pour garder le rover entier à l'écran. */
+function placerCamera(position, cible) {
+  const recul = clamp(1.75 * container.clientHeight / Math.max(1, container.clientWidth), 1.1, 2.4);
+  controls.target.set(...cible);
+  camera.position.set(...position.map((v, i) => cible[i] + (v - cible[i]) * recul));
+  controls.update();
 }
 
 function setAppMode(mode) {
+  if (!TITRES[mode]) return;
   if (mode !== "tipping") tippingMotionAnim = null;
   state.appMode = mode; state.mission.playing = false; state.suspension.oscillating = false;
   updateMissionButtonsUI();
+  if (mode !== "simulation") quitterPilotage();
+  graspAnim = null;
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
-  const isArm = mode === "simulation";
-  const ws = document.getElementById("workspace");
-  if (ws) ws.classList.toggle("arm-workspace", isArm);
-  const cmdPanel = document.getElementById("arm-cmd-panel");
-  if (cmdPanel) cmdPanel.style.display = isArm ? "flex" : "none";
-  const p2d = document.getElementById("arm-2d-panel");
-  if (p2d) p2d.style.display = isArm ? "flex" : "none";
-  const bPanel = document.getElementById("arm-bottom-panel");
-  if (bPanel) bPanel.style.display = isArm ? "flex" : "none";
-  const simState = document.getElementById("view-sim-state");
-  if (simState) simState.style.display = isArm ? "block" : "none";
-
-  for (const [m, id] of [["prediction","view-prediction"],["tipping","view-tipping"],["mission","view-mission"],["history","view-history"]]) {
-    document.getElementById(id).style.display = mode === m ? "block" : "none";
-  }
-  const armDimsSec = document.getElementById("arm-dims-sec");
-  if (armDimsSec) armDimsSec.style.display = mode === "history" ? "none" : "block";
+  document.querySelectorAll("[data-modes]").forEach(e => { e.hidden = !e.dataset.modes.split(" ").includes(mode); });
+  document.getElementById("titre-module").textContent = TITRES[mode];
+  document.title = `E-GUARD — ${TITRES[mode]}`;
+  if (location.hash.slice(1) !== mode) history.replaceState(null, "", "#" + mode);
   document.getElementById("hud-tipping").style.display = mode === "tipping" ? "block" : "none";
   document.getElementById("hud-mission").style.display = mode === "mission" ? "block" : "none";
   missionArenaGroup.visible = (mode === "mission");
+  slopeFloorGroup.visible = (mode === "tipping");
   studioFloor.visible = (mode !== "mission" && mode !== "tipping");
   if (wristEffector && wristEffector.userData.carriedCylinder) wristEffector.userData.carriedCylinder.visible = false;
 
@@ -3866,65 +3015,20 @@ function setAppMode(mode) {
 
   syncRoverMountPosition(); syncOverlays();
   if (mode === "simulation") {
-    const chk = checkPosePhysicalConstraints(state.t1, state.t4, state.t3, state.params, state.rover.dAv, state.rover.hRover, state.armContext === "rover");
-    if (!chk.ok) { state.t1 = rad(10); state.t4 = rad(-22); state.t3 = rad(-22); }
-    for (const [k, r] of [["t1", state.t1], ["t4", state.t4], ["t3", state.t3]]) {
-      document.getElementById("sl-" + k).value = deg(r); document.getElementById("num-" + k).value = deg(r).toFixed(1);
-    }
-    camera.position.set(-220, 265, 470); controls.target.set(85, 150, 0); controls.update();
-    updateUI();
+    placerCamera([5, 275, 620], [170, 165, 0]);
+    entrerPilotage();
   }
-  else if (mode === "prediction") { recomputePredictionWorkspace(); updateTippingStudy(); camera.position.set(-280, 350, 680); controls.target.set(80, 140, 0); controls.update(); }
-  else if (mode === "tipping") { applyTippingScenario("ramp_up"); camera.position.set(-220, 330, 740); controls.target.set(20, 130, 0); controls.update(); }
-  else if (mode === "mission") { syncMissionArenaTarget(); updateMissionSyncStrip(); resetMission(); camera.position.set(-540, 540, 860); controls.target.set(160, 110, 0); controls.update(); }
-  else if (mode === "history") { renderHistoryUI(); updateTippingStudy(); }
+  else if (mode === "prediction") { recomputePredictionWorkspace(); updateUI(); placerCamera([-280, 350, 680], [80, 140, 0]); }
+  else if (mode === "tipping") { Object.assign(state, getArmFoldedAngles()); updateUI(); placerCamera([-220, 330, 740], [0, 140, 0]); }
+  else if (mode === "mission") { syncMissionArenaTarget(); updateMissionSyncStrip(); resetMission(); placerCamera([-540, 540, 860], [100, 130, 0]); }
+  else if (mode === "history") { renderHistoryUI(); updateTippingStudy(); setCameraPreset("iso"); }
   updateArmPose3D();
   requestAnimationFrame(handleResize);
 }
 
-function setSimMode(m) {
-  state.simMode = m;
-  document.getElementById("tab-mgd").classList.toggle("active", m === "mgd");
-  document.getElementById("tab-mgi").classList.toggle("active", m === "mgi");
-  document.getElementById("panel-mgd").style.display = m === "mgd" ? "block" : "none";
-  document.getElementById("panel-mgi").style.display = m === "mgi" ? "block" : "none";
-  state.mgiOk = true; updateUI();
-}
 
-function applyArmPreset(kind) {
-  if (kind === "nominal") { state.t1 = rad(10); state.t4 = rad(-22); state.t3 = rad(-22); }
-  else if (kind === "folded") { const f = getArmFoldedAngles(); state.t1 = f.t1; state.t4 = f.t4; state.t3 = f.t3; }
-  else { state.t1 = rad(42); state.t4 = rad(-20); state.t3 = rad(-20); }
-  const l = applyLimitSwitchConstraint(state.t1, state.t4, state.t3);
-  state.t1 = l.t1; state.t4 = l.t4; state.t3 = l.t3; state.fc1Active = l.fc1; state.fc2Active = l.fc2;
-  for (const [k, r] of [["t1", state.t1], ["t4", state.t4], ["t3", state.t3]]) {
-    document.getElementById("sl-" + k).value = deg(r); document.getElementById("num-" + k).value = deg(r).toFixed(1);
-  }
-  updateUI();
-}
 
-function onAngleInput(which, val) {
-  const v = parseFloat(val); if (Number.isNaN(v)) return;
-  const l = applyLimitSwitchConstraint(which === "t1" ? rad(v) : state.t1, which === "t4" ? rad(v) : state.t4, which === "t3" ? rad(v) : state.t3);
-  state.t1 = l.t1; state.t4 = l.t4; state.t3 = l.t3; state.fc1Active = l.fc1; state.fc2Active = l.fc2; state.mgiOk = true;
-  for (const [k, r] of [["t1", state.t1], ["t4", state.t4], ["t3", state.t3]]) {
-    document.getElementById("sl-" + k).value = deg(r); document.getElementById("num-" + k).value = deg(r).toFixed(1);
-  }
-  updateUI();
-}
 
-function onTargetInput(axis, val) {
-  const v = parseFloat(val); if (Number.isNaN(v)) return;
-  document.getElementById("sl-" + axis).value = v; document.getElementById("num-" + axis).value = v;
-  state.target[axis] = axis === "phi" ? rad(v) : v;
-  const res = mgi3DDL(state.target.xm, state.target.ym, state.target.phi, state.params, "coude_haut");
-  state.mgiOk = res.ok;
-  if (res.ok) {
-    const l = applyLimitSwitchConstraint(res.t1, res.t4, res.t3);
-    state.t1 = l.t1; state.t4 = l.t4; state.t3 = l.t3; state.fc1Active = l.fc1; state.fc2Active = l.fc2;
-  }
-  updateUI();
-}
 
 function syncDavRangeForDirection(dir) {
   const minD = dir === 1 ? 165 : 70;
@@ -3971,7 +3075,7 @@ function onPredPhiInput(val) {
   document.getElementById("sl-pred-phi").value = v; document.getElementById("num-pred-phi").value = v;
   const phiRad = rad(v);
   let t3 = Math.atan2(Math.sin(phiRad + state.t4 - Math.PI / 2), Math.cos(phiRad + state.t4 - Math.PI / 2));
-  state.t3 = applyLimitSwitchConstraint(state.t1, state.t4, t3).t3; state.target.phi = phiRad;
+  state.t3 = applyLimitSwitchConstraint(state.t1, state.t4, t3).t3; state.phiSaisie = phiRad;
   updateUI(); recomputePredictionWorkspace();
 }
 
@@ -4046,12 +3150,18 @@ function startTippingMotion() {
 }
 
 function onParamChange() {
-  state.params.L1 = Math.max(80, parseFloat(document.getElementById("p-L1").value) || 185);
-  state.params.L2 = Math.max(80, parseFloat(document.getElementById("p-L2").value) || 265);
-  state.params.L3 = Math.max(0,  parseFloat(document.getElementById("p-L3").value) || 65);
-  state.params.a  = Math.max(25, parseFloat(document.getElementById("p-a").value) || 55);
-  state.params.h0 = Math.max(35, parseFloat(document.getElementById("p-h0").value) || 57);
-  rebuildMechanicalAssembly(); updateUI();
+  if (state.appMode === "simulation" && enMouvement()) {
+    for (const k of ["L1", "L2", "L3", "a", "h0"]) document.getElementById("p-" + k).value = state.params[k];
+    return annoncer("Arrêtez le bras avant de changer ses dimensions.", true);
+  }
+  for (const k of ["L1", "L2", "L3", "a", "h0"]) {
+    const e = document.getElementById("p-" + k), v = parseFloat(e.value);
+    state.params[k] = Number.isNaN(v) ? state.params[k] : clamp(v, +e.min, +e.max);
+    e.value = state.params[k];
+  }
+  rebuildMechanicalAssembly(); setGripperJawHalfGap(state.gripperHalfGap);
+  if (state.appMode === "simulation") appliquerGeometrie();
+  updateUI();
 }
 
 function toggleMissionPlayback() {
@@ -4139,7 +3249,12 @@ function toggleViewportLabels() {
 }
 
 function toggleEmergencyStop() {
-  state.mission.estop = !state.mission.estop;
+  appliquerUrgence(!state.mission.estop);
+  urgencePilotage(state.mission.estop);
+}
+
+function appliquerUrgence(active) {
+  state.mission.estop = active;
   if (state.mission.estop) {
     state.mission.playing = false;
     state.mission.manualDrive = false;
@@ -4153,364 +3268,53 @@ function toggleEmergencyStop() {
   btn.classList.toggle("engaged", state.mission.estop);
   btn.textContent = state.mission.estop ? "STOP ACTIF" : "STOP";
   updateMissionButtonsUI();
+  if (state.appMode === "simulation") updateArmStatePanel();
 }
 
 const pressedKeys = new Set();
 window.addEventListener("keydown", e => {
-  if (["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
-  const k = e.key.toLowerCase();
-  if (k === " ") { toggleEmergencyStop(); e.preventDefault(); return; }
+  // Espace doit arrêter le bras même juste après avoir touché un curseur : seule la saisie de texte l'ignore
+  const champ = document.activeElement, k = e.key.toLowerCase();
+  if (k === " " && champ.type !== "text") { e.preventDefault(); if (!e.repeat) toggleEmergencyStop(); return; }
+  if (["INPUT","TEXTAREA","SELECT"].includes(champ.tagName)) return;
   pressedKeys.add(k);
 });
+window.addEventListener("blur", () => pressedKeys.clear());
 window.addEventListener("keyup", e => pressedKeys.delete(e.key.toLowerCase()));
 
 function setCameraPreset(preset) {
   const rx = state.appMode === "mission" ? state.mission.pose.x : 0;
   const rz = state.appMode === "mission" ? state.mission.pose.z : 0;
   const ry = state.appMode === "mission" ? getArenaGroundHeight(rx, rz) : 0;
-  if (preset === "iso")    { camera.position.set(rx - 280, ry + 340, rz + 620); controls.target.set(rx + 60, ry + 135, rz); }
-  if (preset === "profil") { camera.position.set(rx + 40,  ry + 170, rz + 820); controls.target.set(rx + 40, ry + 140, rz); }
-  if (preset === "front")  { camera.position.set(rx + 740, ry + 190, rz + 20);  controls.target.set(rx + 80, ry + 115, rz); }
-  if (preset === "top")    { camera.position.set(rx + 40,  ry + 940, rz + 40);  controls.target.set(rx + 40, ry + 60, rz); }
-  if (preset === "pivot")  { camera.position.set(rx + 500, ry + 150, rz + 240); controls.target.set(rx + 145, ry + 92, rz); }
-  controls.update();
+  if (preset === "iso")    { placerCamera([rx - 280, ry + 340, rz + 620], [rx + 60, ry + 135, rz]); }
+  if (preset === "profil") { placerCamera([rx + 40,  ry + 170, rz + 820], [rx + 40, ry + 140, rz]); }
+  if (preset === "front")  { placerCamera([rx + 740, ry + 190, rz + 20], [rx + 80, ry + 115, rz]); }
+  if (preset === "top")    { placerCamera([rx + 40,  ry + 940, rz + 40], [rx + 40, ry + 60, rz]); }
+  if (preset === "pivot")  { placerCamera([rx + 500, ry + 150, rz + 240], [rx + 145, ry + 92, rz]); }
 }
 
-function resetSolidWorksPose() {
-  state.t1 = rad(10); state.t4 = rad(-22); state.t3 = rad(-22); state.fc1Active = false; state.fc2Active = false;
-  for (const [k, v] of [["t1",10],["t4",-22],["t3",-22]]) { document.getElementById("sl-"+k).value = v; document.getElementById("num-"+k).value = v.toFixed(1); }
-  setCameraPreset("iso"); updateUI();
-}
 
-function openModal(id) { document.getElementById(id).classList.add("open"); }
-function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-function openSimulator(mode = "tipping") {
-  document.getElementById("page-home").style.display = "none";
-  document.getElementById("page-sim").style.display = "flex";
-  setAppMode(mode);
-  requestAnimationFrame(handleResize);
-}
 
-function goHome() {
-  location.href = "modules.html";
-}
 
-function updateHomeAvailability() {
-  const wg = document.getElementById("home-webgl-status");
-  if (wg) { wg.textContent = renderer ? "Prêt" : "Indisponible"; wg.className = renderer ? "c-ok" : "c-err"; }
-  const sr = document.getElementById("home-serial-status");
-  if (sr) {
-    const hasSerial = "serial" in navigator;
-    sr.textContent = state.arduino.connected ? "Connecté" : (hasSerial ? "WebSerial disponible" : "Mode simulation seul");
-    sr.className = state.arduino.connected ? "c-ok" : "";
-  }
-  const hs = document.getElementById("home-hist-status");
-  if (hs) hs.textContent = `${state.history.length} étude${state.history.length > 1 ? "s" : ""}`;
-}
 
-function setArmContext(ctx) {
-  state.armContext = ctx;
-  document.getElementById("btn-ctx-bench").classList.toggle("active", ctx === "bench");
-  document.getElementById("btn-ctx-rover").classList.toggle("active", ctx === "rover");
-  const b = document.getElementById("arm-2d-ctx-badge");
-  if (b) b.textContent = ctx === "rover" ? "SUR ROVER" : "BANC";
-  syncRoverMountPosition();
-  syncOverlays();
-  const l = applyLimitSwitchConstraint(state.t1, state.t4, state.t3);
-  state.t1 = l.t1; state.t4 = l.t4; state.t3 = l.t3; state.fc1Active = l.fc1; state.fc2Active = l.fc2;
-  updateUI();
-}
 
-function setArmWorkspaceView(view) {
-  state.armWorkspaceView = view;
-  const ws = document.getElementById("workspace");
-  if (ws) ws.classList.toggle("view-2d-only", view === "2d");
-  document.getElementById("btn-sw-3d").classList.toggle("active", view === "3d");
-  document.getElementById("btn-sw-2d").classList.toggle("active", view === "2d");
-  requestAnimationFrame(handleResize);
-}
 
-function toggleBottomPanel() {
-  const p = document.getElementById("arm-bottom-panel");
-  const b = document.getElementById("btn-bottom-collapse");
-  if (!p || !b) return;
-  const c = p.classList.toggle("collapsed");
-  b.textContent = c ? "Développer" : "Réduire";
-  requestAnimationFrame(handleResize);
-}
 
-function setBottomTab(tab) {
-  for (const k of ["cmds", "traj", "diag"]) {
-    document.getElementById("btab-" + k).classList.toggle("active", k === tab);
-    document.getElementById("bpanel-" + k).style.display = k === tab ? "block" : "none";
-  }
-  if (tab === "traj") drawArmTrajChart();
-}
 
-function appendArduinoLog(kind, text) {
-  const ts = new Date().toLocaleTimeString("fr-FR", { hour12: false });
-  state.arduino.logs.unshift({ ts, kind, text });
-  if (state.arduino.logs.length > 60) state.arduino.logs.pop();
-  const el = document.getElementById("bpanel-diag");
-  if (el) {
-    el.innerHTML = state.arduino.logs.map(l =>
-      `<div class="log-line">${l.ts} <span class="log-${l.kind}">[${l.kind.toUpperCase()}]</span> ${l.text}</div>`
-    ).join("");
-  }
-}
 
-function updateArduinoPill() {
-  const pill = document.getElementById("btn-arduino-conn");
-  const dot = document.getElementById("arduino-dot");
-  const lbl = document.getElementById("arduino-label");
-  if (!pill || !dot || !lbl) return;
-  pill.classList.toggle("connected", state.arduino.connected);
-  dot.textContent = state.arduino.connected ? "●" : "○";
-  lbl.textContent = state.arduino.connected ? "Arduino : Connecté" : "Arduino : Simulé";
-  updateArmStatePanel();
-}
 
-async function toggleArduinoConnection() {
-  if (state.arduino.connected) {
-    try {
-      if (state.arduino.reader) { await state.arduino.reader.cancel(); state.arduino.reader = null; }
-      if (state.arduino.writer) { state.arduino.writer.releaseLock(); state.arduino.writer = null; }
-      if (state.arduino.port) { await state.arduino.port.close(); state.arduino.port = null; }
-    } catch (_) {}
-    state.arduino.connected = false;
-    state.arduino.measured = { t1: null, t4: null, t3: null, grip: null };
-    appendArduinoLog("rx", "Port série fermé (retour mode simulation).");
-    updateArduinoPill();
-    return;
-  }
-  if (!("serial" in navigator)) {
-    appendArduinoLog("err", "WebSerial non supporté par ce navigateur (utilisez Chrome/Edge).");
-    setBottomTab("diag");
-    return;
-  }
-  try {
-    const port = await navigator.serial.requestPort();
-    await port.open({ baudRate: state.arduino.baudRate });
-    state.arduino.port = port;
-    state.arduino.connected = true;
-    state.arduino.writer = port.writable ? port.writable.getWriter() : null;
-    appendArduinoLog("rx", `Connecté sur port série (${state.arduino.baudRate} bauds).`);
-    updateArduinoPill();
-    readArduinoLoop(port);
-  } catch (err) {
-    appendArduinoLog("err", `Connexion série annulée ou impossible : ${err.message || err}`);
-  }
-}
 
-async function readArduinoLoop(port) {
-  const decoder = new TextDecoderStream();
-  port.readable.pipeTo(decoder.writable).catch(() => {});
-  const reader = decoder.readable.getReader();
-  state.arduino.reader = reader;
-  let buf = "";
-  try {
-    while (state.arduino.connected) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buf += value;
-      const lines = buf.split(/\r?\n/);
-      buf = lines.pop();
-      for (const line of lines) {
-        const s = line.trim();
-        if (!s) continue;
-        appendArduinoLog("rx", s);
-        const m1 = s.match(/T1:([-+]?\d+(?:\.\d+)?)/i), m4 = s.match(/T4:([-+]?\d+(?:\.\d+)?)/i),
-              m3 = s.match(/T3:([-+]?\d+(?:\.\d+)?)/i), mg = s.match(/G:([-+]?\d+(?:\.\d+)?)/i);
-        if (m1 || m4 || m3 || mg) {
-          if (m1) state.arduino.measured.t1 = parseFloat(m1[1]);
-          if (m4) state.arduino.measured.t4 = parseFloat(m4[1]);
-          if (m3) state.arduino.measured.t3 = parseFloat(m3[1]);
-          if (mg) state.arduino.measured.grip = parseFloat(mg[1]);
-          state.arduino.lastRxAt = Date.now();
-          updateArmStatePanel();
-        }
-      }
-    }
-  } catch (_) {}
-}
 
-function previewArmCommand() {
-  if (state.mission.estop) return;
-  updateUI();
-  appendArduinoLog("tx", `SIMU T1=${deg(state.t1).toFixed(1)}° T4=${deg(state.t4).toFixed(1)}° T3=${deg(state.t3).toFixed(1)}° G=${state.gripperHalfGap}mm`);
-}
 
-async function executeArmCommand() {
-  if (state.mission.estop || !state.mgiOk || state.chassisBlocked) return;
-  const t1d = deg(state.t1).toFixed(1), t4d = deg(state.t4).toFixed(1), t3d = deg(state.t3).toFixed(1), g = state.gripperHalfGap;
-  const cmdStr = `MOVE T1=${t1d} T4=${t4d} T3=${t3d} G=${g}`;
-  const ts = new Date().toLocaleTimeString("fr-FR", { hour12: false });
-  state.arduino.cmdHistory.unshift({ ts, cmd: cmdStr, mode: state.arduino.connected ? "ARDUINO" : "SIMU" });
-  if (state.arduino.cmdHistory.length > 40) state.arduino.cmdHistory.pop();
-  state.arduino.trajHistory.push({ t1: deg(state.t1), t4: deg(state.t4), t3: deg(state.t3) });
-  if (state.arduino.trajHistory.length > 80) state.arduino.trajHistory.shift();
 
-  const cmdEl = document.getElementById("bpanel-cmds");
-  if (cmdEl) {
-    cmdEl.innerHTML = state.arduino.cmdHistory.map(c =>
-      `<div class="log-line">${c.ts} <span class="log-tx">[${c.mode}]</span> ${c.cmd}</div>`
-    ).join("");
-  }
-  drawArmTrajChart();
 
-  if (state.arduino.connected && state.arduino.writer) {
-    try {
-      await state.arduino.writer.write(new TextEncoder().encode(cmdStr + "\n"));
-      appendArduinoLog("tx", cmdStr);
-    } catch (e) {
-      appendArduinoLog("err", `Échec envoi : ${e.message || e}`);
-    }
-  } else {
-    appendArduinoLog("tx", `${cmdStr} (mode simulé — aucune carte connectée)`);
-  }
-}
 
-async function stopArmMotion() {
-  graspAnim = null;
-  appendArduinoLog("err", "STOP mouvement bras");
-  if (state.arduino.connected && state.arduino.writer) {
-    try { await state.arduino.writer.write(new TextEncoder().encode("STOP\n")); } catch (_) {}
-  }
-}
 
-function updateArmStatePanel() {
-  const t1c = deg(state.t1), t4c = deg(state.t4), t3c = deg(state.t3), gc = state.gripperHalfGap;
-  const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
-  setTxt("cmd-t1", `${t1c.toFixed(1)}°`);
-  setTxt("cmd-t4", `${t4c.toFixed(1)}°`);
-  setTxt("cmd-t3", `${t3c.toFixed(1)}°`);
-  setTxt("cmd-grip", `${gc} mm`);
-
-  const m = state.arduino.measured;
-  const fmtMeas = (val, cmd, unit) => {
-    if (val === null || !state.arduino.connected) return "—";
-    const diff = Math.abs(val - cmd);
-    return diff > 2.0 ? `<span class="delta-warn">${val.toFixed(1)}${unit}</span>` : `${val.toFixed(1)}${unit}`;
-  };
-  const e1 = document.getElementById("meas-t1"); if (e1) e1.innerHTML = fmtMeas(m.t1, t1c, "°");
-  const e4 = document.getElementById("meas-t4"); if (e4) e4.innerHTML = fmtMeas(m.t4, t4c, "°");
-  const e3 = document.getElementById("meas-t3"); if (e3) e3.innerHTML = fmtMeas(m.t3, t3c, "°");
-  const eg = document.getElementById("meas-grip"); if (eg) eg.innerHTML = m.grip !== null && state.arduino.connected ? `${m.grip.toFixed(0)} mm` : "—";
-
-  const mb = document.getElementById("arm-meas-badge");
-  const rx = document.getElementById("arm-rx-age");
-  if (mb) {
-    mb.className = "badge " + (state.arduino.connected ? "badge-ok" : "badge-warn");
-    mb.textContent = state.arduino.connected ? "ARDUINO" : "SIMULÉ";
-  }
-  if (rx) {
-    rx.textContent = state.arduino.connected
-      ? (state.arduino.lastRxAt ? `Dernier retour série il y a ${((Date.now() - state.arduino.lastRxAt) / 1000).toFixed(1)} s.` : "Connecté — en attente de télémétrie Arduino.")
-      : "Retour Arduino : non connecté (valeurs mesurées indisponibles).";
-  }
-
-  const execBtn = document.getElementById("btn-arm-exec");
-  if (execBtn) execBtn.disabled = state.mission.estop || !state.mgiOk || state.chassisBlocked;
-
-  const alerts = [];
-  if (state.mission.estop) alerts.push({ ok: false, txt: "Arrêt d'urgence actif (Espace)" });
-  if (!state.mgiOk) alerts.push({ ok: false, txt: "Cible MGI hors portée géométrique" });
-  if (state.chassisBlocked) alerts.push({ ok: false, txt: "Collision châssis / table évitée" });
-  if (state.fc1Active) alerts.push({ ok: false, txt: "Butée fin de course FC1 atteinte" });
-  if (state.fc2Active) alerts.push({ ok: false, txt: "Butée fin de course FC2 atteinte" });
-  if (alerts.length === 0) alerts.push({ ok: true, txt: "Dans l'enveloppe · Aucune limite active" });
-
-  const alEl = document.getElementById("arm-alerts-list");
-  if (alEl) {
-    alEl.innerHTML = alerts.map(a =>
-      `<div class="cdc-item"><span>${a.txt}</span><span class="cdc-tag ${a.ok ? "badge-ok" : "badge-err"}">${a.ok ? "OK" : "LIMITE"}</span></div>`
-    ).join("");
-  }
-}
-
-function drawArm2DSync() {
-  const c = document.getElementById("arm-ws-2d");
-  if (!c) return;
-  const g = c.getContext("2d"), w = c.width, h = c.height, p = state.params;
-  g.clearRect(0, 0, w, h);
-  g.fillStyle = "#f6f8fb"; g.fillRect(0, 0, w, h);
-
-  const ox = 56, oy = h - 38, sc = 0.42;
-  const toX = ym => ox + ym * sc, toY = xm => oy - (xm + p.h0) * sc;
-
-  // Grille 100 mm
-  g.strokeStyle = "#e2e8f0"; g.lineWidth = 1;
-  for (let mm = 0; mm <= 500; mm += 100) {
-    const px = ox + mm * sc; g.beginPath(); g.moveTo(px, 8); g.lineTo(px, oy); g.stroke();
-    const py = oy - mm * sc; if (py > 8) { g.beginPath(); g.moveTo(12, py); g.lineTo(w - 8, py); g.stroke(); }
-  }
-
-  // Enveloppe atteignable rapide
-  const withRover = isArmMountedOnRover();
-  for (let d1 = p.t1Min; d1 <= p.t1Max; d1 += 6) {
-    for (let d4 = p.t4Min; d4 <= p.t4Max; d4 += 6) {
-      if (Math.abs(d1 + d4) > 68) continue;
-      const pts = mgd3DDL(rad(d1), rad(d4), state.t3, p);
-      const ok = checkPosePhysicalConstraints(rad(d1), rad(d4), state.t3, p, state.rover.dAv, state.rover.hRover, withRover).ok;
-      g.fillStyle = ok ? "rgba(37, 99, 235, 0.25)" : "rgba(220, 38, 38, 0.16)";
-      g.fillRect(toX(pts.M.y) - 1.5, toY(pts.M.x) - 1.5, 3, 3);
-    }
-  }
-
-  // Châssis / Table
-  g.fillStyle = "rgba(15, 23, 42, 0.14)";
-  g.fillRect(10, oy, w - 20, h - oy);
-  if (withRover) {
-    g.fillStyle = "rgba(220, 38, 38, 0.12)";
-    g.fillRect(10, oy - 24, ox + state.rover.dAv * sc - 10, 24);
-  }
-
-  // Bras courant
-  const pts = mgd3DDL(state.t1, state.t4, state.t3, p);
-  g.strokeStyle = "#0f172a"; g.lineWidth = 2.5;
-  g.beginPath();
-  g.moveTo(toX(0), toY(0));
-  g.lineTo(toX(pts.A.y), toY(pts.A.x));
-  g.lineTo(toX(pts.B.y), toY(pts.B.x));
-  g.lineTo(toX(pts.M.y), toY(pts.M.x));
-  g.stroke();
-
-  g.fillStyle = "#dc2626";
-  g.beginPath(); g.arc(toX(pts.M.y), toY(pts.M.x), 4, 0, Math.PI * 2); g.fill();
-
-  const lt1 = document.getElementById("lim-t1-min"), lt4 = document.getElementById("lim-t4-max");
-  if (lt1) lt1.textContent = p.t1Min.toFixed(0);
-  if (lt4) lt4.textContent = p.t4Max.toFixed(0);
-}
-
-function drawArmTrajChart() {
-  const c = document.getElementById("arm-traj-canvas");
-  if (!c) return;
-  const g = c.getContext("2d"), w = c.width, h = c.height;
-  g.clearRect(0, 0, w, h);
-  g.fillStyle = "#f6f8fb"; g.fillRect(0, 0, w, h);
-  const hist = state.arduino.trajHistory;
-  if (hist.length < 2) {
-    g.fillStyle = "#475569"; g.font = "11px IBM Plex Sans, sans-serif";
-    g.fillText("Exécutez au moins 2 commandes pour tracer l'évolution θ₁, θ₄, θ₃.", 12, 52);
-    return;
-  }
-  const plot = (key, col) => {
-    g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath();
-    hist.forEach((pt, idx) => {
-      const x = 10 + (idx / Math.max(1, hist.length - 1)) * (w - 20);
-      const y = h * 0.5 - (pt[key] / 120) * (h * 0.42);
-      if (idx === 0) g.moveTo(x, y); else g.lineTo(x, y);
-    });
-    g.stroke();
-  };
-  plot("t1", "#2563eb"); plot("t4", "#059669"); plot("t3", "#d97706");
-}
 
 function openReportModal() {
   const s = computeStabilityAnalysis(), wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv);
-  const ev = evaluateCDC(state.params, state.rover.dAv, state.rover.hRover, state.target.phi || rad(90));
+  const ev = evaluateCDC(state.params, state.rover.dAv, state.rover.hRover, state.phiSaisie);
   const intf = checkAssemblyInterferences();
   document.getElementById("report-content").innerHTML = `
     <div class="kpi-grid">
@@ -4535,6 +3339,7 @@ function exportReportJSON() {
 // ============================================================================
 function handleResize() {
   const w = container.clientWidth, h = container.clientHeight;
+  if (state.appMode === "tipping") { tracerStabilite(); drawTippingCurve2D(); }
   if (w > 0 && h > 0) { camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }
 }
 window.addEventListener("resize", handleResize);
@@ -4580,6 +3385,7 @@ function animate(now) {
     if (motion.elapsed >= motion.duration) {
       tippingMotionAnim = null;
       updateTippingStudy();
+      consigner(`Essai sur pente ${state.mass.slopePct} % : ${state.lastDynamicStability.stable ? "pas de basculement" : state.lastDynamicStability.worst.tipMode}`);
     }
   }
 
@@ -4607,7 +3413,7 @@ function animate(now) {
       state.mission.t = Math.min(1, state.mission.t + dt / (28.0 / Math.max(0.2, state.mission.speedMult)));
       state.mission.batteryPct = Math.max(82, state.mission.batteryPct - dt * 0.12);
       applyMissionFrame(computeMissionStateAtT(state.mission.t));
-      if (state.mission.t >= 1) { state.mission.playing = false; updateMissionButtonsUI(); }
+      if (state.mission.t >= 1) { state.mission.playing = false; updateMissionButtonsUI(); consigner("Mission terminée"); }
     } else if (state.mission.manualDrive) {
       const vLin = state.mission.roverSpeedMs * 1500, vYaw = 1.4;
       let fwd = 0, str = 0, trn = 0;
@@ -4651,20 +3457,25 @@ function animate(now) {
     }
   }
 
+  pilotageTic(dt);
   controls.update();
   renderer.render(scene, camera);
   updateProjectedLabels();
 }
 
-// Initialisation : page d'accueil prête + préparation de la scène 3D
+// Initialisation : la dernière étude est reprise si elle existe
+initPilotage();
+initInterface();
+const etudeGardee = chargerEtude();
+appliquerEtude(etudeGardee || etudeCourante());
 buildMissionArena();
 rebuildMechanicalAssembly();
 loadHistoryFromStorage();
 if (state.history.length === 0) saveStudyToHistory("Baseline CDC (Initial)", true);
-updateHomeAvailability();
-updateArduinoPill();
-openSimulator(location.hash.slice(1) || "tipping");
-window.addEventListener("hashchange", () => setAppMode(location.hash.slice(1)));
+if (etudeGardee) consigner("Dernière étude reprise");
+setAppMode(location.hash.slice(1));
+window.addEventListener("hashchange", () => { const m = location.hash.slice(1); if (m !== state.appMode) setAppMode(m); });
+new ResizeObserver(handleResize).observe(container);
 animate(performance.now());
 </script>
 </body>
