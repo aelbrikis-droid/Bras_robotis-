@@ -44,7 +44,7 @@ body { font: 400 13px/1.4 var(--sans); background: var(--bg); color: var(--ink);
 }
 
 /* ===== Bandeau ===== */
-#topbar { display: flex; align-items: center; gap: 12px; height: 58px; padding: 0 18px; background: var(--band); border-bottom: 1px solid var(--band-line); flex-shrink: 0; }
+#topbar { display: flex; align-items: center; gap: 12px; height: 70px; padding: 0 18px; background: var(--band); position: relative; z-index: 11; border-bottom: 1px solid var(--band-line); flex-shrink: 0; }
 .barre { color: var(--ink-3); font-size: 19px; font-weight: 300; }
 .brand { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; white-space: nowrap; }
 .brand img { height: 40px; }
@@ -52,7 +52,7 @@ body { font: 400 13px/1.4 var(--sans); background: var(--bg); color: var(--ink);
 .brand strong { display: block; font: 700 17px/1.1 Arial, Arimo, sans-serif; }
 .brand span span { display: block; font-size: 11px; color: var(--red); }
 #titre-module { font: 700 18px/1 var(--title); color: var(--navy); text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; }
-#topbar nav { margin-left: auto; display: flex; gap: 8px; }
+#topbar > nav { margin-left: auto; display: flex; gap: 8px; }
 .nav-top {
   display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; white-space: nowrap; text-decoration: none;
   border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font-size: 13px;
@@ -60,17 +60,29 @@ body { font: 400 13px/1.4 var(--sans); background: var(--bg); color: var(--ink);
 .nav-top:hover { background: var(--accent-soft); border-color: var(--accent); }
 .nav-top svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .nav-top.quitter { color: var(--red); border-color: var(--red-line); }
-.schools img { height: 32px; display: block; }
+.schools { flex-shrink: 0; }
+.schools img { height: 54px; display: block; }
 .on-dark, [data-theme="dark"] .on-light { display: none !important; }
 [data-theme="dark"] .on-dark { display: block !important; }
 
-#module-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px 0; flex-shrink: 0; }
-.top-nav { display: flex; gap: 3px; padding: 3px; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; }
-.nav-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 0; border-radius: 6px; background: none; color: var(--ink-2); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
-.nav-btn:hover { background: var(--subtle); color: var(--ink); }
-.nav-btn.active { background: var(--accent); color: #fff; }
+/* ===== Choix du module : le titre ouvre le menu, les flèches passent au voisin ===== */
+#choix-module { position: relative; display: flex; align-items: center; gap: 2px; }
+#btn-modules { display: flex; align-items: center; gap: 9px; height: 36px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--subtle); color: var(--navy); }
+#btn-modules:hover, #btn-modules[aria-expanded="true"] { border-color: var(--accent); background: var(--accent-soft); }
+#btn-modules svg { width: 11px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fleche { width: 26px; height: 36px; border: 0; border-radius: 7px; background: none; color: var(--ink-3); font-size: 22px; line-height: 1; }
+.fleche:hover { background: var(--accent-soft); color: var(--accent-text); }
+#menu-modules { position: absolute; z-index: 12; top: calc(100% + 8px); left: 0; width: 330px; padding: 7px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 38px rgba(10, 25, 60, .24); }
+.nav-btn { display: flex; align-items: center; gap: 11px; width: 100%; padding: 7px 9px; border: 0; border-radius: 8px; background: none; color: var(--ink); text-align: left; }
+.nav-btn:hover { background: var(--subtle); }
+.nav-btn.active { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.nav-btn img { width: 40px; height: 40px; flex-shrink: 0; }
+.nav-btn > span { flex: 1; } .nav-btn b { display: block; font-size: 13.5px; font-weight: 600; } .nav-btn small { font-size: 12px; color: var(--ink-3); }
+.nav-btn kbd { font-size: 11px; color: var(--ink-2); }
 .nav-cnt { padding: 0 6px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); font: 600 10.5px/1.5 var(--mono); }
-.top-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+#centre { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+#actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+#global-cdc-pill { margin-right: auto; }
 .cdc-pill, .arduino-pill { display: inline-flex; gap: 6px; padding: 4px 10px; border-radius: 99px; font: 600 11.5px/1.5 var(--sans); white-space: nowrap; }
 .cdc-pill { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-line); }
 .cdc-pill.err { background: var(--err-soft); color: var(--err); border-color: var(--err-line); }
@@ -84,7 +96,7 @@ body { font: 400 13px/1.4 var(--sans); background: var(--bg); color: var(--ink);
 .btn-stop.engaged { background: #7f1d1d; box-shadow: 0 0 0 3px rgba(220, 38, 38, .4); }
 
 /* ===== Trois cartes ===== */
-#workspace { flex: 1; min-height: 0; display: flex; gap: 14px; padding: 10px 18px 16px; }
+#workspace { flex: 1; min-height: 0; display: flex; gap: 14px; padding: 13px 18px 16px; }
 #panneau, #sidebar, #viewport-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--ombre); }
 #panneau, #sidebar { width: 296px; flex-shrink: 0; overflow-y: auto; }
 #sidebar { width: 312px; }
@@ -259,22 +271,22 @@ ol.etapes { padding-left: 17px; } ol.etapes > li { margin-bottom: 9px; }
 #bye { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: var(--bg); font-size: 18px; text-align: center; }
 #bye h2 { font: 700 34px var(--title); color: var(--navy); }
 
-@media (max-width: 1500px) { .vp-hint { display: none; } }
-@media (max-width: 1280px) { .schools { display: none; } #panneau { width: 272px; } #sidebar { width: 286px; } #workspace, #module-nav { padding-left: 12px; padding-right: 12px; } #workspace { gap: 10px; } .nav-btn { padding: 5px 8px; } }
-@media (max-width: 1100px) { #topbar .nav-top span { display: none; } }
+@media (max-width: 1500px) { .vp-hint { display: none; } #topbar { gap: 8px; padding: 0 12px; } #topbar nav:not(#menu-modules) { gap: 5px; } .nav-top { padding: 0 9px; } #topbar .barre { display: none; } #titre-module { font-size: 16px; } }
+@media (max-width: 1340px) { #topbar .nav-top span { display: none; } }
+@media (max-width: 1280px) { #panneau { width: 272px; } #sidebar { width: 286px; } #workspace { gap: 10px; padding-left: 12px; padding-right: 12px; } }
 @media (max-width: 960px) {
   body { height: auto; overflow: auto; }
   #page-sim { height: auto; min-height: 100vh; }
   #topbar { flex-wrap: wrap; height: auto; padding: 9px 12px; }
   #topbar .barre { display: none; }
-  #titre-module { order: 5; width: 100%; }
+  #choix-module { order: 5; width: 100%; } #btn-modules { flex: 1; justify-content: space-between; } #btn-modules, .fleche { height: 42px; } #menu-modules { width: 100%; }
+  .schools img { height: 40px; }
   .nav-top { min-height: 38px; }
-  #module-nav { flex-direction: column; align-items: stretch; }
   /* Le STOP reste à portée de main pendant le défilement */
-  .top-right { flex-wrap: wrap; position: sticky; top: 0; }
   #btn-estop { position: fixed; right: 14px; bottom: 14px; z-index: 15; padding: 14px 20px; font-size: 15px; }
   #workspace { flex-direction: column; }
-  #viewport-wrap { order: -1; flex: none; height: 62vh; min-height: 380px; }
+  #centre { order: -1; flex: none; }
+  #viewport-wrap { flex: none; height: 62vh; min-height: 380px; }
   #panneau, #sidebar { width: 100%; overflow: visible; }
   .stepper { display: flex; overflow-x: auto; }
 }

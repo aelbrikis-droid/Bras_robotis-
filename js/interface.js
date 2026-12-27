@@ -24,6 +24,16 @@ function reglerTheme(theme) {
 const basculerTheme = () => reglerTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 
 // ------------------------------------------------------------ navigation
+function ouvrirModules(ouvert = document.getElementById("menu-modules").hidden) {
+  document.getElementById("menu-modules").hidden = !ouvert;
+  document.getElementById("btn-modules").setAttribute("aria-expanded", ouvert);
+  if (ouvert) document.querySelector("#menu-modules .active").focus();
+}
+function choisirModule(mode) { ouvrirModules(false); if (mode !== state.appMode) setAppMode(mode); }
+function moduleVoisin(sens) {
+  const m = Object.keys(TITRES);
+  choisirModule(m[(m.indexOf(state.appMode) + sens + m.length) % m.length]);
+}
 function quitter() {
   if (enMouvement()) stopArmMotion();
   window.close();   // souvent refusé par le navigateur : l'écran « À bientôt » s'affiche alors
@@ -140,7 +150,13 @@ function initInterface() {
   const k = document.getElementById("graphe-k");
   k.addEventListener("pointermove", e => tracerStabilite(e.offsetX));
   k.addEventListener("pointerleave", () => tracerStabilite());
+  document.addEventListener("pointerdown", e => { if (!e.target.closest("#choix-module")) ouvrirModules(false); });
   setInterval(memoriserEtude, 1000);
   window.addEventListener("pagehide", memoriserEtude);
-  window.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".modal-bg.open").forEach(m => m.classList.remove("open")); });
+  window.addEventListener("keydown", e => { if (e.key === "Escape") ouvrirModules(false);
+    if (["ArrowDown", "ArrowUp"].includes(e.key) && e.target.closest("#menu-modules")) {
+      const l = [...document.querySelectorAll("#menu-modules button")];
+      l[(l.indexOf(e.target) + (e.key === "ArrowDown" ? 1 : 4)) % 5].focus(); e.preventDefault();
+    }
+    if (e.key === "Escape") document.querySelectorAll(".modal-bg.open").forEach(m => m.classList.remove("open")); });
 }

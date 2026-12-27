@@ -23,7 +23,18 @@
     <i class="barre" aria-hidden="true">/</i>
     <a class="brand" href="index.html"><img src="photos/logo-eguard-transparent.png" alt="Logo E-GUARD" /><span><strong>E-GUARD</strong><span>Rover d'intervention</span></span></a>
     <i class="barre" aria-hidden="true">/</i>
-    <h1 id="titre-module"></h1>
+    <div id="choix-module">
+      <button class="fleche" onclick="moduleVoisin(-1)" title="Module précédent" aria-label="Module précédent">‹</button>
+      <button id="btn-modules" onclick="ouvrirModules()" aria-expanded="false" aria-controls="menu-modules" title="Changer de module (touches 1 à 5)"><h1 id="titre-module"></h1><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.500 1.500L6 6l4.500-4.500"/></svg></button>
+      <button class="fleche" onclick="moduleVoisin(1)" title="Module suivant" aria-label="Module suivant">›</button>
+      <nav id="menu-modules" aria-label="Modules" hidden>
+          <button class="nav-btn" data-mode="tipping" onclick="choisirModule('tipping')"><img src="photos/module-basculement.svg" alt=""><span><b>Étude de basculement</b><small>Masses, pente et stabilité</small></span><kbd>1</kbd></button>
+          <button class="nav-btn" data-mode="prediction" onclick="choisirModule('prediction')"><img src="photos/module-dimensionnement.svg" alt=""><span><b>Dimensionnement du bras</b><small>Longueurs et zone de saisie</small></span><kbd>2</kbd></button>
+          <button class="nav-btn" data-mode="mission" onclick="choisirModule('mission')"><img src="photos/module-mission.svg" alt=""><span><b>Mission &amp; suspension</b><small>Parcours, obstacles, clavier</small></span><kbd>3</kbd></button>
+          <button class="nav-btn" data-mode="simulation" onclick="choisirModule('simulation')"><img src="photos/module-bras.svg" alt=""><span><b>Contrôle du bras</b><small>Point, trajet, caméra, Arduino</small></span><kbd>4</kbd></button>
+          <button class="nav-btn" data-mode="history" onclick="choisirModule('history')"><img src="photos/module-historique.svg" alt=""><span><b>Historique &amp; rapports <span id="hist-count" class="nav-cnt">0</span></b><small>Comparer, recharger, exporter</small></span><kbd>5</kbd></button>
+      </nav>
+    </div>
     <nav aria-label="Navigation">
       <a class="nav-top" href="index.html" title="Accueil"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 7.500L8 1.500l7 6M2.800 6.500v8h10.400v-8M6.300 14.500h3.400"/></svg><span>Accueil</span></a>
       <button class="nav-top" onclick="openModal('modal-help')" title="Aide">? <span>Aide</span></button>
@@ -33,23 +44,6 @@
     </nav>
     <div class="schools"><img class="on-light" src="photos/logo-ecoles-transparent.png" alt="UM6P · EMINES" /><img class="on-dark" src="photos/logo-ecoles-sombre.png" alt="UM6P · EMINES" /></div>
   </header>
-
-  <div id="module-nav">
-    <nav class="top-nav" aria-label="Modules">
-      <button class="nav-btn" data-mode="tipping" onclick="setAppMode('tipping')">1. Basculement</button>
-      <button class="nav-btn" data-mode="prediction" onclick="setAppMode('prediction')">2. Dimensionnement</button>
-      <button class="nav-btn" data-mode="mission" onclick="setAppMode('mission')">3. Mission</button>
-      <button class="nav-btn" data-mode="simulation" onclick="setAppMode('simulation')">4. Contrôle bras</button>
-      <button class="nav-btn" data-mode="history" onclick="setAppMode('history')">5. Historique <span id="hist-count" class="nav-cnt">0</span></button>
-    </nav>
-    <div class="top-right">
-      <button id="btn-arduino-conn" class="arduino-pill" onclick="setAppMode('simulation')" title="Ouvrir le contrôle du bras"><span id="arduino-dot">○</span><span id="arduino-label">Simulation locale</span></button>
-      <span id="global-cdc-pill" class="cdc-pill">● CDC OK</span>
-      <button id="btn-save-top" class="btn-top" onclick="saveStudyToHistory('Étude manuelle')" title="Enregistrer l'étude dans l'historique">Sauver</button>
-      <button class="btn-top" onclick="openReportModal()">Bilan</button>
-      <button id="btn-estop" class="btn-stop" onclick="toggleEmergencyStop()" title="Arrêt d'urgence (Espace)">STOP</button>
-    </div>
-  </div>
 
   <main id="workspace">
     <aside id="panneau" aria-label="Paramètres">
@@ -273,6 +267,14 @@
       </section>
     </aside>
 
+    <div id="centre">
+    <div id="actions">
+      <button id="btn-arduino-conn" class="arduino-pill" onclick="setAppMode('simulation')" title="Ouvrir le contrôle du bras"><span id="arduino-dot">○</span><span id="arduino-label">Simulation locale</span></button>
+      <span id="global-cdc-pill" class="cdc-pill">● CDC OK</span>
+      <button id="btn-save-top" class="btn-top" onclick="saveStudyToHistory('Étude manuelle')" title="Enregistrer l'étude dans l'historique">Sauver</button>
+      <button class="btn-top" onclick="openReportModal()">Bilan</button>
+      <button id="btn-estop" class="btn-stop" onclick="toggleEmergencyStop()" title="Arrêt d'urgence (Espace)">STOP</button>
+    </div>
     <div id="viewport-wrap">
       <div id="webgl-container"></div>
       <div id="labels-layer"></div>
@@ -329,6 +331,7 @@
       <div id="carte-video" style="display:none;"><div><b>Caméra : cliquez pour viser</b><button class="vp-btn" onclick="this.parentNode.parentNode.classList.toggle('grande')" title="Agrandir" aria-label="Agrandir ou réduire">⤢</button></div><img id="video-cam" alt="Image de la caméra" onclick="cliquerVideo(event)"></div>
       <div id="kbd-hint" style="display:none;"><kbd>Z</kbd>/<kbd>S</kbd> Avancer · <kbd>Q</kbd>/<kbd>D</kbd> Latéral · <kbd>A</kbd>/<kbd>E</kbd> Pivot · <kbd>Espace</kbd> Stop</div>
       <div id="offline-msg"><h2>La vue 3D n'a pas pu être chargée. Rechargez la page.</h2></div>
+    </div>
     </div>
 
     <aside id="sidebar" aria-label="Résultats">
@@ -521,6 +524,7 @@
   <script src="js/lib/OrbitControls.js"></script>
   <script src="rover_solidworks_mesh.js"></script>
   <script src="bras_solidworks_mesh.js"></script>
+  <script src="js/chassis_dragon.js"></script>
   <script src="js/interface.js"></script>
   <script src="js/pilotage.js"></script>
 
@@ -1241,9 +1245,29 @@ function decodeB64ToUint8(b64) {
   return bytes;
 }
 
+/** Plaque découpée au contour du dragon, gravure sur le dessus, à la hauteur de la plaque CAO d'origine. */
+let matDragon = null;
+function creerPlaqueDragon(nom, boite) {
+  const D = window.CHASSIS_DRAGON, c = D.cadre;
+  if (!matDragon) {
+    const gravure = new THREE.TextureLoader().load(D.image);
+    gravure.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    matDragon = [new THREE.MeshStandardMaterial({ map: gravure, roughness: 0.6, metalness: 0.15 }), new THREE.MeshStandardMaterial({ color: 0x17181b, roughness: 0.7, metalness: 0.1 })];
+  }
+  const forme = new THREE.Shape(D[nom].map(([x, z]) => new THREE.Vector2(x, -z)));
+  const geom = new THREE.ExtrudeGeometry(forme, { depth: boite.max.y - boite.min.y, bevelEnabled: false });
+  geom.rotateX(-Math.PI / 2); geom.translate(0, boite.min.y, 0);
+  const p = geom.attributes.position, uv = geom.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getZ(i) - c.zGauche) / (c.zDroite - c.zGauche), (p.getX(i) - c.xArriere) / (c.xAvant - c.xArriere));
+  const m = new THREE.Mesh(geom, matDragon);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+
 function getOrBuildArticulatedRover() {
   if (articulatedRover) return articulatedRover;
   const data = window.ROVER_SOLIDWORKS_DATA;
+  const plaquesCao = {};
   const root = new THREE.Group(), rearGroup = new THREE.Group(), shaftGroup = new THREE.Group();
 
   const frontPivotGroup = new THREE.Group();
@@ -1344,6 +1368,12 @@ function getOrBuildArticulatedRover() {
       mesh.matrixAutoUpdate = false;
       mesh.matrix.copy(worldMat);
 
+      // Les plaques CAO d'origine restent dans le calcul du centre de masse, le châssis dragon les remplace à l'écran
+      if (window.CHASSIS_DRAGON && (pid === "7" || pid === "10")) {
+        mesh.visible = false;
+        plaquesCao[pid] = new THREE.Box3().setFromBufferAttribute(geom.attributes.position).applyMatrix4(worldMat);
+      }
+
       // Accumulation physique & géométrique du centre de masse CAO
       const mp = partMassProps[pid];
       if (mp) {
@@ -1370,6 +1400,11 @@ function getOrBuildArticulatedRover() {
       roverCadCoG.volCm3 = totVolMm3 / 1000.0;
       roverCadCoG.ready = true;
     }
+  }
+
+  if (data && window.CHASSIS_DRAGON) {
+    frontPivotOffset.add(creerPlaqueDragon("avant", plaquesCao["7"]));
+    rearGroup.add(creerPlaqueDragon("arriere", plaquesCao["10"]));
   }
 
   root.add(rearGroup, shaftGroup, frontPivotGroup);
@@ -3277,6 +3312,7 @@ window.addEventListener("keydown", e => {
   const champ = document.activeElement, k = e.key.toLowerCase();
   if (k === " " && champ.type !== "text") { e.preventDefault(); if (!e.repeat) toggleEmergencyStop(); return; }
   if (["INPUT","TEXTAREA","SELECT"].includes(champ.tagName)) return;
+  if (/^[1-5]$/.test(k) && !e.ctrlKey && !e.altKey && !e.metaKey) return choisirModule(Object.keys(TITRES)[k - 1]);
   pressedKeys.add(k);
 });
 window.addEventListener("blur", () => pressedKeys.clear());
