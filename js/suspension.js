@@ -12,6 +12,18 @@ const yawMission = () => state.rover.dir === 1 ? 0 : Math.PI;   // le côté du 
 /** Déplacement du sol (dx, dz) ramené dans le repère du rover. */
 const versRover = (dx, dz, yaw) => [dx * Math.cos(yaw) - dz * Math.sin(yaw), dx * Math.sin(yaw) + dz * Math.cos(yaw)];
 
+// Roues mecanum, galets en X (relevé dans la CAO) : au sol, l'axe du galet suit (1, s) et la roue fournit R·ω = vx + s·vz là où elle touche.
+// x vers l'avant, z vers la droite, lacet positif vers la gauche.
+const GALETS = { fl: 1, fr: -1, rl: -1, rr: 1 };
+/** Fait tourner les 4 roues pour un déplacement du sol (dx, dz) et une rotation dyaw du rover. */
+function tournerRoues(dx, dz, yaw, dyaw = 0) {
+  const [a, b] = versRover(dx, dz, yaw), R = ROVER_GEO.wheelRadius;
+  for (const k in GALETS) {
+    const x = k[0] === "f" ? ROVER_GEO.axleFrontX : ROVER_GEO.axleRearX, z = k[1] === "l" ? -ROVER_GEO.trackHalfZ : ROVER_GEO.trackHalfZ;
+    state.mission.wheelAngles[k] -= ((a + dyaw * z) + GALETS[k] * (b - dyaw * x)) / R;
+  }
+}
+
 /** Hauteur à laquelle une roue de rayon 76 mm se pose, centre en (x, z), en roulant dans la direction (c, s). */
 function appuiRoue(x, z, c, s) {
   const R = ROVER_GEO.wheelRadius;

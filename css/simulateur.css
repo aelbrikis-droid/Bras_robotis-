@@ -137,19 +137,6 @@ body.estop-active #btn-estop[hidden] { display: block !important; }
 .vp-sep { width: 1px; height: 17px; background: var(--line); }
 .vp-hint { font-size: 11.5px; color: var(--ink-3); }
 #kbd-hint { position: absolute; right: 12px; bottom: 62px; z-index: 5; padding: 7px 11px; border-radius: 7px; background: #14213d; color: #fff; font: 11.5px var(--mono); }
-#schema-roues { position: absolute; right: 0; bottom: calc(100% + 6px); width: 158px; padding: 7px 9px; border-radius: 7px; background: #14213d; text-align: center; font-family: Roboto, sans-serif; }
-#schema-roues svg { display: block; width: 100%; margin: 4px 0 2px; }
-#schema-roues text { fill: #fff; font-size: 11px; }
-#schema-roues .caisse { fill: none; stroke: #7d8db3; stroke-width: 1.5; }
-#schema-roues g > rect { fill: #33415f; stroke: #7d8db3; }
-#schema-roues .galets path { stroke: #7d8db3; stroke-width: 1.5; opacity: .55; }
-#schema-roues .sens { fill: none; stroke: #c3cce0; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
-#schema-roues .avance .sens { stroke: #7db0ff; }
-#schema-roues .recule .sens { stroke: #ff9d5c; }
-#schema-roues small { font-size: 10px; color: #c3cce0; white-space: nowrap; }
-#schema-roues i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
-#schema-roues .av { background: #7db0ff; }
-#schema-roues .re { background: #ff9d5c; }
 kbd { padding: 1px 5px; border-radius: 4px; background: rgba(128, 145, 180, .35); font-family: var(--mono); }
 #offline-msg { position: absolute; inset: 0; z-index: 9; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; background: var(--surface); }
 #carte-video { position: absolute; right: 12px; bottom: 62px; z-index: 6; width: min(300px, calc(100% - 24px)); overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--ombre); }

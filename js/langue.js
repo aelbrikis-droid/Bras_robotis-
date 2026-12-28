@@ -132,18 +132,6 @@ Bac à portée : appuyez sur F ⇒ Bin in reach: press F
 Objet à portée : appuyez sur F ⇒ Object in reach: press F
 Déposer : approchez du bac ⇒ Drop: move closer to the bin
 Saisir : approchez de l'objet ⇒ Grasp: move closer to the object
-À l'arrêt ⇒ Stopped
-Avance ⇒ Forward
-Recule ⇒ Backward
-Latéral à droite ⇒ Sideways right
-Latéral à gauche ⇒ Sideways left
-Pivot à gauche ⇒ Turning left
-Pivot à droite ⇒ Turning right
-Mouvement combiné ⇒ Combined motion
-tr/min · ⇒ rpm ·
-avance ⇒ forward
-recule ⇒ back
-bras ⇒ arm
 Suspension avant ⇒ Front suspension
 4/4 ROUES ⇒ 4/4 WHEELS
 Tester la suspension ⇒ Test the suspension
