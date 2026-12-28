@@ -75,15 +75,17 @@
             <button id="btn-dir-fwd" class="active" onclick="setArmDirection(1)">Avant (+X)</button>
             <button id="btn-dir-rev" onclick="setArmDirection(-1)">Arrière (−X)</button>
           </div>
+          <div class="ctrl"><label>Bras d<sub>av</sub> (mm)</label><input type="range" id="sl-tip-dav" min="165" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-tip-dav" min="165" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
+          <div class="ctrl"><label>Pente (%)</label><input type="range" id="sl-slope" min="-20" max="25" step="1" value="0" oninput="onMassInput('slopePct', this.value)"><input type="number" id="num-slope" step="1" value="0" oninput="onMassInput('slopePct', this.value)"></div>
+          <details class="plus"><summary>Plus de réglages</summary>
           <div class="seg">
             <button id="btn-priority-rear" class="active" onclick="setTippingPriority(-1)">Priorité : bras arrière</button>
             <button id="btn-priority-front" onclick="setTippingPriority(1)">Priorité : bras avant</button>
           </div>
-          <div class="ctrl"><label>Bras d<sub>av</sub> (mm)</label><input type="range" id="sl-tip-dav" min="165" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-tip-dav" min="165" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
-          <div class="ctrl"><label>Pente (%)</label><input type="range" id="sl-slope" min="-20" max="25" step="1" value="0" oninput="onMassInput('slopePct', this.value)"><input type="number" id="num-slope" step="1" value="0" oninput="onMassInput('slopePct', this.value)"></div>
           <div class="ctrl"><label>Couple frein / roue (N·m)</label><input type="range" id="sl-brake" min="0" max="2.0" step="0.05" value="0.0" oninput="onMassInput('brakeTorqueNm', this.value)"><input type="number" id="num-brake" min="0" max="2.0" step="0.05" value="0.0" oninput="onMassInput('brakeTorqueNm', this.value)"></div>
           <div class="ctrl"><label>Adhérence pneus μ</label><input type="range" id="sl-friction" min="0.2" max="0.9" step="0.05" value="0.6" oninput="onMassInput('frictionMu', this.value)"><input type="number" id="num-friction" min="0.2" max="0.9" step="0.05" value="0.6" oninput="onMassInput('frictionMu', this.value)"></div>
           <div class="ctrl"><label>Durée mouvement (s)</label><input type="range" id="sl-move-duration" min="0.5" max="5" step="0.1" value="2.0" oninput="onMassInput('moveDuration', this.value)"><input type="number" id="num-move-duration" min="0.5" max="5" step="0.1" value="2.0" oninput="onMassInput('moveDuration', this.value)"></div>
+          </details>
 
           <div class="chips">
             <button class="chip" onclick="applyTippingScenario('flat')">Plat 0%</button>
@@ -156,6 +158,7 @@
             <button id="btn-pivot-libre" class="active" onclick="reglerPivot(false)">Pivot libre</button>
             <button id="btn-pivot-bloque" onclick="reglerPivot(true)">Simuler pivot bloqué</button>
           </div>
+          <details class="plus"><summary>Essais manuels</summary>
           <div class="seg cols-3">
             <button id="btn-bump-off" class="active" onclick="setSuspensionBench('off')">Plat</button>
             <button id="btn-bump-fl" onclick="setSuspensionBench('fl')">Bosse AV-G</button>
@@ -168,6 +171,7 @@
             <button id="btn-susp-osc" class="btn btn-ghost motion-ctrl" onclick="toggleSuspensionOscillation()">Oscillation ±12°</button>
             <button class="btn btn-ghost" onclick="setCameraPreset('pivot')">Focus Pivot</button>
           </div>
+          </details>
 
         </section>
 <section data-modes="history" class="sec">
@@ -268,7 +272,7 @@
           <button id="btn-stop-bras" class="btn btn-danger" onclick="stopArmMotion()">Arrêter le mouvement</button>
         </section>
       </div>
-<section data-modes="tipping prediction mission simulation" id="arm-dims-sec" class="sec">
+<section data-modes="tipping prediction mission simulation" id="arm-dims-sec" class="sec" data-plie="tipping mission simulation">
         <div class="sec-head" style="margin-bottom:8px;">
           <span class="sec-title">Dimensions du bras (mm)</span>
         </div>
@@ -379,9 +383,9 @@
             <div class="kpi"><div class="kpi-l">Instant critique</div><div id="tip-dynamic-time" class="kpi-v">—</div></div>
           </div>
           <div id="tip-dynamic-summary" class="diag"></div>
-          <div class="diag">Le test suppose une descente (sens déduit du signe de la pente). Calcul par masses ponctuelles, accélérations du bras, gravité et freinage limité par le couple aux roues et l’adhérence. Modèle à valider avec les masses et mesures réelles ; ce n’est pas une certification de sécurité.</div>
+          <details class="plus"><summary>Hypothèses du calcul</summary><p>Le test suppose une descente (sens déduit du signe de la pente). Calcul par masses ponctuelles, accélérations du bras, gravité et freinage limité par le couple aux roues et l’adhérence. Modèle à valider avec les masses et mesures réelles ; ce n’est pas une certification de sécurité.</p></details>
         </section>
-<section class="sec">
+<section class="sec" data-plie="tipping">
           <div class="sec-head">
             <span class="sec-title">Stabilité &amp; 4 roues</span>
             <span id="tip-stab-badge" class="badge badge-ok">STABLE</span>
@@ -399,7 +403,7 @@
             <div class="w-cell" id="wc-rr"><span>AR-D</span><b id="wn-rr">— N</b></div>
           </div>
         </section>
-<section class="sec">
+<section class="sec" data-plie="tipping">
           <div class="sec-head"><span class="sec-title">Marges selon d<sub>av</sub></span></div>
           <canvas id="tip-canvas-2d" class="chart"></canvas>
           <div class="legend" style="margin-bottom:0;">
@@ -436,7 +440,7 @@
           <button class="btn btn-ghost" onclick="launchMissionFromCurrentStudy()">Étape 3 : Tester Mission →</button>
           <div id="cdc-opt-out" class="diag" style="display:none;"></div>
         </section>
-      <section class="sec" data-modes="mission"><div class="sec-head"><span class="sec-title">Étude testée</span></div>
+      <section class="sec" data-modes="mission" data-plie="mission"><div class="sec-head"><span class="sec-title">Étude testée</span></div>
           <div id="mis-sync-strip" class="sync-strip"></div>
       </section>
       <section class="sec" data-modes="mission"><div class="sec-head"><span class="sec-title">Passage sur la bosse</span><span id="bilan-dyn-badge" class="badge badge-ok">—</span></div>
@@ -448,15 +452,15 @@
             <label>Jeu de l'axe + flexion (mm)<input type="number" id="num-jeu-axe" min="0" max="10" step="0.1" value="1" onchange="reglerDynamique('jeuAxe', this.value)"><small>Valeur supposée. Pour la mesurer : pousser une roue avant vers le châssis à la main et noter son déplacement.</small></label>
           </details>
       </section>
-      <section class="sec" data-modes="mission"><div class="sec-head"><span class="sec-title">Contrôles de la suspension</span><span id="bilan-susp-badge" class="badge badge-ok">—</span></div>
+      <section class="sec" data-modes="mission" data-plie="mission"><div class="sec-head"><span class="sec-title">Contrôles de la suspension</span><span id="bilan-susp-badge" class="badge badge-ok">—</span></div>
           <canvas id="graphe-pivot" class="chart" style="height:120px;" role="img" aria-label="Angle du pivot demandé par le terrain sur les 5 étapes, avec les butées à 15 degrés"></canvas>
           <p class="legende">Angle du pivot sur les 5 étapes. Rouge : une roue est levée.</p>
           <ul id="bilan-susp" class="bilan"></ul>
       </section>
-      <section class="sec" data-modes="mission"><div class="sec-head"><span class="sec-title">Contrôles de la mission</span><span id="bilan-mission-badge" class="badge badge-ok">—</span></div>
+      <section class="sec" data-modes="mission" data-plie="mission"><div class="sec-head"><span class="sec-title">Contrôles de la mission</span><span id="bilan-mission-badge" class="badge badge-ok">—</span></div>
           <ul id="bilan-mission" class="bilan"></ul>
       </section>
-      <section class="sec" data-modes="mission"><div class="sec-head"><span class="sec-title">État de la suspension</span></div>
+      <section class="sec" data-modes="mission" data-plie="mission"><div class="sec-head"><span class="sec-title">État de la suspension</span></div>
           <div class="kpi-grid" style="margin-bottom:0;">
             <div class="kpi"><div class="kpi-l">Angle pivot α</div><div id="susp-alpha" class="kpi-v">0.0°</div></div>
             <div class="kpi"><div class="kpi-l">Roulis AR</div><div id="susp-rear-roll" class="kpi-v">0.0°</div></div>
@@ -510,14 +514,14 @@
           </div>
         </section>
         <section class="sec"><div class="sec-head"><span class="sec-title">Alertes &amp; limites</span></div><div id="arm-alerts-list" class="cdc-list"></div></section>
-        <section class="sec">
+        <section class="sec" data-plie="simulation">
           <div class="sec-head"><span class="sec-title">Angles (12 dernières s)</span></div>
           <canvas id="arm-courbe" class="chart" width="600" height="220"></canvas>
           <div class="legend"><span><i class="sw" style="background:#2563eb"></i>θ₁</span><span><i class="sw" style="background:#059669"></i>θ₄</span><span><i class="sw" style="background:#d97706"></i>θ₃</span><span>trait fin : mesuré, large : commandé</span></div>
         </section>
-        <section class="sec"><div class="sec-head"><span class="sec-title">Journal</span></div><div id="arm-journal" class="log-list">Aucune commande envoyée.</div></section>
+        <section class="sec" data-plie="simulation"><div class="sec-head"><span class="sec-title">Journal</span></div><div id="arm-journal" class="log-list">Aucune commande envoyée.</div></section>
       </div>
-      <section class="sec" data-modes="tipping prediction mission"><div class="sec-head"><span class="sec-title">Rapports et logs</span></div><div id="journal-etude" class="log-list" data-vide="1">En attente…</div></section>
+      <section class="sec" data-modes="tipping prediction mission" data-plie="tipping prediction mission"><div class="sec-head"><span class="sec-title">Rapports et logs</span></div><div id="journal-etude" class="log-list" data-vide="1">En attente…</div></section>
     </aside>
   </main>
   </div>
@@ -3096,6 +3100,7 @@ function setAppMode(mode) {
   graspAnim = null;
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
   document.querySelectorAll("[data-modes]").forEach(e => { e.hidden = !e.dataset.modes.split(" ").includes(mode); });
+  appliquerPlis();
   document.getElementById("titre-module").textContent = TITRES[mode];
   document.title = `E-GUARD — ${TITRES[mode]}`;
   if (location.hash.slice(1) !== mode) history.replaceState(null, "", "#" + mode);

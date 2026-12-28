@@ -93,6 +93,39 @@ function sonner(frequence, duree = 0.16) {
   } catch (e) {}
 }
 
+// ------------------------------------------------------------ rubriques repliables des panneaux
+/* data-plie donne les modules où une rubrique est fermée au départ ; le choix de l'utilisateur est gardé. */
+const CLE_PLIS = "eguard_plis";
+let plis = {};
+try { plis = JSON.parse(Reglages.lire(CLE_PLIS)) || {}; } catch (e) {}
+const rubriques = () => [...document.querySelectorAll(".sec")].filter(s => s.dataset.modes !== "history" && s.querySelector(":scope > .sec-head"));
+function appliquerPlis() {
+  rubriques().forEach((s, i) => {
+    const ferme = plis[`${state.appMode}:${i}`] ?? (s.dataset.plie || "").split(" ").includes(state.appMode);
+    s.classList.toggle("plie", ferme);
+    s.querySelector(".sec-title").setAttribute("aria-expanded", !ferme);
+  });
+}
+function basculerPli(s) {
+  plis[`${state.appMode}:${rubriques().indexOf(s)}`] = !s.classList.contains("plie");
+  Reglages.ecrire(CLE_PLIS, JSON.stringify(plis)); appliquerPlis();
+  if (s.classList.contains("plie")) return;
+  // Un graphique caché n'est pas dessiné : on le trace à l'ouverture
+  demander2D();
+  if (state.appMode === "tipping") { tracerStabilite(); drawTippingCurve2D(); }
+  else if (state.appMode === "prediction") recomputePredictionWorkspace();
+  else if (state.appMode === "mission") tracerCharge();
+}
+function initPlis() {
+  for (const s of rubriques()) {
+    const tete = s.querySelector(".sec-head"), titre = s.querySelector(".sec-title");
+    titre.setAttribute("role", "button"); titre.tabIndex = 0;
+    tete.classList.add("pliable");
+    tete.onclick = () => basculerPli(s);
+    titre.onkeydown = e => { if (e.key === "Enter") basculerPli(s); };   // Espace reste l'arrêt d'urgence
+  }
+}
+
 // ------------------------------------------------------------ journal des études
 function consigner(texte) {
   const j = document.getElementById("journal-etude"), l = document.createElement("div");
@@ -184,7 +217,7 @@ function memoriserEtude() {
 
 // ------------------------------------------------------------ mise en route
 function initInterface() {
-  afficherTheme();
+  afficherTheme(); initPlis();
   Reglages.boutonLangue(document.getElementById("btn-langue"));
   Reglages.avantLangue = () => {
     if (brasReel() && !confirm("Changer de langue recharge la page et coupe la liaison avec le bras. Continuer ?")) return false;

@@ -217,6 +217,9 @@ Vitesse du bras (%) ⇒ Arm speed (%)
 Pose nominale ⇒ Nominal pose
 Pose repliée ⇒ Folded pose
 Arrêter le mouvement ⇒ Stop the movement
+Plus de réglages ⇒ More settings
+Essais manuels ⇒ Manual tests
+Hypothèses du calcul ⇒ Calculation assumptions
 Dimensions du bras (mm) ⇒ Arm dimensions (mm)
 Interférence détectée ⇒ Interference detected
 Corriger ⇒ Fix
