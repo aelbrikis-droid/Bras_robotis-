@@ -14,8 +14,7 @@ E-GUARD — Aide ⇒ E-GUARD — Help
 Retour ⇒ Back
 Accueil ⇒ Home
 Aide ⇒ Help
-? Aide ⇒ ? Help
-? AIDE ⇒ ? HELP
+AIDE ⇒ HELP
 Configuration ⇒ Settings
 À propos ⇒ About
 À PROPOS ⇒ ABOUT

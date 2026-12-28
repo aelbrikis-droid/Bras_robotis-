@@ -59,6 +59,7 @@ body { font: 400 13px/1.4 var(--sans); background: var(--bg); color: var(--ink);
 }
 .nav-top:hover { background: var(--accent-soft); border-color: var(--accent); }
 .nav-top svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.nav-top .rond { width: 17px; height: 17px; }
 .nav-top.quitter { color: var(--red); border-color: var(--red-line); }
 .schools { flex-shrink: 0; }
 .schools img { height: 54px; display: block; }

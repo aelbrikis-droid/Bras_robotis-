@@ -117,6 +117,7 @@
     }
     .btn-alt:hover { background: var(--btn-hover); border-color: var(--blue); }
     .btn-alt svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
+    .btn-alt .rond { width: calc(30 * var(--u)); height: calc(30 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
     #btn-about { left: calc(573 * var(--u)); top: calc(659 * var(--u)); width: calc(222 * var(--u)); height: calc(76 * var(--u)); }
     #btn-help  { left: calc(868 * var(--u)); top: calc(659 * var(--u)); width: calc(183 * var(--u)); height: calc(76 * var(--u)); }
     #btn-quit  { left: calc(1125 * var(--u)); top: calc(656 * var(--u)); width: calc(240 * var(--u)); height: calc(79 * var(--u)); }
@@ -226,8 +227,8 @@
       <span>COMMENCER</span>
     </a>
 
-    <a class="btn-alt" id="btn-about" href="apropos.html?de=accueil">À PROPOS</a>
-    <a class="btn-alt" id="btn-help" href="aide.html?de=accueil">? AIDE</a>
+    <a class="btn-alt" id="btn-about" href="apropos.html?de=accueil"><svg class="rond" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.600"/><path d="M10 9.200v5M10 5.900v.01"/></svg>À PROPOS</a>
+    <a class="btn-alt" id="btn-help" href="aide.html?de=accueil"><svg class="rond" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.600"/><path d="M7.500 7.800a2.500 2.500 0 113.700 2.200c-.8.450-1.200.9-1.200 1.800M10 14.600v.01"/></svg>AIDE</a>
     <button class="btn-alt" id="btn-quit" type="button">
       <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 2l18 18M20 2L2 20" stroke="currentColor" stroke-width="3" fill="none"/></svg>
       QUITTER

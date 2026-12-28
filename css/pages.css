@@ -38,6 +38,7 @@ html[lang="fr"] [data-l="en"], html[lang="en"] [data-l="fr"] { display: none !im
 .nav-top:hover { background: var(--accent-soft); border-color: var(--accent); }
 .nav-top[aria-current] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
 .nav-top svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.nav-top .rond { width: 18px; height: 18px; }
 .nav-top.quitter { color: var(--red); border-color: var(--red-line); }
 .brand { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; white-space: nowrap; }
 .brand img { height: 44px; }
