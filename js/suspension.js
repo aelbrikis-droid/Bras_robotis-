@@ -11,10 +11,6 @@ const yawMission = () => state.rover.dir === 1 ? 0 : Math.PI;   // le côté du 
 
 /** Déplacement du sol (dx, dz) ramené dans le repère du rover. */
 const versRover = (dx, dz, yaw) => [dx * Math.cos(yaw) - dz * Math.sin(yaw), dx * Math.sin(yaw) + dz * Math.cos(yaw)];
-function tournerRoues(dx, dz, yaw) {
-  const [a, b] = versRover(dx, dz, yaw), R = ROVER_GEO.wheelRadius, w = state.mission.wheelAngles;
-  w.fl -= (a - b) / R; w.fr -= (a + b) / R; w.rl -= (a + b) / R; w.rr -= (a - b) / R;
-}
 
 /** Hauteur à laquelle une roue de rayon 76 mm se pose, centre en (x, z), en roulant dans la direction (c, s). */
 function appuiRoue(x, z, c, s) {

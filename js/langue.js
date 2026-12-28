@@ -115,7 +115,35 @@ Sur un support ⇒ On a stand
 Emplacement de l'objet ⇒ Object location
 Hauteur du support (mm) ⇒ Stand height (mm)
 Distance D (mm) ⇒ Distance D (mm)
-Simuler saisie ⇒ Simulate grasp
+Simuler saisie (F) ⇒ Simulate grasp (F)
+Saisir l'objet (F) ⇒ Grasp the object (F)
+Déposer dans le bac (F) ⇒ Drop in the bin (F)
+Objet déjà déposé : Reset pour recommencer. ⇒ Object already dropped: Reset to start again.
+Objet hors de portée du bras avec ces réglages. ⇒ Object out of the arm's reach with these settings.
+Trop loin du bac : approchez le rover. ⇒ Too far from the bin: bring the rover closer.
+Trop loin de l'objet : approchez le rover. ⇒ Too far from the object: bring the rover closer.
+Pas assez de place pour s'aligner : reculez un peu. ⇒ Not enough room to line up: back up a little.
+Objet déposé dans le bac au clavier ⇒ Object dropped in the bin by keyboard
+Objet déposé dans le bac. ⇒ Object dropped in the bin.
+Objet saisi au clavier ⇒ Object grasped by keyboard
+Objet saisi : allez au bac. ⇒ Object grasped: go to the bin.
+Mouvement en cours ⇒ Moving
+Bac à portée : appuyez sur F ⇒ Bin in reach: press F
+Objet à portée : appuyez sur F ⇒ Object in reach: press F
+Déposer : approchez du bac ⇒ Drop: move closer to the bin
+Saisir : approchez de l'objet ⇒ Grasp: move closer to the object
+À l'arrêt ⇒ Stopped
+Avance ⇒ Forward
+Recule ⇒ Backward
+Latéral à droite ⇒ Sideways right
+Latéral à gauche ⇒ Sideways left
+Pivot à gauche ⇒ Turning left
+Pivot à droite ⇒ Turning right
+Mouvement combiné ⇒ Combined motion
+tr/min · ⇒ rpm ·
+avance ⇒ forward
+recule ⇒ back
+bras ⇒ arm
 Suspension avant ⇒ Front suspension
 4/4 ROUES ⇒ 4/4 WHEELS
 Tester la suspension ⇒ Test the suspension
