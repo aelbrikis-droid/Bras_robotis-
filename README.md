@@ -19,6 +19,12 @@ Les boutons sous la vue donnent la 3D ou la 2D. La 2D montre le rover et le bras
 
 Dans la mission, le rover avance toujours du côté du bras. « Objet à saisir » règle le diamètre (20 à 45 mm), la hauteur (40 à 150 mm), la distance et l'emplacement, au sol ou sur un support de 10 à 120 mm. Avec un support, le rover recule après la saisie et le contourne pour aller au bac ; au clavier, le support, l'objet et le bac le bloquent. « Tester la suspension » le fait passer sur la bosse de 24 mm de la rampe, à 0,10 m/s puis à la vitesse réglée. Ce passage est un calcul dynamique : masses et inerties de la CAO, élasticité des roues, chocs et décollage. Le bilan à droite liste chaque point : contact des roues, angle du pivot, charge par roue, jeux et garde au sol. « Simuler pivot bloqué » montre ce qui se passe si le pivot ne tourne plus. La raideur des roues et le jeu de l'axe sont des valeurs supposées : remplacez-les par vos mesures dans « Réglages du calcul ». Les autres contrôles et l'animation de la mission restent statiques.
 
+## Configuration, aide et langues
+
+- **Configuration** règle la liaison, les dimensions et masses, les vitesses, la qualité 3D, les protections du bras et l'interface. Les réglages restent dans le navigateur ; les dimensions et masses sont celles de l'étude en cours.
+- **Aide** explique chaque option, **À propos** présente le projet.
+- Le bouton **EN / FR** change la langue. L'interface est écrite en français ; `js/langue.js` contient la traduction, une ligne « français ⇒ anglais » par texte. Après l'ajout ou la modification d'un texte, ajouter sa ligne, sinon il reste en français. Les pages Aide et À propos contiennent directement les deux langues.
+
 ## Préparer l'Arduino
 
 Le programme est `arduino/bras_eguard/bras_eguard.ino`. Les réglages sont en haut du fichier et **doivent être vérifiés sur votre montage** :

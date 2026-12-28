@@ -25,7 +25,7 @@ from .liaison import lister_ports
 from .moteur import DT, Moteur
 
 RACINE = Path(__file__).resolve().parent.parent
-PAGES = {"index.html", "modules.html", "simulateur_3d.html", "rover_solidworks_mesh.js", "bras_solidworks_mesh.js"}
+PAGES = {"index.html", "modules.html", "simulateur_3d.html", "configuration.html", "aide.html", "apropos.html", "rover_solidworks_mesh.js", "bras_solidworks_mesh.js"}
 DOSSIERS = {"css": {".css"}, "js": {".js"}, "photos": {".png", ".jpg", ".jpeg", ".svg"}}
 # Seules ces pages peuvent commander le bras depuis un navigateur
 ORIGINES = {"http://127.0.0.1:8000", "http://localhost:8000", "https://aelbrikis-droid.github.io"}

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-GUARD — Aide</title>
+  <link rel="icon" href="photos/logo-eguard-transparent.png" />
+  <script src="js/reglages.js"></script>
+  <script src="js/langue.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Carlito:wght@700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <script src="js/page.js" data-page="aide"></script>
+  <!-- Chaque texte existe en deux langues : data-l="fr" et data-l="en". Modifier les deux. -->
+<main data-l="fr" lang="fr" translate="no">
+<h1>Aide</h1>
+<p class="lead">Ce que fait chaque option de l’interface</p>
+<nav class="sommaire" aria-label="Sommaire"><a href="#debut-fr">Pour commencer</a><a href="#basculement-fr">Basculement</a><a href="#dimensionnement-fr">Dimensionnement</a><a href="#mission-fr">Mission et suspension</a><a href="#bras-fr">Contrôle du bras</a><a href="#historique-fr">Historique</a><a href="#reel-fr">Vrai bras</a><a href="#camera-fr">Caméra</a><a href="#reglages-fr">Configuration</a><a href="#clavier-fr">Clavier</a><a href="#problemes-fr">En cas de problème</a></nav>
+<section class="carte texte" id="debut-fr">
+<h2>Pour commencer</h2>
+<p>Sur l’accueil, cliquez sur <b>Commencer</b>, puis choisissez un module. Dans un module, le titre en haut ouvre la liste des cinq modules et les flèches ‹ › passent au voisin. L’étude en cours est gardée dans ce navigateur : vous la retrouvez à la prochaine ouverture.</p><div class="tab"><table>
+<tr><th>Bouton</th><th>Effet</th></tr>
+<tr><td>Vue 3D / Vue 2D</td><td>Choisit la vue. En 2D, le rover et le bras sont dessinés de profil avec les angles θ₁ à θ₄.</td></tr>
+<tr><td>Iso, Profil, Face, Dessus</td><td>Place la caméra 3D. À la souris : clic gauche pour tourner, clic droit pour déplacer, molette pour zoomer.</td></tr>
+<tr><td>Labels</td><td>Affiche ou cache les noms et les cotes.</td></tr>
+<tr><td>STOP</td><td>Arrêt d’urgence de l’écran. Un second appui le lève.</td></tr>
+<tr><td>EN / FR</td><td>Change la langue. Le bouton 🌙 ou ☀️ change le thème.</td></tr>
+</table></div>
+</section>
+<section class="carte texte" id="basculement-fr">
+<div class="tete-module"><img src="photos/module-basculement.svg" alt="" /><h2>1. Étude de basculement</h2></div>
+<p>Vérifie que le rover ne bascule pas, à l’arrêt et en freinant sur une pente.</p><ul>
+  <li><b>Maquette, Bras, Objet :</b> les masses. Le total doit rester sous 12 kg.</li>
+  <li><b>Avant / Arrière et d :</b> côté et position du bras sur le châssis. « Optimiser d » cherche la meilleure position.</li>
+  <li><b>Pente, couple de frein, adhérence, durée :</b> conditions de l’essai. « Tester le mouvement sur la pente » le joue.</li>
+  <li><b>Facteur K et marges :</b> K doit rester au-dessus de 1 ; une marge sous 0 mm veut dire que le rover bascule.</li>
+</ul>
+</section>
+<section class="carte texte" id="dimensionnement-fr">
+<div class="tete-module"><img src="photos/module-dimensionnement.svg" alt="" /><h2>2. Dimensionnement du bras</h2></div>
+<p>Cherche des longueurs de bras qui couvrent toute la zone de saisie.</p><ul>
+  <li><b>L₁, L₂, L₃, a, h₀ :</b> longueurs du bras, manivelle et hauteur de l’épaule.</li>
+  <li><b>Retrait d et angle φ :</b> position du bras et orientation de la pince à la saisie (90° = horizontale).</li>
+  <li><b>Points verts et rouges :</b> positions de l’objet que la pince atteint ou n’atteint pas.</li>
+  <li><b>Optimiser L₁, L₂, L₃ :</b> propose les longueurs. <b>Voir bras replié :</b> montre l’encombrement pendant les déplacements.</li>
+</ul>
+</section>
+<section class="carte texte" id="mission-fr">
+<div class="tete-module"><img src="photos/module-mission.svg" alt="" /><h2>3. Mission et suspension</h2></div>
+<p>Joue la mission en cinq étapes et contrôle la suspension avant.</p><ul>
+  <li><b>Lancer, Pause, Reset :</b> parcours automatique. Les étapes sous le bandeau montrent où en est le rover.</li>
+  <li><b>Pilotage clavier :</b> vous conduisez le rover vous-même (touches plus bas).</li>
+  <li><b>Objet à saisir :</b> diamètre de 20 à 45 mm, hauteur de 40 à 150 mm, distance, au sol ou sur un support. Avec un support, le rover le contourne après la saisie.</li>
+  <li><b>Tester la suspension :</b> passage sur une bosse de 24 mm, lentement puis à la vitesse réglée. Le bilan liste les défauts.</li>
+  <li><b>Simuler pivot bloqué :</b> montre l’effet d’un pivot qui ne tourne plus.</li>
+  <li><b>Réglages du calcul :</b> raideur des roues et jeu de l’axe. Ce sont des valeurs supposées, à remplacer par vos mesures.</li>
+</ul>
+</section>
+<section class="carte texte" id="bras-fr">
+<div class="tete-module"><img src="photos/module-bras.svg" alt="" /><h2>4. Contrôle du bras</h2></div>
+<p>Commande un bras virtuel, ou le vrai bras s’il est connecté. Le volume bleu montre où la pince peut aller.</p><div class="tab"><table>
+<tr><th>Onglet</th><th>Utilité</th></tr>
+<tr><td>Point</td><td>Donnez une hauteur et une avancée, puis « Aller au point ». En 2D, un clic place aussi la cible.</td></tr>
+<tr><td>Angles</td><td>Réglez chaque axe, puis « Exécuter ».</td></tr>
+<tr><td>Trajet</td><td>Liste de points avec pause et ouverture de la pince, en lignes droites ou en direct, une fois ou en boucle.</td></tr>
+<tr><td>Caméra</td><td>Détecte un objet coloré et le saisit. Demande le serveur Python.</td></tr>
+</table></div><ul>
+  <li><b>Banc isolé / Sur le rover :</b> bras seul sur une table, ou monté sur le rover. Les collisions vérifiées changent.</li>
+  <li><b>Suivre les curseurs en temps réel :</b> le bras suit chaque réglage sans attendre le bouton.</li>
+  <li><b>Pose nominale, Pose repliée :</b> positions prêtes à l’emploi.</li>
+  <li><b>FC1 et FC2 :</b> fins de course. Ils passent au rouge quand le bras les touche.</li>
+</ul>
+</section>
+<section class="carte texte" id="historique-fr">
+<div class="tete-module"><img src="photos/module-historique.svg" alt="" /><h2>5. Historique et rapports</h2></div>
+<ul>
+  <li><b>Enregistrer l’étude :</b> garde les réglages du moment avec un nom.</li>
+  <li><b>Charger, Comparer :</b> reprend une ancienne étude, ou la compare à l’étude actuelle.</li>
+  <li><b>Exporter / Importer JSON :</b> passe les études d’un ordinateur à l’autre. Elles ne sont enregistrées que dans ce navigateur.</li>
+  <li><b>Bilan CDC :</b> tableau du cahier des charges, à imprimer ou à garder en PDF.</li>
+</ul>
+</section>
+<section class="carte texte" id="reel-fr">
+<h2>Piloter le vrai bras</h2>
+<ol>
+  <li>Branchez l’Arduino, puis lancez <b>demarrer_serveur.bat</b> sur cet ordinateur.</li>
+  <li>Dans « Contrôle du bras », connectez le serveur, choisissez le port, puis <b>Connecter</b>.</li>
+  <li>Dégagez la zone et lancez la <b>Prise d’origine</b>. Le bras cherche FC1 et FC2 ; il refuse tout autre mouvement avant.</li>
+  <li>Commencez avec une vitesse faible.</li>
+</ol><p><b>USB direct</b> commande la carte sans serveur, dans Chrome ou Edge, mais sans caméra. Le bras travaille dans un seul plan : pour un objet décalé de plus de 8 mm sur le côté, il faut déplacer le rover.</p><p class="note">Gardez toujours un interrupteur sur l’alimentation des moteurs. Le STOP de l’écran ne le remplace pas.</p>
+</section>
+<section class="carte texte" id="camera-fr">
+<h2>Calibrer la caméra</h2>
+<ol>
+  <li>Imprimez la mire à 100 % et mesurez un carré.</li>
+  <li>Prenez au moins 8 photos de la mire sous des angles variés, puis « Calculer ».</li>
+  <li>Fixez la caméra, posez la mire à plat devant le bras, mesurez sa distance, puis « Enregistrer la position ». À refaire si la caméra bouge.</li>
+</ol>
+</section>
+<section class="carte texte" id="reglages-fr">
+<h2>Page Configuration</h2>
+<div class="tab"><table>
+<tr><th>Rubrique</th><th>Contenu</th></tr>
+<tr><td>Connexion</td><td>Adresse du serveur, port et vitesse de l’Arduino, test de la liaison, connexion et reconnexion automatiques.</td></tr>
+<tr><td>Machine</td><td>Longueurs et masses utilisées par tous les modules.</td></tr>
+<tr><td>Performance</td><td>Vitesses au démarrage et qualité de la vue 3D. Choisissez « Basse » si l’image est lente.</td></tr>
+<tr><td>Sécurité</td><td>Vitesse maximale du bras, confirmation avant chaque mouvement, arrêt si l’onglet est caché.</td></tr>
+<tr><td>Interface</td><td>Thème, langue, messages, sons et animations.</td></tr>
+</table></div>
+</section>
+<section class="carte texte" id="clavier-fr">
+<h2>Raccourcis clavier</h2>
+<div class="tab"><table>
+<tr><th>Touche</th><th>Effet</th></tr>
+<tr><td><kbd>Espace</kbd></td><td>Arrêt d’urgence, dans tous les modules</td></tr>
+<tr><td><kbd>1</kbd> … <kbd>5</kbd></td><td>Change de module</td></tr>
+<tr><td><kbd>Z</kbd> <kbd>S</kbd></td><td>Avancer, reculer (pilotage clavier)</td></tr>
+<tr><td><kbd>Q</kbd> <kbd>D</kbd></td><td>Translation à gauche, à droite</td></tr>
+<tr><td><kbd>A</kbd> <kbd>E</kbd></td><td>Pivoter</td></tr>
+<tr><td><kbd>Échap</kbd></td><td>Ferme un menu ou une fenêtre</td></tr>
+</table></div>
+</section>
+<section class="carte texte" id="problemes-fr">
+<h2>En cas de problème</h2>
+<div class="tab"><table>
+<tr><th>Problème</th><th>À vérifier</th></tr>
+<tr><td>Serveur introuvable</td><td>demarrer_serveur.bat est lancé et sa fenêtre reste ouverte. L’adresse est la bonne dans Configuration.</td></tr>
+<tr><td>Aucune carte détectée</td><td>Le câble USB est branché, puis ↻ pour actualiser la liste.</td></tr>
+<tr><td>Impossible d’ouvrir le port</td><td>Fermez le moniteur série de l’Arduino IDE.</td></tr>
+<tr><td>Point hors de portée</td><td>Visez dans le volume bleu, ou laissez l’orientation automatique.</td></tr>
+<tr><td>Le bras refuse de bouger</td><td>Levez l’arrêt d’urgence, puis faites la prise d’origine.</td></tr>
+<tr><td>La vue 3D est lente</td><td>Configuration, Performance, qualité « Basse ».</td></tr>
+</table></div>
+</section>
+</main>
+<main data-l="en" lang="en" translate="no">
+<h1>Help</h1>
+<p class="lead">What each option of the interface does</p>
+<nav class="sommaire" aria-label="Contents"><a href="#debut-en">Getting started</a><a href="#basculement-en">Tipping</a><a href="#dimensionnement-en">Arm sizing</a><a href="#mission-en">Mission and suspension</a><a href="#bras-en">Arm control</a><a href="#historique-en">History</a><a href="#reel-en">Real arm</a><a href="#camera-en">Camera</a><a href="#reglages-en">Settings</a><a href="#clavier-en">Keyboard</a><a href="#problemes-en">Troubleshooting</a></nav>
+<section class="carte texte" id="debut-en">
+<h2>Getting started</h2>
+<p>On the home page, click <b>Start</b>, then choose a module. Inside a module, the title at the top opens the list of the five modules, and the ‹ › arrows go to the next one. The current study is kept in this browser: you will find it again next time.</p><div class="tab"><table>
+<tr><th>Button</th><th>Effect</th></tr>
+<tr><td>3D view / 2D view</td><td>Chooses the view. In 2D, the rover and the arm are drawn from the side with angles θ₁ to θ₄.</td></tr>
+<tr><td>Iso, Side, Front, Top</td><td>Places the 3D camera. With the mouse: left button to orbit, right button to pan, wheel to zoom.</td></tr>
+<tr><td>Labels</td><td>Shows or hides names and dimensions.</td></tr>
+<tr><td>STOP</td><td>On-screen emergency stop. Press again to release it.</td></tr>
+<tr><td>EN / FR</td><td>Changes the language. The 🌙 or ☀️ button changes the theme.</td></tr>
+</table></div>
+</section>
+<section class="carte texte" id="basculement-en">
+<div class="tete-module"><img src="photos/module-basculement.svg" alt="" /><h2>1. Tipping study</h2></div>
+<p>Checks that the rover does not tip over, at rest and when braking on a slope.</p><ul>
+  <li><b>Rover, Arm, Object:</b> the masses. The total must stay under 12 kg.</li>
+  <li><b>Front / Rear and d:</b> side and position of the arm on the chassis. “Optimise d” looks for the best position.</li>
+  <li><b>Slope, brake torque, grip, duration:</b> test conditions. “Test the movement on the slope” plays the test.</li>
+  <li><b>Factor K and margins:</b> K must stay above 1; a margin below 0 mm means the rover tips over.</li>
+</ul>
+</section>
+<section class="carte texte" id="dimensionnement-en">
+<div class="tete-module"><img src="photos/module-dimensionnement.svg" alt="" /><h2>2. Arm sizing</h2></div>
+<p>Looks for arm lengths that cover the whole grasping area.</p><ul>
+  <li><b>L₁, L₂, L₃, a, h₀:</b> arm lengths, crank and shoulder height.</li>
+  <li><b>Setback d and angle φ:</b> arm position and gripper orientation when grasping (90° = horizontal).</li>
+  <li><b>Green and red points:</b> object positions the gripper can or cannot reach.</li>
+  <li><b>Optimise L₁, L₂, L₃:</b> suggests lengths. <b>Show folded arm:</b> shows the size while driving.</li>
+</ul>
+</section>
+<section class="carte texte" id="mission-en">
+<div class="tete-module"><img src="photos/module-mission.svg" alt="" /><h2>3. Mission and suspension</h2></div>
+<p>Plays the five-step mission and checks the front suspension.</p><ul>
+  <li><b>Start, Pause, Reset:</b> automatic run. The steps show how far the rover has got.</li>
+  <li><b>Keyboard driving:</b> you drive the rover yourself (keys below).</li>
+  <li><b>Object to grasp:</b> diameter 20 to 45 mm, height 40 to 150 mm, distance, on the ground or on a stand. With a stand, the rover drives around it after grasping.</li>
+  <li><b>Test the suspension:</b> drives over a 24 mm bump, slowly and then at the set speed. The report lists the faults.</li>
+  <li><b>Locked pivot:</b> shows what happens if the pivot no longer turns.</li>
+  <li><b>Calculation settings:</b> wheel stiffness and axle play. These are assumed values, to be replaced with your measurements.</li>
+</ul>
+</section>
+<section class="carte texte" id="bras-en">
+<div class="tete-module"><img src="photos/module-bras.svg" alt="" /><h2>4. Arm control</h2></div>
+<p>Controls a virtual arm, or the real arm if it is connected. The blue volume shows where the gripper can go.</p><div class="tab"><table>
+<tr><th>Tab</th><th>Purpose</th></tr>
+<tr><td>Point</td><td>Give a height and a reach, then “Go to point”. In 2D, a click also places the target.</td></tr>
+<tr><td>Angles</td><td>Set each axis, then “Run”.</td></tr>
+<tr><td>Path</td><td>List of points with pause and gripper opening, in straight lines or direct, once or in a loop.</td></tr>
+<tr><td>Camera</td><td>Detects a coloured object and grasps it. Needs the Python server.</td></tr>
+</table></div><ul>
+  <li><b>Test bench / On the rover:</b> arm alone on a table, or mounted on the rover. The collision checks change.</li>
+  <li><b>Follow the sliders in real time:</b> the arm follows every change without waiting for the button.</li>
+  <li><b>Nominal pose, Folded pose:</b> ready-made positions.</li>
+  <li><b>FC1 and FC2:</b> limit switches. They turn red when the arm touches them.</li>
+</ul>
+</section>
+<section class="carte texte" id="historique-en">
+<div class="tete-module"><img src="photos/module-historique.svg" alt="" /><h2>5. History and reports</h2></div>
+<ul>
+  <li><b>Save the study:</b> keeps the current settings under a name.</li>
+  <li><b>Load, Compare:</b> restores an older study, or compares it with the current one.</li>
+  <li><b>Export / Import JSON:</b> moves studies between computers. They are only stored in this browser.</li>
+  <li><b>Spec report:</b> table of the specification, to print or keep as a PDF.</li>
+</ul>
+</section>
+<section class="carte texte" id="reel-en">
+<h2>Controlling the real arm</h2>
+<ol>
+  <li>Plug in the Arduino, then run <b>demarrer_serveur.bat</b> on this computer.</li>
+  <li>In “Arm control”, connect the server, choose the port, then click <b>Connect</b>.</li>
+  <li>Clear the area and start <b>Homing</b>. The arm looks for FC1 and FC2; it refuses any other movement before that.</li>
+  <li>Start at a low speed.</li>
+</ol><p><b>Direct USB</b> drives the board without the server, in Chrome or Edge, but without the camera. The arm works in a single plane: if an object is more than 8 mm off to the side, the rover must be moved.</p><p class="note">Always keep a switch on the motor power supply. The on-screen STOP does not replace it.</p>
+</section>
+<section class="carte texte" id="camera-en">
+<h2>Calibrating the camera</h2>
+<ol>
+  <li>Print the target at 100% and measure one square.</li>
+  <li>Take at least 8 photos of the target at various angles, then click “Compute”.</li>
+  <li>Fix the camera, lay the target flat in front of the arm, measure its distance, then click “Save the position”. Do this again if the camera moves.</li>
+</ol>
+</section>
+<section class="carte texte" id="reglages-en">
+<h2>Settings page</h2>
+<div class="tab"><table>
+<tr><th>Section</th><th>Content</th></tr>
+<tr><td>Connection</td><td>Server address, Arduino port and speed, link test, automatic connection and reconnection.</td></tr>
+<tr><td>Machine</td><td>Lengths and masses used by every module.</td></tr>
+<tr><td>Performance</td><td>Starting speeds and 3D view quality. Choose “Low” if the image is slow.</td></tr>
+<tr><td>Safety</td><td>Maximum arm speed, confirmation before each move, stop if the tab is hidden.</td></tr>
+<tr><td>Interface</td><td>Theme, language, messages, sounds and animations.</td></tr>
+</table></div>
+</section>
+<section class="carte texte" id="clavier-en">
+<h2>Keyboard shortcuts</h2>
+<div class="tab"><table>
+<tr><th>Key</th><th>Effect</th></tr>
+<tr><td><kbd>Space</kbd></td><td>Emergency stop, in every module</td></tr>
+<tr><td><kbd>1</kbd> … <kbd>5</kbd></td><td>Changes module</td></tr>
+<tr><td><kbd>Z</kbd> <kbd>S</kbd></td><td>Forward, backward (keyboard driving)</td></tr>
+<tr><td><kbd>Q</kbd> <kbd>D</kbd></td><td>Sideways left, right</td></tr>
+<tr><td><kbd>A</kbd> <kbd>E</kbd></td><td>Turn</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Closes a menu or a window</td></tr>
+</table></div>
+</section>
+<section class="carte texte" id="problemes-en">
+<h2>Troubleshooting</h2>
+<div class="tab"><table>
+<tr><th>Problem</th><th>What to check</th></tr>
+<tr><td>Server not found</td><td>demarrer_serveur.bat is running and its window stays open. The address in Settings is right.</td></tr>
+<tr><td>No board detected</td><td>The USB cable is plugged in, then ↻ to refresh the list.</td></tr>
+<tr><td>Cannot open the port</td><td>Close the Arduino IDE serial monitor.</td></tr>
+<tr><td>Point out of reach</td><td>Aim inside the blue volume, or keep the orientation automatic.</td></tr>
+<tr><td>The arm refuses to move</td><td>Release the emergency stop, then do the homing.</td></tr>
+<tr><td>The 3D view is slow</td><td>Settings, Performance, “Low” quality.</td></tr>
+</table></div>
+</section>
+</main>
+</body>
+</html>

@@ -8,10 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500&family=Carlito:wght@400;700&display=swap" rel="stylesheet" />
-  <script>
-    // Appliqué avant l'affichage pour éviter un flash blanc en mode sombre
-    try { if (localStorage.getItem("eguard_theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
-  </script>
+  <script src="js/reglages.js"></script>
+  <script src="js/langue.js"></script>
   <style>
     /* La maquette est dessinée en 1920 × 1080 : --u vaut 1 px de cette maquette. */
     :root {
@@ -145,6 +143,12 @@
       font-family: Barlow, "Segoe UI", sans-serif; font-weight: 500;
       font-size: calc(25.5 * var(--u)); white-space: nowrap; padding-right: calc(8 * var(--u));
     }
+    #btn-langue {
+      margin: calc(15 * var(--u)) calc(-34 * var(--u)) 0 0; width: calc(84 * var(--u)); height: calc(71 * var(--u));
+      background: var(--btn-bg); color: var(--btn-ink); border: max(1px, calc(2 * var(--u))) solid var(--btn-line); border-radius: 999px;
+      font-family: Barlow, "Segoe UI", sans-serif; font-weight: 500; font-size: calc(25.5 * var(--u));
+    }
+    #btn-langue:hover { background: var(--btn-hover); }
     #theme-icon { font-size: calc(28 * var(--u)); }
     #btn-theme:hover { background: var(--btn-hover); }
     .schools img { display: block; width: calc(349 * var(--u)); height: auto; }
@@ -157,22 +161,7 @@
       font-size: max(12px, calc(21.2 * var(--u))); line-height: 1.2; color: var(--foot);
     }
 
-    /* ===== Fenêtres À propos / Aide / Quitter ===== */
-    dialog {
-      margin: auto; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto;
-      padding: 28px; border: 1px solid var(--btn-line); border-radius: 14px;
-      background: var(--panel); color: var(--btn-ink); font-size: 17px; line-height: 1.5;
-    }
-    dialog::backdrop { background: rgba(10, 18, 34, 0.55); }
-    dialog h2 { font-size: 26px; line-height: 1.2; color: var(--navy); margin-bottom: 12px; }
-    dialog p, dialog ul { margin-bottom: 14px; }
-    dialog ul { padding-left: 20px; }
-    dialog li { margin-bottom: 6px; }
-    dialog button {
-      min-height: 44px; padding: 8px 24px; border: 0; border-radius: 9px;
-      background: var(--blue); color: #fff; font-weight: 700;
-    }
-    dialog button:hover { background: var(--blue-hover); }
+    /* ===== Écran « À bientôt » ===== */
     #bye {
       position: fixed; inset: 0; z-index: 5; background: var(--bg);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
@@ -188,6 +177,7 @@
       .brand { position: static; margin: calc(24 * var(--u)) calc(24 * var(--u)) 0; }
       .head-right { position: static; margin: calc(24 * var(--u)); justify-content: space-between; gap: calc(16 * var(--u)); }
       #btn-theme { height: max(44px, calc(71 * var(--u))); margin-top: 0; }
+      #btn-langue { height: max(44px, calc(71 * var(--u))); min-width: 44px; margin: 0; }
       .stage {
         position: relative; left: auto; top: auto; width: 100%; height: auto; flex: 1;
         display: flex; flex-wrap: wrap; align-content: center; justify-content: center;
@@ -217,6 +207,7 @@
       <div class="brand-text"><strong>E-GUARD</strong><span>Rover d'intervention</span></div>
     </div>
     <div class="head-right">
+      <button id="btn-langue" type="button"></button>
       <button id="btn-theme" type="button"><span id="theme-icon" aria-hidden="true">🌙</span><span id="theme-label">Mode Sombre</span></button>
       <div class="schools">
         <img class="on-light" src="photos/logo-ecoles-transparent.png" alt="UM6P, University Mohammed VI Polytechnic · EMINES, School of Industrial Management" />
@@ -235,8 +226,8 @@
       <span>COMMENCER</span>
     </a>
 
-    <button class="btn-alt" id="btn-about" type="button">À PROPOS</button>
-    <button class="btn-alt" id="btn-help" type="button">? AIDE</button>
+    <a class="btn-alt" id="btn-about" href="apropos.html?de=accueil">À PROPOS</a>
+    <a class="btn-alt" id="btn-help" href="aide.html?de=accueil">? AIDE</a>
     <button class="btn-alt" id="btn-quit" type="button">
       <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 2l18 18M20 2L2 20" stroke="currentColor" stroke-width="3" fill="none"/></svg>
       QUITTER
@@ -244,31 +235,6 @@
   </main>
 
   <footer><strong>GROUPE 7</strong> · Projet Rover d'intervention · EMINES — UM6P</footer>
-
-  <dialog id="dlg-about" aria-labelledby="about-title">
-    <h2 id="about-title">À propos d'E-GUARD</h2>
-    <p>E-GUARD est un rover d'intervention conçu par le Groupe 7 à l'EMINES — UM6P.</p>
-    <ul>
-      <li><strong>Châssis :</strong> 4 roues Mecanum motrices, essieu avant à liaison pivot ±15°.</li>
-      <li><strong>Bras :</strong> 3 degrés de liberté à parallélogramme, avec pince.</li>
-      <li><strong>Simulateur :</strong> stabilité, dimensionnement, mission et commande du bras via Arduino.</li>
-    </ul>
-    <form method="dialog"><button>Fermer</button></form>
-  </dialog>
-
-  <dialog id="dlg-help" aria-labelledby="help-title">
-    <h2 id="help-title">Aide</h2>
-    <p>Cliquez sur <strong>COMMENCER</strong> puis choisissez un module :</p>
-    <ul>
-      <li><strong>1. Étude de stabilité :</strong> masses, pente et réactions aux 4 roues.</li>
-      <li><strong>2. Dimensionnement :</strong> longueurs L₁, L₂, L₃ du bras.</li>
-      <li><strong>3. Mission &amp; suspension :</strong> parcours complet ou pilotage au clavier (ZQSD).</li>
-      <li><strong>4. Contrôle Bras :</strong> commande simulée ou réelle via Arduino.</li>
-      <li><strong>5. Historique &amp; rapports :</strong> comparaison et export des études.</li>
-    </ul>
-    <p>Dans le simulateur, la touche <strong>Espace</strong> active ou lève l'arrêt d'urgence.</p>
-    <form method="dialog"><button>Fermer</button></form>
-  </dialog>
 
   <div id="bye" hidden>
     <h2>À bientôt !</h2>
@@ -287,21 +253,11 @@
     }
     $("btn-theme").onclick = () => {
       const next = root.dataset.theme === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
-      try { localStorage.setItem("eguard_theme", next); } catch (e) {}
+      Reglages.changerTheme(next);
       showTheme();
     };
     showTheme();
-
-    $("btn-about").onclick = () => $("dlg-about").showModal();
-    $("btn-help").onclick = () => $("dlg-help").showModal();
-    document.querySelectorAll("dialog").forEach(d =>
-      d.addEventListener("click", e => {
-        const r = d.getBoundingClientRect();
-        const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-        // Une activation au clavier donne des coordonnées (0, 0) : on ne traite que le fond
-        if (e.target === d && outside) d.close();
-      }));
+    Reglages.boutonLangue($("btn-langue"));
 
     // Un navigateur refuse souvent de fermer un onglet ouvert par l'utilisateur :
     // l'écran « À bientôt » s'affiche alors.

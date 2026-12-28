@@ -9,8 +9,9 @@
     // Le module à ouvrir est donné par l'adresse (ex. simulateur_3d.html#mission).
     // Sans module, on passe par la page de choix.
     if (!["tipping", "prediction", "mission", "simulation", "history"].includes(location.hash.slice(1))) location.replace("modules.html");
-    try { if (localStorage.getItem("eguard_theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
   </script>
+  <script src="js/reglages.js"></script>
+  <script src="js/langue.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -36,10 +37,11 @@
     </div>
     <nav aria-label="Navigation">
       <a class="nav-top" href="index.html" title="Accueil"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 7.500L8 1.500l7 6M2.800 6.500v8h10.400v-8M6.300 14.500h3.400"/></svg><span>Accueil</span></a>
-      <button class="nav-top" onclick="openModal('modal-help')" title="Aide">? <span>Aide</span></button>
-      <button class="nav-top" onclick="openModal('modal-config')" title="Configuration">⚙ <span>Configuration</span></button>
+      <button class="nav-top" onclick="ouvrirPage('aide')" title="Aide">? <span>Aide</span></button>
+      <button class="nav-top" onclick="ouvrirPage('configuration')" title="Configuration">⚙ <span>Configuration</span></button>
       <button class="nav-top quitter" onclick="quitter()" title="Quitter">✕ <span>Quitter</span></button>
       <button class="nav-top" onclick="basculerTheme()" title="Changer de mode"><b id="theme-icon" aria-hidden="true">🌙</b><span id="theme-label">Mode Sombre</span></button>
+      <button class="nav-top" id="btn-langue"></button>
     </nav>
     <div class="schools"><img class="on-light" src="photos/logo-ecoles-transparent.png" alt="UM6P · EMINES" /><img class="on-dark" src="photos/logo-ecoles-sombre.png" alt="UM6P · EMINES" /></div>
   </header>
@@ -241,7 +243,7 @@
             <div id="cam-etat" class="diag"></div>
             <div id="cam-objets" class="cdc-list" style="margin:9px 0;"></div>
             <div class="duo">
-              <label>Couleur de l'objet<select id="cam-couleur" onchange="reglerCamera()"><option>orange</option><option>rouge</option><option>jaune</option><option>vert</option><option>bleu</option></select></label>
+              <label>Couleur de l'objet<select id="cam-couleur" onchange="reglerCamera()"><option value="orange">orange</option><option value="rouge">rouge</option><option value="jaune">jaune</option><option value="vert">vert</option><option value="bleu">bleu</option></select></label>
               <label>Hauteur (mm)<input type="number" id="cam-hauteur" value="80" min="5" max="300" onchange="reglerCamera()"></label>
               <label>Diamètre (mm)<input type="number" id="cam-diametre" value="30" min="5" max="50"></label>
               <label>Hauteur du support (mm)<input type="number" id="cam-plan" value="0" min="-500" max="500" onchange="majCamera()"></label>
@@ -519,34 +521,6 @@
     </aside>
   </main>
   </div>
-
-  <div id="modal-help" class="modal-bg" onclick="if(event.target===this) closeModal('modal-help')"><div class="modal" role="dialog" aria-label="Aide">
-    <div class="modal-head"><h3>Aide</h3><button class="btn-top" onclick="closeModal('modal-help')" aria-label="Fermer">✕</button></div>
-    <ul>
-      <li><b>1. Basculement :</b> réglez les masses, la position du bras et la pente ; K<sub>stab</sub> doit rester au-dessus de 1.</li>
-      <li><b>2. Dimensionnement :</b> trouvez L₁, L₂, L₃ qui couvrent toute la zone de saisie du CDC.</li>
-      <li><b>3. Mission :</b> lancez le parcours ou pilotez au clavier (ZQSD, A/E pour pivoter).</li>
-      <li><b>4. Contrôle bras :</b> donnez un point, des angles, un trajet ou un objet vu par la caméra. Le volume bleu montre où la pince peut aller.</li>
-      <li><b>5. Historique :</b> comparez, rechargez ou exportez vos études.</li>
-    </ul>
-    <h4>Piloter le vrai bras</h4>
-    <ul>
-      <li>Branchez l'Arduino, lancez <b>demarrer_serveur.bat</b>, choisissez le port, puis faites la prise d'origine.</li>
-      <li>Le bras travaille dans un seul plan : un objet décalé de plus de 8 mm sur le côté demande de déplacer le rover.</li>
-      <li><kbd>Espace</kbd> active ou lève l'arrêt d'urgence. Gardez aussi un interrupteur sur l'alimentation des moteurs : un bouton à l'écran ne le remplace pas.</li>
-    </ul>
-    <p>Votre étude en cours est gardée automatiquement dans ce navigateur.</p>
-  </div></div>
-
-  <div id="modal-config" class="modal-bg" onclick="if(event.target===this) closeModal('modal-config')"><div class="modal" role="dialog" aria-label="Configuration">
-    <div class="modal-head"><h3>Configuration</h3><button class="btn-top" onclick="closeModal('modal-config')" aria-label="Fermer">✕</button></div>
-    <h4>Apparence</h4>
-    <label class="coche"><input type="radio" name="theme" value="light" onchange="reglerTheme(this.value)"> Mode Clair</label>
-    <label class="coche"><input type="radio" name="theme" value="dark" onchange="reglerTheme(this.value)"> Mode Sombre</label>
-    <h4>Serveur Python du bras</h4>
-    <div class="ligne"><input type="text" id="cfg-serveur" aria-label="Adresse du serveur" spellcheck="false"><button class="btn" onclick="reglerServeur()">Enregistrer</button></div>
-    <p id="cfg-info" class="bloc" style="margin-top:7px;">Champ vide : adresse habituelle (127.0.0.1:8000).</p>
-  </div></div>
 
   <div id="modal-report" class="modal-bg" onclick="if(event.target===this) closeModal('modal-report')"><div class="modal" role="dialog" aria-label="Bilan">
     <div class="modal-head"><h3>Bilan CDC</h3><button class="btn-top" onclick="closeModal('modal-report')" aria-label="Fermer">✕</button></div>
@@ -1210,8 +1184,6 @@ const labelsLayer = document.getElementById("labels-layer");
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(36, 1, 2, 18000);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
@@ -1695,9 +1667,12 @@ function ajouterHalosFC() {
     s.scale.set(48, 48, 1); s.position.set(r.x, r.y, z); s.visible = false; baseGroup.add(s); return s;
   });
 }
+let finsVues = [false, false];
 function afficherFinsDeCourse() {
   // Dans le contrôle du bras, l'état vient de la carte ou de la position simulée (voir afficherPosition)
   if (state.appMode !== "simulation") [state.fc1Active, state.fc2Active] = contactsFC(deg(state.t1), deg(state.t4));
+  if ((state.fc1Active && !finsVues[0]) || (state.fc2Active && !finsVues[1])) sonner(880, 0.1);
+  finsVues = [state.fc1Active, state.fc2Active];
   const etats = [state.fc1Active, state.fc2Active], mat = etats.map(a => a ? MAT.swTrig : MAT.swIdle);
   for (const m of boitiersFC) m.material = mat;
   halosFC.forEach((h, i) => { h.visible = etats[i]; });
@@ -2946,7 +2921,7 @@ function renderHistoryUI() {
   list.innerHTML = state.history.map(h => `
     <div class="hist-card ${state.compareId === h.id ? 'selected' : ''}">
       <div class="hist-top">
-        <span class="hist-name">${echapper(h.label)}</span>
+        <span class="hist-name" translate="no">${echapper(h.label)}</span>
         <span class="badge ${h.results.cdcOk ? 'badge-ok' : 'badge-err'}">${h.results.cdcOk ? 'CDC OK' : 'HORS CDC'}</span>
       </div>
       <div class="hist-meta">${echapper(h.date)} · Interf: ${h.results.intfCount}</div>
@@ -3397,6 +3372,7 @@ function toggleEmergencyStop() {
 }
 
 function appliquerUrgence(active) {
+  if (active && !state.mission.estop) sonner(520, 0.4);
   state.mission.estop = active;
   if (state.mission.estop) {
     state.mission.playing = false;
@@ -3626,6 +3602,7 @@ rebuildMechanicalAssembly();
 loadHistoryFromStorage();
 if (state.history.length === 0) saveStudyToHistory("Baseline CDC (Initial)", true);
 if (etudeGardee) consigner("Dernière étude reprise");
+appliquerReglages();
 setAppMode(location.hash.slice(1));
 window.addEventListener("hashchange", () => { const m = location.hash.slice(1); if (m !== state.appMode) setAppMode(m); });
 new ResizeObserver(handleResize).observe(container);

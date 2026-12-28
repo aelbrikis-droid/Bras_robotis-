@@ -13,11 +13,9 @@ function afficherTheme() {
   const sombre = document.documentElement.dataset.theme === "dark";
   document.getElementById("theme-icon").textContent = sombre ? "☀️" : "🌙";
   document.getElementById("theme-label").textContent = sombre ? "Mode Clair" : "Mode Sombre";
-  document.querySelector(`input[name="theme"][value="${sombre ? "dark" : "light"}"]`).checked = true;
 }
 function reglerTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  try { localStorage.setItem("eguard_theme", theme); } catch (e) {}
+  Reglages.changerTheme(theme);
   afficherTheme(); demander2D();
   if (state.appMode === "simulation") updateArmStatePanel(); else { updateTippingStudy(); recomputePredictionWorkspace(); }
 }
@@ -39,17 +37,60 @@ function quitter() {
   window.close();   // souvent refusé par le navigateur : l'écran « À bientôt » s'affiche alors
   document.getElementById("bye").hidden = false;
 }
-function openModal(id) {
-  if (id === "modal-config") document.getElementById("cfg-serveur").value = adresseServeur();
-  document.getElementById(id).classList.add("open");
+/** Aide ou Configuration. Avec une liaison ouverte, la page s'ouvre à côté pour ne pas la couper. */
+function ouvrirPage(page) {
+  const adresse = `${page}.html?de=${state.appMode}`;
+  memoriserEtude();
+  if (pilote.ws || state.arduino.connected) window.open(adresse, "_blank"); else location.href = adresse;
 }
 const closeModal = id => document.getElementById(id).classList.remove("open");
-function reglerServeur() {
-  const v = document.getElementById("cfg-serveur").value.trim(), info = document.getElementById("cfg-info");
-  if (v && !/^[\w.-]+(:\d{1,5})?$/.test(v)) { info.textContent = "Adresse invalide. Exemple : 127.0.0.1:8000"; return; }
-  try { v ? localStorage.setItem("eguard_serveur", v) : localStorage.removeItem("eguard_serveur"); } catch (e) {}
-  if (pilote.ws) fermerServeur();
-  info.textContent = `Adresse enregistrée : ${adresseServeur()}`;
+// ------------------------------------------------------------ réglages de la page Configuration
+const QUALITES = { haute: [2, true], moyenne: [1.25, true], basse: [1, false] };
+function appliquerReglages() {
+  const r = Reglages.valeurs, [finesse, ombres] = QUALITES[r.qualite];
+  for (const id of ["sl-vit", "num-vit"]) document.getElementById(id).max = r.vitesseMax;
+  reglerVitesse(r.vitesse); reglerVitesseLigne(r.vitesseLigne);
+  onRoverSpeedInput(r.vitesseRover); onMissionSpeedInput(r.vitesseAnim);
+  state.arduino.baudRate = r.baud;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, finesse));
+  renderer.shadowMap.enabled = ombres;
+  scene.traverse(o => { for (const m of [o.material].flat()) if (m) m.needsUpdate = true; });
+}
+/** Dimensions changées dans la page Configuration ouverte à côté : jamais pendant un mouvement. */
+function reprendreEtude(attente = false) {
+  if (enMouvement()) {
+    if (!attente) annoncer("Nouvelles dimensions enregistrées : arrêtez le bras pour les appliquer.", true);
+    return setTimeout(reprendreEtude, 1000, true);
+  }
+  const e = chargerEtude();
+  if (!e) return;
+  appliquerEtude(e); rebuildMechanicalAssembly(); updateUI(); updateTippingStudy();
+}
+let etudeLe = lireDateEtude();
+function lireDateEtude() { try { return JSON.parse(Reglages.lire(Reglages.CLE)).etudeLe || 0; } catch (e) { return 0; } }
+window.addEventListener("storage", e => {
+  if (e.key === "eguard_theme") reglerTheme(e.newValue === "dark" ? "dark" : "light");
+  if (e.key !== Reglages.CLE) return;
+  Reglages.relire(); appliquerReglages();
+  const d = lireDateEtude();
+  if (d !== etudeLe) { etudeLe = d; reprendreEtude(); }
+  annoncer("Réglages mis à jour");
+});
+// Retour arrière du navigateur : la page gardée en mémoire ne connaît pas les nouveaux réglages
+window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+
+let audio = null, dernierSon = 0;
+/** Son court si l'option est active : grave pour une erreur, aigu pour une fin de course. */
+function sonner(frequence, duree = 0.16) {
+  if (!Reglages.valeurs.sons || performance.now() - dernierSon < 250) return;
+  dernierSon = performance.now();
+  try {
+    audio = audio || new AudioContext(); audio.resume();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.frequency.value = frequence; o.connect(g); g.connect(audio.destination);
+    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + duree);
+    o.start(t); o.stop(t + duree);
+  } catch (e) {}
 }
 
 // ------------------------------------------------------------ journal des études
@@ -144,6 +185,12 @@ function memoriserEtude() {
 // ------------------------------------------------------------ mise en route
 function initInterface() {
   afficherTheme();
+  Reglages.boutonLangue(document.getElementById("btn-langue"));
+  Reglages.avantLangue = () => {
+    if (brasReel() && !confirm("Changer de langue recharge la page et coupe la liaison avec le bras. Continuer ?")) return false;
+    if (enMouvement()) stopArmMotion();
+    return true;
+  };
   document.querySelectorAll(".ctrl").forEach(c => c.querySelectorAll("input").forEach(i => i.setAttribute("aria-label", c.querySelector("label").textContent)));
   const curseurs = [...document.querySelectorAll('input[type="range"]')];
   // Partie bleue des curseurs, y compris quand la valeur est changée par le programme

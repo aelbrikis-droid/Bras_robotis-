@@ -124,6 +124,8 @@ function noter(genre, texte) {
   if (j) j.innerHTML = pilote.journal.map(l => `<div class="log-line">${l.heure} <span class="log-${l.genre}">●</span> ${echapper(l.texte)}</div>`).join("");
 }
 function annoncer(texte, erreur = false) {
+  if (erreur) sonner(260);
+  if (!erreur && !Reglages.valeurs.notifications) return noter("rx", texte);
   const a = el("arm-annonce");
   a.textContent = texte;
   a.className = "annonce " + (erreur ? "annonce-err" : "annonce-ok");
@@ -146,7 +148,13 @@ function envoyer(message) {
   return true;
 }
 function basculerServeur() { pilote.ws ? fermerServeur() : ouvrirServeur(true); }
+/** Après une perte de liaison : un essai toutes les 3 s, pendant une minute. */
+function reessayer() {
+  clearTimeout(pilote.minuterieServeur);
+  if (pilote.essais > 0) pilote.minuterieServeur = setTimeout(() => { pilote.essais--; ouvrirServeur(); }, 3000);
+}
 function fermerServeur() {
+  pilote.essais = 0; clearTimeout(pilote.minuterieServeur);
   const ws = pilote.ws;
   pilote.ws = null; pilote.liaison = "hors"; pilote.etat = pilote.camera = null; pilote.mesure = null;
   if (ws) ws.close();
@@ -162,6 +170,7 @@ function ouvrirServeur(manuel = false) {
   ws.onopen = () => {
     if (pilote.ws !== ws) return;
     arreterLocal();
+    pilote.essais = 0;
     pilote.liaison = "ok"; pilote.config = ""; pilote.recaler = true;
     envoyerConfiguration();
     if (state.mission.estop) envoyer({ type: "urgence", active: true });
@@ -171,9 +180,13 @@ function ouvrirServeur(manuel = false) {
   ws.onmessage = e => { if (pilote.ws === ws) recevoir(JSON.parse(e.data)); };
   ws.onclose = () => {
     if (pilote.ws !== ws) return;
-    const etait = pilote.liaison;
+    const etait = pilote.liaison, reste = pilote.essais;
     fermerServeur();
-    if (etait === "ok") annoncer("Connexion au serveur perdue : le bras a été arrêté.", true);
+    if (etait === "ok") {
+      pilote.essais = Reglages.valeurs.reconnexion ? 20 : 0;
+      annoncer("Connexion au serveur perdue : le bras a été arrêté." + (pilote.essais ? " Nouvel essai toutes les 3 s." : ""), true);
+      reessayer();
+    } else if (reste) { pilote.essais = reste; reessayer(); }
     else if (manuel) annoncer("Serveur introuvable : lancez demarrer_serveur.bat sur cet ordinateur.", true);
   };
 }
@@ -202,6 +215,12 @@ function recevoir(m) {
   else if (m.type === "erreur") { if (m.pour === "configurer") pilote.config = ""; annoncer(m.texte, true); }
   else if (m.type === "ports") {
     el("sel-port").innerHTML = m.ports.length ? m.ports.map(p => `<option value="${echapper(p.port)}">${echapper(p.nom)}</option>`).join("") : `<option value="">Aucune carte détectée</option>`;
+    // Port choisi dans Configuration : présélectionné, et ouvert une seule fois si la connexion automatique est active
+    const prevu = Reglages.valeurs.port;
+    if (prevu && m.ports.some(p => p.port === prevu) && !(pilote.etat && pilote.etat.reel)) {
+      el("sel-port").value = prevu;
+      if (pilote.portAuto) { pilote.portAuto = false; envoyer({ type: "connecter", port: prevu }); }
+    }
   } else if (m.type === "point") {
     choisirCible(m.xm, m.ym);
     const libre = Math.abs(m.zm) <= 8;
@@ -351,7 +370,7 @@ function reglerDirect(actif) {
   pilote.direct = actif; majDirect();
 }
 function reglerVitesse(v) {
-  pilote.vitesse = clamp(parseFloat(v) || 60, 5, 100);
+  pilote.vitesse = clamp(parseFloat(v) || 60, 5, Reglages.valeurs.vitesseMax);
   for (const id of ["sl-vit", "num-vit"]) el(id).value = pilote.vitesse;
 }
 function reglerVitesseLigne(v) {
@@ -419,13 +438,17 @@ function choisirCible(xm, ym) {
   viser(xm, ym, pilote.phiAuto ? null : +el("num-phi").value);
   pilote.direct = direct;
 }
+/** Confirmation avant un mouvement du vrai bras, si elle est demandée dans Configuration. */
+const accord = () => !Reglages.valeurs.confirmer || !brasReel() || confirm("Le vrai bras va bouger. La zone est-elle dégagée ?");
 function allerAuPoint() {
+  if (!accord()) return;
   const p = { xm: +el("num-xm").value, ym: +el("num-ym").value, phi: pilote.phiAuto ? null : +el("num-phi").value, pince: pilote.cmd[3] };
   if (serveurPret()) envoyer({ type: "aller", ...p });
   else lancerLocal((q, f) => [{ nom: "Déplacement", pts: planAller(q, p, f) }]);
   noter("tx", `Aller en xm=${p.xm}, ym=${p.ym}${p.phi === null ? "" : `, φ=${p.phi}°`}`);
 }
 function executerArticulations(q = pilote.cmd) {
+  if (!accord()) return;
   const [t1, t4, t3, pince] = q;
   if (serveurPret()) envoyer({ type: "articulations", t1, t4, t3, pince });
   else lancerLocal((q0, f) => {
@@ -445,6 +468,7 @@ function applyArmPreset(nom) {
   rafraichirCommande(); executerArticulations();
 }
 function homeArmToLimitSwitches() {
+  if (!accord()) return;
   if (serveurPret()) return envoyer({ type: "origine" });
   const p = state.params, but = [p.t1Min, p.t4Max, 0];
   if (state.arduino.connected) {
@@ -527,6 +551,7 @@ function lancerTrajet() {
   const pts = pilote.points;
   if (!pts.length) return annoncer("Ajoutez au moins un point au trajet.", true);
   if (pilote.boucle && pts.length < 2) return annoncer("Une boucle demande au moins deux points.", true);
+  if (!accord()) return;
   if (serveurPret()) envoyer({ type: "trajet", points: pts, mode: pilote.mode, vitesse_ligne: pilote.vitesseLigne, boucle: pilote.boucle });
   else lancerLocal((q, f) => planTrajet(q, pilote.boucle ? [...pts, pts[0]] : pts, f), pilote.boucle);
   noter("tx", `Trajet de ${pts.length} point${pts.length > 1 ? "s" : ""}${pilote.boucle ? ", en boucle" : ""}`);
@@ -544,6 +569,7 @@ function cliquerVideo(e) {
   envoyer({ type: "camera_point", u: e.offsetX * i.naturalWidth / i.clientWidth, v: e.offsetY * i.naturalHeight / i.clientHeight, plan: +el("cam-plan").value || 0 });
 }
 function saisirObjet(n) {
+  if (!accord()) return;
   const m = { type: "saisir", objet: n, diametre: +el("cam-diametre").value || 30, plan: +el("cam-plan").value || 0 };
   if (el("chk-depot").checked) m.depot = { xm: +el("depot-xm").value, ym: +el("depot-ym").value };
   envoyer(m);
@@ -769,7 +795,11 @@ function appliquerGeometrie() {
 function entrerPilotage() {
   pilote.objets.groupe.visible = true;
   updatePhysicalStopAngles(); appliquerGeometrie(); listerPoints(); majLiaison(); majCamera();
-  if (["127.0.0.1", "localhost"].includes(location.hostname)) ouvrirServeur();
+  // « Enregistrer et connecter » dans Configuration demande la connexion une fois
+  let demande = false;
+  try { demande = sessionStorage.getItem("eguard_connecter") === "1"; sessionStorage.removeItem("eguard_connecter"); } catch (e) {}
+  if (pilote.portAuto === undefined) pilote.portAuto = demande || Reglages.valeurs.autoServeur;
+  if (demande || Reglages.valeurs.autoServeur) ouvrirServeur(demande);
 }
 function quitterPilotage() {
   if (!pilote.objets.groupe || !pilote.objets.groupe.visible) return;
@@ -778,4 +808,9 @@ function quitterPilotage() {
   setGripperJawHalfGap(18);
 }
 function initPilotage() { initScene(); pilote.objets.groupe.visible = false; chargerPoints(); }
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden || !Reglages.valeurs.arretCache || !brasReel()) return;
+  // En USB direct, la page ne sait pas si une prise d'origine est en cours : elle envoie toujours l'arrêt
+  if (enMouvement() || state.arduino.connected) { const bouge = enMouvement(); stopArmMotion(); if (bouge) annoncer("Onglet caché : le bras a été arrêté.", true); }
+});
 window.addEventListener("pagehide", () => { if (state.arduino.connected) ecrireUsb("STOP"); });

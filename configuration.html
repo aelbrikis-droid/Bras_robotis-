@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-GUARD — Configuration</title>
+  <link rel="icon" href="photos/logo-eguard-transparent.png" />
+  <script src="js/reglages.js"></script>
+  <script src="js/langue.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Carlito:wght@700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <script src="js/page.js" data-page="configuration"></script>
+  <main>
+    <h1>Configuration</h1>
+    <p class="lead">Réglages du bras, du rover et de l'application</p>
+
+    <div class="onglets" role="tablist" aria-label="Rubriques">
+      <button type="button" role="tab" id="t-connexion" aria-controls="p-connexion"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2v4M13 2v4M4.500 6h11v3.500a5.500 5.500 0 01-11 0zM10 15v3.500"/></svg><span>Connexion</span></button>
+      <button type="button" role="tab" id="t-machine" aria-controls="p-machine"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17.500h8M7 17.500V13M7 11a2 2 0 100-4 2 2 0 000 4zM8.500 7.500L14 3.500M14 3.500l3 3.500M17 7l-2 2M17 7l1.500 2.500"/></svg><span>Machine</span></button>
+      <button type="button" role="tab" id="t-performance" aria-controls="p-performance"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15.500a8 8 0 1114 0M10 11.500l4-4.500"/></svg><span>Performance</span></button>
+      <button type="button" role="tab" id="t-securite" aria-controls="p-securite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.800l6.500 2.500v5c0 4.200-2.700 7.200-6.500 8.900-3.800-1.700-6.500-4.700-6.500-8.900v-5zM7 10l2.200 2.200L13.200 8"/></svg><span>Sécurité</span></button>
+      <button type="button" role="tab" id="t-interface" aria-controls="p-interface"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h16v11H2zM7 17.500h6M10 14v3.500"/></svg><span>Interface</span></button>
+    </div>
+
+    <form id="reglages" novalidate>
+      <section class="carte" id="p-connexion" role="tabpanel" aria-labelledby="t-connexion" hidden>
+        <h2>Configuration de la connexion</h2>
+        <p class="sous">Liaison entre la page, le serveur Python et l'Arduino</p>
+        <div class="grille">
+          <div class="champ"><label for="c-serveur">Adresse du serveur</label><input id="c-serveur" type="text" placeholder="127.0.0.1:8000" spellcheck="false" autocomplete="off" /><small>Laisser vide pour l'adresse habituelle : 127.0.0.1:8000.</small></div>
+          <div class="champ"><label for="c-port">Port série de l'Arduino</label><select id="c-port"></select><small>« Tester la liaison » liste les cartes branchées.</small></div>
+          <div class="champ"><label for="c-baud">Vitesse de la liaison (bauds)</label><select id="c-baud" data-nombre><option>9600</option><option>57600</option><option>115200</option><option>250000</option></select><small>Pour l'USB direct seulement. Le programme Arduino du projet utilise 115200.</small></div>
+        </div>
+        <div class="test"><button class="btn" type="button" id="btn-test">Tester la liaison</button><span id="test-info" role="status"></span></div>
+        <div class="bascules">
+          <label class="bascule"><span><b>Connexion automatique</b><small>Se connecter au serveur, puis au port choisi, en ouvrant le Contrôle du bras</small></span><input type="checkbox" role="switch" id="c-autoServeur" /></label>
+          <label class="bascule"><span><b>Reconnexion automatique</b><small>Réessayer toutes les 3 s si la liaison avec le serveur est perdue</small></span><input type="checkbox" role="switch" id="c-reconnexion" /></label>
+        </div>
+      </section>
+
+      <section class="carte" id="p-machine" role="tabpanel" aria-labelledby="t-machine" hidden>
+        <h2>Dimensions et masses</h2>
+        <p class="sous">Valeurs utilisées par tous les modules. À mettre à jour quand vous mesurez le vrai rover</p>
+        <div class="grille">
+          <div class="champ"><label class="exact" for="m-L1">L₁, bras 1 (mm)</label><input id="m-L1" type="number" min="80" max="500" step="any" required /></div>
+          <div class="champ"><label class="exact" for="m-L2">L₂, bras 2 (mm)</label><input id="m-L2" type="number" min="80" max="500" step="any" required /></div>
+          <div class="champ"><label class="exact" for="m-L3">L₃, poignet à pince (mm)</label><input id="m-L3" type="number" min="0" max="250" step="any" required /></div>
+          <div class="champ"><label class="exact" for="m-a">a, manivelle (mm)</label><input id="m-a" type="number" min="25" max="140" step="any" required /></div>
+          <div class="champ"><label class="exact" for="m-h0">h₀, hauteur de l'épaule (mm)</label><input id="m-h0" type="number" min="35" max="180" step="any" required /></div>
+          <div class="champ"><label class="exact" for="m-mRover">Masse du rover sans bras (kg)</label><input id="m-mRover" type="number" min="1.5" max="11" step="any" required /></div>
+          <div class="champ"><label class="exact" for="m-mArm">Masse du bras (kg)</label><input id="m-mArm" type="number" min="0.3" max="15" step="any" required /></div>
+        </div>
+      </section>
+
+      <section class="carte" id="p-performance" role="tabpanel" aria-labelledby="t-performance" hidden>
+        <h2>Vitesses et affichage</h2>
+        <p class="sous">Valeurs prises à l'ouverture du simulateur</p>
+        <div class="grille">
+          <div class="champ" data-curseur="vitesse" data-pas="5"><label for="c-vitesse">Vitesse du bras (%)</label></div>
+          <div class="champ" data-curseur="vitesseLigne" data-pas="10"><label for="c-vitesseLigne">Vitesse en ligne droite (mm/s)</label></div>
+          <div class="champ" data-curseur="vitesseRover" data-pas="0.05"><label for="c-vitesseRover">Vitesse du rover en mission (m/s)</label></div>
+          <div class="champ" data-curseur="vitesseAnim" data-pas="0.1"><label for="c-vitesseAnim">Vitesse de l'animation de mission (×)</label></div>
+          <div class="champ"><label for="c-qualite">Qualité de la vue 3D</label><select id="c-qualite"><option value="haute">Haute : image nette et ombres</option><option value="moyenne">Moyenne : ombres, image allégée</option><option value="basse">Basse : sans ombres, pour un ordinateur lent</option></select></div>
+        </div>
+      </section>
+
+      <section class="carte" id="p-securite" role="tabpanel" aria-labelledby="t-securite" hidden>
+        <h2>Protections du bras</h2>
+        <p class="sous">Ces réglages limitent les commandes envoyées depuis cette interface</p>
+        <div class="grille"><div class="champ" data-curseur="vitesseMax" data-pas="5"><label for="c-vitesseMax">Vitesse maximale du bras (%)</label><small>Le curseur de vitesse ne pourra pas dépasser cette valeur.</small></div></div>
+        <div class="bascules">
+          <label class="bascule"><span><b>Confirmer chaque mouvement du vrai bras</b><small>Demander si la zone est dégagée avant un point, un trajet, une saisie ou la prise d'origine</small></span><input type="checkbox" role="switch" id="c-confirmer" /></label>
+          <label class="bascule"><span><b>Arrêter si l'onglet est caché</b><small>Le vrai bras s'arrête si vous changez d'onglet ou réduisez la fenêtre</small></span><input type="checkbox" role="switch" id="c-arretCache" /></label>
+        </div>
+        <p class="note">Le bouton STOP et la touche Espace arrêtent le bras depuis l'écran. Ils ne remplacent pas l'arrêt d'urgence physique, qui coupe l'alimentation des moteurs.</p>
+      </section>
+
+      <section class="carte" id="p-interface" role="tabpanel" aria-labelledby="t-interface" hidden>
+        <h2>Personnalisation de l'interface</h2>
+        <p class="sous">Thème et langue sont appliqués tout de suite</p>
+        <div class="grille">
+          <div class="champ"><label for="i-theme">Thème</label><select id="i-theme"><option value="light">Mode Clair</option><option value="dark">Mode Sombre</option></select></div>
+          <div class="champ"><label for="i-langue">Langue</label><select id="i-langue" translate="no"><option value="fr" lang="fr">Français</option><option value="en" lang="en">English</option></select></div>
+        </div>
+        <div class="bascules">
+          <label class="bascule"><span><b>Notifications</b><small>Afficher les messages d'information. Les erreurs restent toujours visibles</small></span><input type="checkbox" role="switch" id="c-notifications" /></label>
+          <label class="bascule"><span><b>Sons</b><small>Émettre un son pour les erreurs, l'arrêt d'urgence et les fins de course</small></span><input type="checkbox" role="switch" id="c-sons" /></label>
+          <label class="bascule"><span><b>Animations</b><small>Activer les transitions de l'interface</small></span><input type="checkbox" role="switch" id="c-animations" /></label>
+        </div>
+      </section>
+
+      <div class="carte actions">
+        <span id="info" role="status"></span>
+        <button class="btn" type="button" id="btn-reinit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.500 3v5h5M3.800 8a7 7 0 111 6"/></svg><span>Réinitialiser</span></button>
+        <button class="btn" type="submit" id="btn-save"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h11l3 3v11H3zM6.500 3v5h6V3M6 17v-5.500h8V17"/></svg><span>Enregistrer</span></button>
+        <button class="btn plein" type="button" id="btn-connecter"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2v4M13 2v4M4.500 6h11v3.500a5.500 5.500 0 01-11 0zM10 15v3.500"/></svg><span>Enregistrer et connecter</span></button>
+      </div>
+    </form>
+  </main>
+  <script src="js/configuration.js"></script>
+</body>
+</html>

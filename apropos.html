@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-GUARD — À propos</title>
+  <link rel="icon" href="photos/logo-eguard-transparent.png" />
+  <script src="js/reglages.js"></script>
+  <script src="js/langue.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Carlito:wght@700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <script src="js/page.js" data-page="apropos"></script>
+  <!-- Chaque texte existe en deux langues : data-l="fr" et data-l="en". Modifier les deux. -->
+<main data-l="fr" lang="fr" translate="no">
+<h1>À propos</h1>
+<p class="lead">Le projet et son interface</p>
+<section class="carte texte"><div class="presentation"><div>
+<img class="logo" src="photos/logo-eguard-transparent.png" alt="Logo E-GUARD" />
+<h2>E-GUARD, rover d’intervention</h2>
+<p>Après un incident industriel (fuite, fumée, risque chimique), une zone peut devenir dangereuse pour une personne. E-GUARD est un rover conçu pour y aller à sa place : l’opérateur reste en zone sûre, le rover s’approche, identifie un objet, le saisit et le rapporte.</p>
+<p class="devise">Explorer. Identifier. Saisir. Sécuriser.</p>
+</div><img class="maquette" src="photos/Photos%20maquette.jpeg" alt="Maquette du rover E-GUARD" /></div></section>
+<section class="carte texte" id="interface-fr">
+<h2>À quoi sert cette interface</h2>
+<p>Elle est conçue pour la commande et les simulations du projet :</p><ul>
+  <li><b>Commande :</b> piloter le bras par point, angles, trajet ou caméra, avec l’Arduino et un serveur Python sur l’ordinateur.</li>
+  <li><b>Simulations :</b> stabilité sur pente, longueurs du bras, mission complète et suspension.</li>
+  <li><b>Suivi :</b> comparer les études avec le cahier des charges et imprimer un bilan.</li>
+</ul><p>Sans matériel, tout fonctionne avec un bras virtuel. Le déplacement du rover est simulé : l’interface ne commande pas ses roues. Les résultats sont des calculs, à confirmer par des mesures sur le vrai rover.</p>
+</section>
+<section class="carte texte" id="mission-fr">
+<h2>La mission</h2>
+<ol class="etapes"><li><b>Départ</b>Le rover part de la zone sûre, commandé à distance, bras replié.</li><li><b>Rampe</b>Il franchit une pente de 15 %.</li><li><b>Passage étroit</b>Il le traverse de côté grâce à ses roues Mecanum.</li><li><b>Saisie</b>La caméra repère l’objet, le bras le saisit.</li><li><b>Retour</b>L’objet est rapporté et déposé dans le bac.</li></ol>
+</section>
+<section class="carte texte" id="rover-fr">
+<h2>Le rover</h2>
+<ul>
+  <li><b>Châssis :</b> 4 roues Mecanum motrices ; l’essieu avant tourne de ±15° sur un pivot pour garder les 4 roues au sol.</li>
+  <li><b>Bras :</b> 3 degrés de liberté, à parallélogramme, sur une base fixe, avec une pince.</li>
+  <li><b>Commande :</b> Arduino, fins de course, caméra et serveur Python.</li>
+</ul>
+</section>
+<section class="carte texte" id="cdc-fr">
+<h2>Objectifs du cahier des charges</h2>
+<p>Ce sont les performances demandées, pas des résultats mesurés.</p><div class="tab"><table>
+<tr><th>Critère</th><th>Valeur demandée</th></tr>
+<tr><td>Vitesse</td><td>au moins 0,15 m/s</td></tr>
+<tr><td>Pente</td><td>15 %</td></tr>
+<tr><td>Masse totale</td><td>12 kg au maximum</td></tr>
+<tr><td>Dimensions</td><td>450 × 550 mm au maximum, hauteur 500 mm bras plié</td></tr>
+<tr><td>Objet</td><td>cylindre Ø30 × 80 mm, 50 g, jusqu’à 100 g</td></tr>
+<tr><td>Zone de saisie</td><td>100 à 200 mm devant le rover, plateforme de 0 à 100 mm</td></tr>
+<tr><td>Durée de la collecte</td><td>8 s au maximum</td></tr>
+<tr><td>Détection d’obstacle</td><td>ultrasons de 100 à 800 mm, arrêt à 100 mm</td></tr>
+<tr><td>Autonomie</td><td>au moins 30 min, avec alerte de batterie faible</td></tr>
+<tr><td>Sécurité</td><td>arrêt d’urgence physique, arrêt si la liaison est perdue, aucun basculement</td></tr>
+</table></div>
+</section>
+<section class="carte texte" id="equipe-fr">
+<h2>Cadre du projet</h2>
+<p>Projet d’ingénierie du <b>Groupe 7</b>, cycle préparatoire intégré, 2<sup>e</sup> année (CPI 2A), 2026-2027. EMINES, School of Industrial Management, Université Mohammed VI Polytechnique (UM6P).</p>
+</section>
+</main>
+<main data-l="en" lang="en" translate="no">
+<h1>About</h1>
+<p class="lead">The project and its interface</p>
+<section class="carte texte"><div class="presentation"><div>
+<img class="logo" src="photos/logo-eguard-transparent.png" alt="E-GUARD logo" />
+<h2>E-GUARD, intervention rover</h2>
+<p>After an industrial incident (leak, smoke, chemical hazard), an area can become dangerous for people. E-GUARD is a rover designed to go there instead: the operator stays in a safe area while the rover approaches, identifies an object, grasps it and brings it back.</p>
+<p class="devise">Explore. Identify. Grasp. Secure.</p>
+</div><img class="maquette" src="photos/Photos%20maquette.jpeg" alt="Model of the E-GUARD rover" /></div></section>
+<section class="carte texte" id="interface-en">
+<h2>What this interface is for</h2>
+<p>It is designed for the control and the simulations of the project:</p><ul>
+  <li><b>Control:</b> move the arm by point, angles, path or camera, with the Arduino and a Python server on the computer.</li>
+  <li><b>Simulations:</b> stability on a slope, arm lengths, complete mission and suspension.</li>
+  <li><b>Follow-up:</b> compare the studies with the specification and print a report.</li>
+</ul><p>Without hardware, everything works with a virtual arm. The rover’s movement is simulated: the interface does not drive its wheels. The results are calculations, to be confirmed by measurements on the real rover.</p>
+</section>
+<section class="carte texte" id="mission-en">
+<h2>The mission</h2>
+<ol class="etapes"><li><b>Start</b>The rover leaves the safe area, remotely controlled, arm folded.</li><li><b>Ramp</b>It climbs a 15% slope.</li><li><b>Narrow gap</b>It crosses it sideways thanks to its Mecanum wheels.</li><li><b>Grasp</b>The camera finds the object, the arm grasps it.</li><li><b>Return</b>The object is brought back and dropped in the bin.</li></ol>
+</section>
+<section class="carte texte" id="rover-en">
+<h2>The rover</h2>
+<ul>
+  <li><b>Chassis:</b> 4 driven Mecanum wheels; the front axle turns ±15° on a pivot to keep all 4 wheels on the ground.</li>
+  <li><b>Arm:</b> 3 degrees of freedom, parallelogram linkage, on a fixed base, with a gripper.</li>
+  <li><b>Control:</b> Arduino, limit switches, camera and Python server.</li>
+</ul>
+</section>
+<section class="carte texte" id="cdc-en">
+<h2>Specification targets</h2>
+<p>These are the required performances, not measured results.</p><div class="tab"><table>
+<tr><th>Criterion</th><th>Required value</th></tr>
+<tr><td>Speed</td><td>at least 0.15 m/s</td></tr>
+<tr><td>Slope</td><td>15%</td></tr>
+<tr><td>Total mass</td><td>12 kg at most</td></tr>
+<tr><td>Dimensions</td><td>450 × 550 mm at most, 500 mm high with the arm folded</td></tr>
+<tr><td>Object</td><td>cylinder Ø30 × 80 mm, 50 g, up to 100 g</td></tr>
+<tr><td>Grasping area</td><td>100 to 200 mm in front of the rover, platform from 0 to 100 mm</td></tr>
+<tr><td>Collection time</td><td>8 s at most</td></tr>
+<tr><td>Obstacle detection</td><td>ultrasonic, 100 to 800 mm, stop at 100 mm</td></tr>
+<tr><td>Battery life</td><td>at least 30 min, with a low-battery warning</td></tr>
+<tr><td>Safety</td><td>physical emergency stop, stop if the link is lost, no tipping</td></tr>
+</table></div>
+</section>
+<section class="carte texte" id="equipe-en">
+<h2>Project framework</h2>
+<p>Engineering project by <b>Group 7</b>, integrated preparatory cycle, 2nd year (CPI 2A), 2026-2027. EMINES, School of Industrial Management, Mohammed VI Polytechnic University (UM6P).</p>
+</section>
+</main>
+</body>
+</html>
