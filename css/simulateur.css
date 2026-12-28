@@ -73,11 +73,11 @@ body { font: 400 13px/1.4 var(--sans); background: var(--bg); color: var(--ink);
 #btn-modules svg { width: 11px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fleche { width: 26px; height: 36px; border: 0; border-radius: 7px; background: none; color: var(--ink-3); font-size: 22px; line-height: 1; }
 .fleche:hover { background: var(--accent-soft); color: var(--accent-text); }
-#menu-modules { position: absolute; z-index: 12; top: calc(100% + 8px); left: 0; width: 350px; padding: 7px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 38px rgba(10, 25, 60, .24); }
+#menu-modules { position: absolute; z-index: 12; top: calc(100% + 8px); left: 0; width: 330px; padding: 7px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 38px rgba(10, 25, 60, .24); }
 .nav-btn { display: flex; align-items: center; gap: 11px; width: 100%; padding: 7px 9px; border: 0; border-radius: 8px; background: none; color: var(--ink); text-align: left; }
 .nav-btn:hover { background: var(--subtle); }
 .nav-btn.active { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
-.nav-btn img { width: 60px; height: 42px; object-fit: cover; border: 1px solid var(--line); border-radius: 6px; flex-shrink: 0; }
+.nav-btn img { width: 40px; height: 40px; flex-shrink: 0; }
 .nav-btn > span { flex: 1; } .nav-btn b { display: block; font-size: 13.5px; font-weight: 600; } .nav-btn small { font-size: 12px; color: var(--ink-3); }
 .nav-btn kbd { font-size: 11px; color: var(--ink-2); }
 .nav-cnt { padding: 0 6px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); font: 600 10.5px/1.5 var(--mono); }

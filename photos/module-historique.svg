@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" fill="none" stroke="#7a3874" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="100" cy="100" r="96.500" fill="#f5e3f3" stroke="#8a4584" stroke-width="5.500"/>
+<path d="M117 40.500H145L158 54V94Q158 97.500 154.500 97.500H117Q113.500 97.500 113.500 94V44Q113.500 40.500 117 40.500z" fill="#faeef8"/>
+<path d="M145 40.500V50.500Q145 54 148.500 54H158z" fill="#c077b6"/><path d="M124 60H151M124 66.500H151M124 73H151M124 79H151M124 85H151" stroke-width="2"/>
+<circle cx="88" cy="90" r="49" fill="#f5e3f3" stroke="none"/><circle cx="88" cy="90" r="45.500" fill="#c077b6"/><circle cx="88" cy="90" r="36.500" fill="#faeef8"/>
+<path d="M60.5 90.0L55.5 90.0M64.2 76.2L59.9 73.8M74.2 66.2L71.7 61.9M88.0 62.5L88.0 57.5M101.8 66.2L104.2 61.9M111.8 76.2L116.1 73.7M115.5 90.0L120.5 90.0" stroke-width="2.400"/>
+<path d="M88 70V90L100.500 101" stroke-width="7.500"/><path d="M88 70V90L100.500 101" stroke="#c077b6" stroke-width="3"/>
+<path d="M41 104H53L57 100H67L71 104H84Q88 104 88 109V163H36V109Q36 104 41 104zM106 103.500H161V163H99.500V110Q99.500 103.500 106 103.500z" fill="#f5e3f3" stroke="none"/>
+<rect x="41" y="108" width="42.500" height="51" rx="4" fill="#c077b6"/>
+<path d="M47 113H77.500V145L69 153.500H47z" fill="#faeef8"/><path d="M77.500 145H71Q69 145 69 147V153.500z" fill="#eccbe7"/>
+<path d="M52 113V110.500Q52 107.500 56 107.500Q57 102.500 62.200 102.500T68.500 107.500Q72.500 107.500 72.500 110.500V113z" fill="#eccbe7"/>
+<path d="M60 122H73M60 128.500H73M60 135H73M60 141.500H68" stroke-width="2"/><path d="M51 121.500L53 123.500L56 120M51 128L53 130L56 126.500M51 134.500L53 136.500L56 133M51 141L53 143L56 139.500" stroke-width="1.500"/>
+<rect x="104" y="108" width="55" height="51" rx="4" fill="#faeef8"/>
+<path d="M111 152.500V142.500H118V152.500M121.500 152.500V133.500H128.500V152.500M132.500 152.500V137.500H139.500V152.500M143.500 152.500V127.500H150.500V152.500" fill="#c077b6" stroke-width="2"/><path d="M109 152.500H153"/>
+<path d="M112 133.500L124 122L135 130L148.500 116.500M141.500 115.500H149.500V123.500"/>
+</svg>

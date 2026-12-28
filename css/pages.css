@@ -102,7 +102,7 @@ footer { padding: 0 16px 22px; text-align: center; font-size: 13px; color: var(-
 .sommaire a { padding: 9px 15px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); text-decoration: none; font-size: 14px; }
 .sommaire a:hover { border-color: var(--accent); background: var(--accent-soft); }
 .texte p { max-width: 95ch; margin-top: 10px; } .texte ul, .texte ol { max-width: 95ch; margin: 10px 0 0 20px; } .texte li { margin-bottom: 7px; }
-.tete-module { display: flex; align-items: center; gap: 14px; } .tete-module img { width: 130px; height: 91px; border: 1px solid var(--line); border-radius: 9px; }
+.tete-module { display: flex; align-items: center; gap: 14px; } .tete-module img { width: 58px; height: 58px; }
 .tab { overflow-x: auto; margin-top: 12px; }
 table { width: 100%; border-collapse: collapse; } th, td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
 th { font-weight: 600; color: var(--navy); } td:first-child { font-weight: 500; }
