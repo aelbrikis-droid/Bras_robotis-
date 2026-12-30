@@ -194,14 +194,17 @@ Circuit ⇒ Circuit
 Câblage ⇒ Wiring
 Vers ⇒ To
 Dimensions du prototype (mm) ⇒ Prototype dimensions (mm)
-pas du Bras 1 ⇒ Arm 1 step
-sens du Bras 1 ⇒ Arm 1 direction
-pas de la manivelle ⇒ crank step
-sens de la manivelle ⇒ crank direction
-EN+ des deux TB6560 ⇒ EN+ on both TB6560
-activation ⇒ enable
+marron, pas ⇒ brown, step
+orange, sens ⇒ orange, direction
+jaune, activation ⇒ yellow, enable
 CLK−, CW−, EN− des deux TB6560 ⇒ CLK−, CW−, EN− on both TB6560
-masse des signaux ⇒ signal ground
+noirs, tous reliés ⇒ black, all joined
+Moteurs ⇒ Motors
+bleu, rouge, vert, noir ⇒ blue, red, green, black
+h₀ : hauteur des cales sous les moteurs ⇒ h₀: height of the blocks under the motors
+Le bras ne peut pas toucher FC1 avec ces dimensions : homing impossible. ⇒ The arm cannot touch FC1 with these dimensions: homing impossible.
+Le bras ne peut pas toucher FC2 avec ces dimensions : homing impossible. ⇒ The arm cannot touch FC2 with these dimensions: homing impossible.
+Le bras ne peut pas toucher FC1 et FC2 avec ces dimensions : homing impossible. ⇒ The arm cannot touch FC1 and FC2 with these dimensions: homing impossible.
 Capteur FC1 ⇒ Sensor FC1
 Capteur FC2 ⇒ Sensor FC2
 autre fil à GND ⇒ other wire to GND

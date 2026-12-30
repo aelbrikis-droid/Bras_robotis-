@@ -69,7 +69,7 @@ def test_objet_decale_refuse():
         plan.saisir(Bras.creer().depart, -16, 330, -40, 30, Bras.creer())
 
 
-PROTOTYPE = {"L1": 250, "L2": 230, "L3": 0, "a": 70, "h0": 56}
+PROTOTYPE = {"L1": 250, "L2": 230, "L3": 0, "a": 70, "h0": 46}
 
 
 def test_prototype_sans_pince():

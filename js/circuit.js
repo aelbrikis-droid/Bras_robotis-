@@ -4,17 +4,21 @@
    Ce module est affiché seulement dans le contrôle du bras. */
 const CABLAGE = [
   // couleur, départ, arrivée
-  ["#f59e0b", "D2", "TB6560 θ₁ · CLK+", "pas du Bras 1"],
-  ["#2563eb", "D5", "TB6560 θ₁ · CW+", "sens du Bras 1"],
-  ["#fde047", "D3", "TB6560 θ₄ · CLK+", "pas de la manivelle"],
-  ["#7c3aed", "D6", "TB6560 θ₄ · CW+", "sens de la manivelle"],
-  ["#e5e7eb", "D8", "EN+ des deux TB6560", "activation"],
-  ["#111827", "GND", "CLK−, CW−, EN− des deux TB6560", "masse des signaux"],
-  ["#16a34a", "D9", "Capteur FC1", "autre fil à GND"],
-  ["#db2777", "D10", "Capteur FC2", "autre fil à GND"],
+  ["#7b3f12", "D4", "TB6560 θ₁ · CLK+", "marron, pas"],
+  ["#ff7a00", "D3", "TB6560 θ₁ · CW+", "orange, sens"],
+  ["#ffd60a", "D2", "TB6560 θ₁ · EN+", "jaune, activation"],
+  ["#7b3f12", "D7", "TB6560 θ₄ · CLK+", "marron, pas"],
+  ["#ff7a00", "D6", "TB6560 θ₄ · CW+", "orange, sens"],
+  ["#ffd60a", "D5", "TB6560 θ₄ · EN+", "jaune, activation"],
+  ["#111827", "GND", "CLK−, CW−, EN− des deux TB6560", "noirs, tous reliés"],
+  ["#7c3aed", "D52", "Capteur FC1", "autre fil à GND"],
+  ["#db2777", "D53", "Capteur FC2", "autre fil à GND"],
   ["#dc2626", "Alimentation 12 à 24 V", "+ et GND des deux TB6560", "pas par l'Arduino"],
 ];
-const BROCHE = { D2: 57.15, D3: 54.61, D5: 49.53, D6: 46.99, D8: 41.66, D9: 39.12, D10: 36.58, GND: 26.42 };   // abscisse sur la carte (mm)
+const FILS_MOTEUR = [["#2563eb", "bleu"], ["#dc2626", "rouge"], ["#16a34a", "vert"], ["#111827", "noir"]];   // sur A+, A−, B+, B−
+// Position des broches sur la carte (mm) : rangée numérique, puis connecteur double du bout (52, 53 et leurs GND)
+const BROCHE = { D2: [57.15, 50.8], D3: [54.61, 50.8], D4: [52.07, 50.8], D5: [49.53, 50.8], D6: [46.99, 50.8], D7: [44.45, 50.8], GND: [26.42, 50.8],
+  D52: [93.98, 10.16], D53: [96.52, 10.16], GND52: [93.98, 7.62], GND53: [96.52, 7.62] };
 const MEGA = { x: -129.5, y: 13, z: 96 }, TB = { x: -127, z: -98, y: [27, 63] };   // position sur la plaque ; TB.y : étage du bas (θ₁) et du haut (θ₄)
 const circuit = { groupe: null, voyants: null };
 
@@ -29,8 +33,9 @@ function dessinCarte(l, h, fond, dessiner) {
 function tirage(graine) { let s = graine; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
 function circuit3D(h0) {
-  if (circuit.groupe) return circuit.groupe;
-  const G = circuit.groupe = new THREE.Group();
+  if (circuit.groupe && circuit.h0 === h0) return circuit.groupe;
+  if (circuit.groupe) circuit.groupe.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); });
+  const G = circuit.groupe = new THREE.Group(); circuit.h0 = h0;   // les fils des moteurs suivent la hauteur des cales
   const mat = (color, roughness = 0.55, metalness = 0.1) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
   const M = { noir: mat(0x15171b), gris: mat(0x4b5563), metal: mat(0xc9ced6, 0.3, 0.8), laiton: mat(0xc9a14a, 0.35, 0.75), blanc: mat(0xf1f3f5), rouge: mat(0xc81e1e, 0.45), vert: mat(0x2e9e4f, 0.5),
     alu: mat(0xaab2bd, 0.4, 0.7), bleuCondo: mat(0x1f2937, 0.35, 0.3), orange: mat(0xd97706) };
@@ -118,25 +123,28 @@ function circuit3D(h0) {
 
   // ---------------------------------------------------------- fils
   const fil = (points, couleur, r = 0.85) => {
-    const o = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), false, "centripetal"), 12 * points.length, r, 7), mat(new THREE.Color(couleur), 0.6, 0.02));
+    const o = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), false, "centripetal"), 12 * points.length, r, 7), mat(new THREE.Color(couleur).convertSRGBToLinear(), 0.6, 0.02));
     o.castShadow = true; G.add(o);
   };
-  const broche = (nom, d = 0) => [MEGA.x + BROCHE[nom] + d, MEGA.y + 9, MEGA.z - 50.8];
+  const broche = (nom, d = 0) => [MEGA.x + BROCHE[nom][0] + d, MEGA.y + 9, MEGA.z - BROCHE[nom][1]];
   const signal = (e, i) => [TB.x - 0.5, TB.y[e] + 5, TB.z + 12.3 + 5.08 * i], puissance = (e, i) => [TB.x + 75.5, TB.y[e] + 5, TB.z + 12.3 + 5.08 * i];
   const teinte = nom => CABLAGE.find(l => l[1] === nom)[0];
   const versDriver = (nom, e, i, k, d = 0) => {
     const [x, y, z] = broche(nom, d), f = signal(e, i);
     fil([[x, y - 4, z], [x, y + 9 + k, z - 2], [x - 14, y + 17 + k, z - 11], [-124 - k * 0.7, 40 + k, 12 + k], [-138 - k, f[1] + 4 + k * 0.6, -18], [f[0] - 11 - k * 0.6, f[1] + 1, f[2] + 6], f], teinte(nom));
   };
-  versDriver("D2", 0, 0, 0); versDriver("D5", 0, 2, 2); versDriver("D3", 1, 0, 4); versDriver("D6", 1, 2, 6);
-  versDriver("D8", 0, 4, 3); versDriver("D8", 1, 4, 7, 0.5); versDriver("GND", 0, 1, 1); versDriver("GND", 1, 1, 5, 0.5);
-  for (const e of [0, 1]) for (const i of [1, 3]) { const a = signal(e, i), b = signal(e, i + 2); fil([a, [a[0] - 5, a[1] - 3, a[2] + 2], [b[0] - 5, b[1] - 3, b[2] - 2], b], "#111827"); }   // les bornes « − » sont reliées
-  for (const [nom, z] of [["D9", -11.5], ["D10", 11.5]]) {
-    const [x, y, zb] = broche(nom), m = broche("GND", nom === "D9" ? -0.4 : 0.9);
-    fil([[x, y - 4, zb], [x - 2, y + 8, zb - 3], [x - 16, 28, 34], [-119, 22, z + 12], [-117, 18, z + 1], [-110, 18.5, z]], teinte(nom));
-    fil([[m[0], m[1] - 4, m[2]], [m[0] - 1, m[1] + 6, m[2] - 3], [-116, 22, 32], [-121, 12, z + 11], [-119, 9, z + 1], [-110, 8.5, z]], "#111827");
+  ["D4", "D3", "D2"].forEach((n, i) => versDriver(n, 0, 2 * i, 1.6 * i)); ["D7", "D6", "D5"].forEach((n, i) => versDriver(n, 1, 2 * i, 4.8 + 1.6 * i));
+  // Les bornes « − » des deux drivers sont toutes reliées, avec un seul départ vers GND
+  versDriver("GND", 0, 1, 2.4);
+  const pont = (a, b, k) => fil([a, [a[0] - k, a[1] - 3, a[2] + 2], [b[0] - k, b[1] - 3, b[2] - 2], b], "#111827");
+  for (const e of [0, 1]) for (const i of [1, 3]) pont(signal(e, i), signal(e, i + 2), 5);
+  { const a = signal(0, 5), b = signal(1, 5); fil([a, [a[0] - 9, a[1] + 2, a[2] + 3], [b[0] - 9, b[1] - 4, b[2] + 3], b], "#111827"); }
+  for (const [nom, z] of [["D52", -11.5], ["D53", 11.5]]) {
+    const [x, y, zb] = broche(nom), m = broche("GND" + nom.slice(1)), d = z < 0 ? 0 : 3;
+    fil([[x, y - 4, zb], [x, y + 9 + d, zb - 2], [x - 14, y + 13 + d, 62 + d], [-88 + d, 33 + d, 38], [-119, 22, z + 12], [-117, 18, z + 1], [-110, 18.5, z]], teinte(nom));
+    fil([[m[0], m[1] - 4, m[2]], [m[0], m[1] + 7 + d, m[2] - 2], [m[0] - 15, m[1] + 10 + d, 60 + d], [-90 + d, 29 + d, 35], [-121, 12, z + 11], [-119, 9, z + 1], [-110, 8.5, z]], "#111827");
   }
-  const phases = ["#111827", "#16a34a", "#dc2626", "#2563eb"], haut = h0 + 27;   // A+, A−, B+, B− ; les fils sortent en haut des moteurs, comme dans la CAO
+  const phases = FILS_MOTEUR.map(f => f[0]), haut = h0 + 27;   // les fils sortent en haut des moteurs, comme dans la CAO
   phases.forEach((k, i) => {
     const d = (i - 1.5) * 1.8, a = puissance(0, 2 + i), b = puissance(1, 2 + i);
     fil([[d, haut - 2, -77], [d - 5, haut + 9, -80], [-24, haut + 2, -84 + d], [-37, 50, -80 + d], [a[0] + 9, a[1] + 3, a[2]], a], k);
@@ -164,4 +172,4 @@ function voirCircuit() {
   const o = armMountGroup.localToWorld(new THREE.Vector3(-72, 30, 0)), p = armMountGroup.localToWorld(new THREE.Vector3(-265, 235, 130));
   placerCamera(p.toArray(), o.toArray());
 }
-document.getElementById("table-cablage").innerHTML = `<table class="cmp-table cablage"><thead><tr><th>Arduino</th><th>Vers</th></tr></thead><tbody>${CABLAGE.map(([k, a, b, c]) => `<tr><td><i style="background:${k}"></i><span>${a}</span></td><td><span>${b}</span><br><small>${c}</small></td></tr>`).join("")}</tbody></table>`;
+document.getElementById("table-cablage").innerHTML = `<table class="cmp-table cablage"><thead><tr><th>Arduino</th><th>Vers</th></tr></thead><tbody>${CABLAGE.map(([k, a, b, c]) => `<tr><td><i style="background:${k}"></i><span>${a}</span></td><td><span>${b}</span><br><small>${c}</small></td></tr>`).join("")}<tr><td>${FILS_MOTEUR.map(f => `<i style="background:${f[0]}"></i>`).join("")}<span>Moteurs</span></td><td><span>A+, A−, B+, B−</span><br><small>bleu, rouge, vert, noir</small></td></tr></tbody></table>`;

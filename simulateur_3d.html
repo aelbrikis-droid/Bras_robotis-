@@ -284,6 +284,7 @@
           <div class="field-item"><span>a</span><span class="unit-wrap"><input type="number" id="p-a" value="55" min="25" max="140" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
           <div class="field-item"><span>h<sub>0</sub></span><span class="unit-wrap"><input type="number" id="p-h0" value="56" min="35" max="180" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
         </div>
+        <div id="note-h0" class="diag" hidden></div>
       </section>
     </aside>
 
@@ -679,17 +680,25 @@ function clearanceBielleIToFC2(t4, p) {
   return Math.hypot(lx - cx, ly) - (15.0 + rEff);
 }
 
+/** Angles où le bras touche FC1 et FC2. Les capteurs sont vissés sur la plaque : leur hauteur ne dépend pas de h0. */
 function updatePhysicalStopAngles() {
   const p = state.params;
-  const dh0 = p.h0 - 56.0;
-  state.fc1Roller = { x: -66.1, y: 33.6 + dh0, r: 2.3 };
-  state.fc2Roller = { x: -65.4, y: 33.6 + dh0, r: 2.3 };
-  let lo = rad(-60), hi = rad(30);
-  for (let i = 0; i < 28; i++) { const m = 0.5 * (lo + hi); if (clearanceBras1TabToFC1(m, p) <= 0) lo = m; else hi = m; }
-  p.t1Min = deg(hi);
-  lo = rad(-30); hi = rad(60);
-  for (let i = 0; i < 28; i++) { const m = 0.5 * (lo + hi); if (clearanceBielleIToFC2(m, p) <= 0) hi = m; else lo = m; }
-  p.t4Max = deg(lo);
+  state.fc1Roller = { x: -66.1, y: 33.6, r: 2.3 };
+  state.fc2Roller = { x: -65.4, y: 33.6, r: 2.3 };
+  // Premier contact en partant de la zone libre, puis affinage ; null si le capteur est hors d'atteinte
+  const contact = (jeu, depart, fin) => {
+    const pas = Math.sign(fin - depart) * 0.5;
+    for (let d = depart; Math.abs(d - depart) <= Math.abs(fin - depart); d += pas) {
+      if (jeu(rad(d), p) > 0) continue;
+      let libre = d - pas, touche = d;
+      for (let i = 0; i < 20; i++) { const m = 0.5 * (libre + touche); if (jeu(rad(m), p) <= 0) touche = m; else libre = m; }
+      return libre;
+    }
+    return null;
+  };
+  const c1 = contact(clearanceBras1TabToFC1, 30, -60), c4 = contact(clearanceBielleIToFC2, -30, 60);
+  state.capteursLoin = [c1 === null && "FC1", c4 === null && "FC2"].filter(Boolean);
+  p.t1Min = c1 ?? -15; p.t4Max = c4 ?? 60;
   const sl1 = document.getElementById("sl-t1"), sl4 = document.getElementById("sl-t4");
   if (sl1) sl1.min = p.t1Min.toFixed(1);
   if (sl4) sl4.max = p.t4Max.toFixed(1);
@@ -1694,7 +1703,8 @@ function buildSwSubmeshGroup(submeshes, opts = {}) {
     const vB = decodeB64ToUint8(sm.v), qV = new Uint16Array(vB.buffer, vB.byteOffset, vB.byteLength / 2);
     const pos = new Float32Array(sm.nV * 3);
     const sp0 = sm.span[0] / 65535, sp1 = sm.span[1] / 65535, sp2 = sm.span[2] / 65535;
-    const isWood = sm.c && sm.c.startsWith("wood_");
+    const matiere = opts.calesBois && sm.c === "motor_support" ? "wood_bielle" : sm.c;   // le prototype a des cales en bois sous les moteurs
+    const isWood = matiere && matiere.startsWith("wood_");
     const uv = isWood ? new Float32Array(sm.nV * 2) : null;
     for (let k = 0; k < sm.nV; k++) {
       let vx = sm.min[0] + qV[3 * k] * sp0;
@@ -1708,7 +1718,7 @@ function buildSwSubmeshGroup(submeshes, opts = {}) {
         else if (vx > 15 && endStart > 15) vx = 15 + (vx - 15) * ((toL - 30) / (fromL - 30));
       } else if (opts.scalePosX && vx > 0) vx *= opts.scalePosX;
       if (opts.scaleNegX && vx < 0) vx *= opts.scaleNegX;
-      if (opts.shiftYAbove5 && vy > 5.2) vy += opts.shiftYAbove5;
+      if (opts.shiftYAbove5 && vy > 5.2 && vx > -40) vy += opts.shiftYAbove5;
       pos[3 * k] = vx; pos[3 * k + 1] = vy; pos[3 * k + 2] = vz;
       if (uv) {
         // Grain bois aligné sur la face supérieure pour la base (X,Z) et le long des bras (X,Y)
@@ -1723,7 +1733,7 @@ function buildSwSubmeshGroup(submeshes, opts = {}) {
     if (uv) geom.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
     geom.setIndex(new THREE.BufferAttribute(idxA, 1));
     geom.computeVertexNormals();
-    const mesh = new THREE.Mesh(geom, getSolidWorksArmMaterial(sm.c));
+    const mesh = new THREE.Mesh(geom, getSolidWorksArmMaterial(matiere));
     if (sm.c === "sw_dark" || sm.c === "sw_red") separerFinsDeCourse(mesh);
     mesh.castShadow = true; mesh.receiveShadow = true;
     if (opts.addEdges && (sm.nT < 2500 || sm.c === "nema_stator" || sm.c === "nema_cap")) {
@@ -1752,7 +1762,7 @@ function rebuildMechanicalAssembly() {
     const sA  = p.a  / cad.a;
     const dh0 = p.h0 - cad.h0;
 
-    baseGroup.add(buildSwSubmeshGroup(swArm.groups.base, { shiftYAbove5: dh0, addEdges: true }));
+    baseGroup.add(buildSwSubmeshGroup(swArm.groups.base, { shiftYAbove5: dh0, addEdges: true, calesBois: prototypeActif() }));
     swFC1 = null; swFC2 = null;
 
     linkBras1 = new THREE.Group();
@@ -2838,11 +2848,7 @@ function appliquerEtude(item) {
   }
 
   // Synchroniser tous les champs UI (Bras, Implantation, Basculement, Mission)
-  document.getElementById("p-L1").value = state.params.L1;
-  document.getElementById("p-L2").value = state.params.L2;
-  document.getElementById("p-L3").value = state.params.L3;
-  document.getElementById("p-a").value  = state.params.a;
-  document.getElementById("p-h0").value = state.params.h0;
+  afficherDimensions();
   for (const k of ["sl-dav","num-dav","sl-tip-dav","num-tip-dav"]) document.getElementById(k).value = state.rover.dAv;
   afficherObjet();
   document.getElementById("sl-pred-phi").value = item.rover.phiDeg || 90; document.getElementById("num-pred-phi").value = item.rover.phiDeg || 90;
@@ -3274,15 +3280,14 @@ function startTippingMotion() {
 
 function onParamChange() {
   if (state.appMode === "simulation" && enMouvement()) {
-    for (const k of ["L1", "L2", "L3", "a", "h0"]) document.getElementById("p-" + k).value = state.params[k];
+    afficherDimensions();
     return annoncer("Arrêtez le bras avant de changer ses dimensions.", true);
   }
   for (const k of ["L1", "L2", "L3", "a", "h0"]) {
     const e = document.getElementById("p-" + k), v = parseFloat(e.value);
-    state.params[k] = Number.isNaN(v) ? state.params[k] : clamp(v, +e.min, +e.max);
-    e.value = state.params[k];
+    if (!Number.isNaN(v)) state.params[k] = clamp(v, +e.min, +e.max) + (k === "h0" ? sousAxe() : 0);
   }
-  rebuildMechanicalAssembly(); setGripperJawHalfGap(state.gripperHalfGap);
+  rebuildMechanicalAssembly(); afficherDimensions(); setGripperJawHalfGap(state.gripperHalfGap);
   if (state.appMode === "simulation") { garderPrototype(); appliquerGeometrie(); }
   updateUI();
 }

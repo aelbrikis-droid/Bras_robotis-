@@ -27,7 +27,8 @@ def test_hors_portee():
 
 @pytest.mark.skipif(not shutil.which("node"), reason="Node.js absent")
 @pytest.mark.parametrize("dims", [{}, {"L1": 210, "L2": 240, "L3": 80, "a": 60, "h0": 70},
-                                  {"L1": 250, "L2": 230, "L3": 0, "a": 70, "h0": 56}])
+                                  {"L1": 250, "L2": 230, "L3": 0, "a": 70, "h0": 46},
+                                  {"L3": 0, "a": 70, "h0": 36}, {"h0": 120}])
 def test_identique_a_la_page(dims, tmp_path):
     source = HTML.read_text(encoding="utf-8")
 

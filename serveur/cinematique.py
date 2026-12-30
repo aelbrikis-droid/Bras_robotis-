@@ -56,12 +56,12 @@ class Bras:
 
     @property
     def depart(self) -> tuple[float, float, float, float]:
-        return (10.0, -22.0, -22.0 if self.L3 else 0.0, 18.0)   # sans pince (L3 = 0), θ3 n'existe pas
+        return (max(10.0, self.t1_min + 3), min(-22.0, self.t4_max - 3), -22.0 if self.L3 else 0.0, 18.0)   # sans pince (L3 = 0), θ3 n'existe pas
 
 
 def _jeu_fc1(t1: float, b: Bras) -> float:
     r = 2.3 - 0.6
-    dx, dy = -66.1, 33.6 + (b.h0 - 56.0) - b.h0
+    dx, dy = -66.1, 33.6 - b.h0   # capteur vissé sur la plaque : hauteur fixe
     ang = pi / 2 - t1
     lx, ly = dx * cos(ang) + dy * sin(ang), -dx * sin(ang) + dy * cos(ang)
     if -15 <= lx <= 15 and 15 <= ly <= 70:
@@ -71,26 +71,35 @@ def _jeu_fc1(t1: float, b: Bras) -> float:
 
 def _jeu_fc2(t4: float, b: Bras) -> float:
     r = 2.3 - 0.6
-    dx, dy = -65.4, 33.6 + (b.h0 - 56.0) - b.h0
+    dx, dy = -65.4, 33.6 - b.h0
     ang = t4 + pi
     lx, ly = dx * cos(ang) + dy * sin(ang), -dx * sin(ang) + dy * cos(ang)
     return hypot(lx - borner(lx, 0, b.a), ly) - (15.0 + r)
 
 
+def _contact(jeu, b: Bras, depart: float, fin: float) -> float | None:
+    """Premier contact en partant de la zone libre ; None si le capteur est hors d'atteinte."""
+    pas = 0.5 if fin > depart else -0.5
+    for i in range(round((fin - depart) / pas) + 1):
+        touche = depart + i * pas
+        if jeu(radians(touche), b) > 0:
+            continue
+        libre = touche - pas
+        for _ in range(20):
+            m = (libre + touche) / 2
+            libre, touche = (libre, m) if jeu(radians(m), b) <= 0 else (m, touche)
+        return libre
+    return None
+
+
 def _butee_fc1(b: Bras) -> float:
-    lo, hi = radians(-60), radians(30)
-    for _ in range(28):
-        m = (lo + hi) / 2
-        lo, hi = (m, hi) if _jeu_fc1(m, b) <= 0 else (lo, m)
-    return degrees(hi)
+    r = _contact(_jeu_fc1, b, 30, -60)
+    return -15.0 if r is None else r
 
 
 def _butee_fc2(b: Bras) -> float:
-    lo, hi = radians(-30), radians(60)
-    for _ in range(28):
-        m = (lo + hi) / 2
-        lo, hi = (lo, m) if _jeu_fc2(m, b) <= 0 else (m, hi)
-    return degrees(lo)
+    r = _contact(_jeu_fc2, b, -30, 60)
+    return 60.0 if r is None else r
 
 
 def mgd(t1: float, t4: float, t3: float, b: Bras) -> dict:

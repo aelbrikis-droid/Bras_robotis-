@@ -8,7 +8,7 @@
    Angles en degrés, longueurs en mm. xm = vertical, ym = horizontal, zm = latéral (droite).
    Ce fichier est chargé avant le script principal, dont il utilise state, mgd3DDL, scene…
    ============================================================================ */
-const PROTOTYPE = { L1: 250, L2: 230, L3: 0, a: 70, h0: 56 };   // cotes de la CAO du bras réalisé, sans pince : le bout du bras est B
+const PROTOTYPE = { L1: 250, L2: 230, L3: 0, a: 70, h0: 46 };   // cotes de la CAO du bras réalisé, sans pince : le bout du bras est B
 const CLE_PROTOTYPE = "eguard_prototype";
 const VMAX = [60, 60, 90, 40], AMAX = [150, 150, 300, 200], PAS_T = 0.02;
 const AXES = ["t1", "t4"];     // θ₃ et la pince restent dans les messages, toujours à 0 et 18
@@ -82,10 +82,12 @@ function planLineaire(q0, p, f, v = pilote.vitesseLigne) {
   }
   return pts;
 }
+/** Pose sûre, à l'écart des deux capteurs. */
+const poseDepart = () => [Math.max(10, state.params.t1Min + 3), Math.min(-22, state.params.t4Max - 3), 0];
 function planAller(q0, p, f) {
   const r = resoudre(p.xm, p.ym);
   if (!r.q) throw new Error(r.msg);
-  const but = [...r.q, q0[3]], relais = [10, -22, 0, q0[3]];
+  const but = [...r.q, q0[3]], relais = [...poseDepart(), q0[3]];
   let erreur;
   for (const essai of [() => planArticulaire(q0, but, f), () => planLineaire(q0, p, f, 120),
                        () => [...planArticulaire(q0, relais, f), ...planArticulaire(relais, but, f)]]) {
@@ -467,14 +469,14 @@ function executerArticulations(q = pilote.cmd) {
   const [t1, t4, t3, pince] = q;
   if (serveurPret()) envoyer({ type: "articulations", t1, t4, t3, pince });
   else lancerLocal((q0, f) => {
-    const relais = [10, -22, 0, q0[3]];
+    const relais = [...poseDepart(), q0[3]];
     try { return [{ nom: "Déplacement", pts: planArticulaire(q0, q, f) }]; }
     catch (e) { return [{ nom: "Dégagement", pts: planArticulaire(q0, relais, f) }, { nom: "Déplacement", pts: planArticulaire(relais, q, f) }]; }
   });
   noter("tx", `θ₁=${t1.toFixed(1)}° θ₄=${t4.toFixed(1)}°`);
 }
 function applyArmPreset(nom) {
-  let q = [10, -22, 0];
+  let q = poseDepart();
   if (nom === "folded") {
     const f = getArmFoldedAngles(); q = [deg(f.t1), deg(f.t4), 0];
     if (refus(q)) return annoncer("La pose repliée n'est pas atteignable avec ce montage.", true);
@@ -483,6 +485,7 @@ function applyArmPreset(nom) {
   rafraichirCommande(); executerArticulations();
 }
 function homeArmToLimitSwitches() {
+  if (state.capteursLoin.length) return annoncer(`Le bras ne peut pas toucher ${state.capteursLoin.join(" et ")} avec ces dimensions : homing impossible.`, true);
   if (!accord()) return;
   if (serveurPret()) return envoyer({ type: "origine" });
   const p = state.params, but = [p.t1Min, p.t4Max, 0];
@@ -798,26 +801,36 @@ function setArmContext(ctx) {
 // ------------------------------------------------------------ cotes du prototype
 /* Le contrôle du bras utilise les cotes du bras réalisé ; les autres modules gardent celles de l'étude. */
 const prototypeActif = () => !!state.paramsEtude;
+/* Sur le prototype, h0 se mesure comme en vrai : la hauteur des cales en bois sous les moteurs.
+   L'axe des moteurs est plus haut de 26 mm : plaque de 5 mm et demi-moteur NEMA 17 de 21 mm. */
+const sousAxe = () => prototypeActif() ? 26 : 0;
+function afficherDimensions() {
+  const h = el("p-h0"), n = el("note-h0"), loin = state.capteursLoin || [], proto = prototypeActif();
+  [h.min, h.max] = proto ? [10, 100] : [35, 180];
+  for (const k of ["L1", "L2", "L3", "a"]) el("p-" + k).value = state.params[k];
+  h.value = +(state.params.h0 - sousAxe()).toFixed(1);
+  n.hidden = !proto; n.classList.toggle("c-err", loin.length > 0);
+  n.textContent = loin.length ? `Le bras ne peut pas toucher ${loin.join(" et ")} avec ces dimensions : homing impossible.` : "h₀ : hauteur des cales sous les moteurs";
+}
 function cotesPrototype() {
   const c = { ...PROTOTYPE };
-  try { const l = JSON.parse(Reglages.lire(CLE_PROTOTYPE)) || {}; for (const k of ["L1", "L2", "a", "h0"]) if (Number.isFinite(l[k])) c[k] = clamp(l[k], +el("p-" + k).min, +el("p-" + k).max); } catch (e) {}
+  try { const l = JSON.parse(Reglages.lire(CLE_PROTOTYPE)) || {}; for (const k of ["L1", "L2", "a"]) if (Number.isFinite(l[k])) c[k] = clamp(l[k], +el("p-" + k).min, +el("p-" + k).max); if (Number.isFinite(l.cale)) c.h0 = clamp(l.cale, 10, 100) + 26; } catch (e) {}
   return c;
 }
-function garderPrototype() { const { L1, L2, a, h0 } = state.params; Reglages.ecrire(CLE_PROTOTYPE, JSON.stringify({ L1, L2, a, h0 })); }
+function garderPrototype() { const { L1, L2, a, h0 } = state.params; Reglages.ecrire(CLE_PROTOTYPE, JSON.stringify({ L1, L2, a, cale: h0 - 26 })); }
 function choisirDimensions(prototype) {
   if (prototype === prototypeActif()) return;
   if (prototype) {
     state.poseEtude = [state.t1, state.t4, state.t3]; state.paramsEtude = state.params;
     state.params = { ...state.params, ...cotesPrototype() };
   } else { state.params = state.paramsEtude; state.paramsEtude = null; [state.t1, state.t4, state.t3] = state.poseEtude; }
-  for (const k of ["L1", "L2", "L3", "a", "h0"]) el("p-" + k).value = state.params[k];
   el("champ-L3").hidden = prototype;
   el("titre-dims").textContent = prototype ? "Dimensions du prototype (mm)" : "Dimensions du bras (mm)";
-  rebuildMechanicalAssembly();
+  rebuildMechanicalAssembly(); afficherDimensions();
 }
 /** À appeler quand les dimensions ou le montage changent. */
 function appliquerGeometrie() {
-  if (!serveurPret() && !state.arduino.connected && refus(pilote.q)) pilote.q = [10, -22, 0, pilote.q[3]];
+  if (!serveurPret() && !state.arduino.connected && refus(pilote.q)) pilote.q = [...poseDepart(), pilote.q[3]];
   if (refus(pilote.cmd)) pilote.cmd = [...pilote.q];
   pilote.cible = { ok: true, texte: "" };
   for (const [id, v] of [["sl-t1", { min: state.params.t1Min.toFixed(1) }], ["sl-t4", { max: state.params.t4Max.toFixed(1) }]]) Object.assign(el(id), v);

@@ -15,11 +15,12 @@
 
 // ===================== RÉGLAGES =====================
 // Axe 1 = Bras 1 (θ1), axe 2 = manivelle (θ4).
-// Sur chaque TB6560 : CLK+ et CW+ aux broches ci-dessous ; CLK-, CW- et EN- à GND.
-const uint8_t PIN_PAS[2]  = {2, 3};           // CLK+
-const uint8_t PIN_DIR[2]  = {5, 6};           // CW+
-const uint8_t PIN_ACTIVATION = 8;             // EN+ des deux drivers (bas = moteurs alimentés) ; peut rester débranché
-const uint8_t PIN_FC[2]   = {9, 10};          // FC1 (θ1 minimum), FC2 (θ4 maximum) ; l'autre fil à GND
+// Sur chaque TB6560 : CLK+, CW+ et EN+ aux broches ci-dessous ; CLK-, CW- et EN- reliés ensemble à GND (fils noirs).
+const uint8_t PIN_CLK[2]  = {4, 7};           // CLK+, fil marron : pas
+const uint8_t PIN_DIR[2]  = {3, 6};           // CW+, fil orange : sens
+const uint8_t PIN_EN[2]   = {2, 5};           // EN+, fil jaune : activation
+const uint8_t EN_ACTIF    = LOW;              // niveau de EN+ qui alimente le moteur ; mettre HIGH si les moteurs restent libres
+const uint8_t PIN_FDC[2]  = {52, 53};         // FC1 (θ1 minimum), FC2 (θ4 maximum) ; l'autre fil à GND
 const bool    FC_NORMALEMENT_FERME = false;   // true si le contact est câblé en NF (plus sûr)
 const float   MICROPAS    = 16;               // doit être égal au réglage DIP des TB6560 (tableau imprimé sur la carte)
 const float   REDUCTION[2] = {1.0, 1.0};      // 1 = moteur en prise directe
@@ -59,7 +60,7 @@ char sortie[64];
 uint8_t iSortie = 0, nSortie = 0;
 
 bool contactBrut(uint8_t i) {
-  bool haut = digitalRead(PIN_FC[i]) == HIGH;
+  bool haut = digitalRead(PIN_FDC[i]) == HIGH;
   return FC_NORMALEMENT_FERME ? haut : !haut;
 }
 
@@ -108,9 +109,9 @@ void avancerMoteur(uint8_t i) {
     digitalWrite(PIN_DIR[i], (sens == SENS[i]) ? HIGH : LOW);
     delayMicroseconds(ATTENTE_SENS);
   }
-  digitalWrite(PIN_PAS[i], HIGH);
+  digitalWrite(PIN_CLK[i], HIGH);
   delayMicroseconds(LARGEUR_PAS);
-  digitalWrite(PIN_PAS[i], LOW);
+  digitalWrite(PIN_CLK[i], LOW);
   a.position += positif ? 1 : -1;
 }
 
@@ -227,10 +228,9 @@ void preparerTelemetrie() {
 void setup() {
   Serial.begin(115200);
   for (uint8_t i = 0; i < 2; i++) {
-    pinMode(PIN_PAS[i], OUTPUT); pinMode(PIN_DIR[i], OUTPUT); pinMode(PIN_FC[i], INPUT_PULLUP);
+    pinMode(PIN_CLK[i], OUTPUT); pinMode(PIN_DIR[i], OUTPUT); pinMode(PIN_FDC[i], INPUT_PULLUP);
+    digitalWrite(PIN_EN[i], EN_ACTIF); pinMode(PIN_EN[i], OUTPUT);
   }
-  pinMode(PIN_ACTIVATION, OUTPUT);
-  digitalWrite(PIN_ACTIVATION, LOW);
   message(F("INFO E-GUARD pret, faire le homing"));
 }
 

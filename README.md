@@ -13,7 +13,7 @@ Groupe 7, EMINES (UM6P). Site d'étude du rover et de commande de son bras.
 4. Dégager la zone et cliquer sur **Lancer le homing** : le bras va toucher les capteurs FC1 et FC2, qui passent au rouge dans la page. Aucun mouvement n'est accepté avant.
 5. Commander par point, angles, trajet ou caméra. Avec un vrai bras, « Suivre les curseurs en temps réel » est désactivé au départ.
 
-Ce module montre le prototype réalisé, sans pince, avec ses propres dimensions (« Dimensions du prototype ») ; les autres modules gardent celles de l'étude, avec la pince. Le volume bleu est l'espace de travail du bout du bras (point B) : un point en dehors est refusé.
+Ce module montre le prototype réalisé, sans pince, avec ses propres dimensions (« Dimensions du prototype », où h₀ est la hauteur des cales en bois sous les moteurs) ; les autres modules gardent celles de l'étude, avec la pince. Le volume bleu est l'espace de travail du bout du bras (point B) : un point en dehors est refusé.
 
 La 3D suit les pas envoyés aux moteurs, il n'y a pas de codeur : elle est juste après le homing. Si un moteur est bloqué ou poussé, refaire le homing. Si un capteur est touché loin de sa position prévue, la carte s'arrête et demande un nouveau homing.
 
@@ -34,11 +34,12 @@ Le programme est `arduino/bras_eguard/bras_eguard.ino`. Les réglages sont en ha
 | Réglage | Valeur supposée |
 |---|---|
 | Carte | Arduino Mega 2560 et deux drivers TB6560 |
-| CLK+ (pas) de θ₁ et θ₄ | 2 et 3 |
-| CW+ (sens) de θ₁ et θ₄ | 5 et 6 |
-| EN+ des deux drivers | 8, ou débranché |
-| CLK−, CW−, EN− | GND de l'Arduino |
-| Capteurs FC1 et FC2 | 9 et 10, autre fil à GND |
+| CLK+ (pas) de θ₁ et θ₄, fils marron | 4 et 7 |
+| CW+ (sens) de θ₁ et θ₄, fils orange | 3 et 6 |
+| EN+ de θ₁ et θ₄, fils jaunes | 2 et 5 |
+| CLK−, CW−, EN−, fils noirs | tous reliés à GND de l'Arduino |
+| Capteurs FC1 et FC2 | 52 et 53, autre fil à GND |
+| `EN_ACTIF` | `LOW` ; mettre `HIGH` si les moteurs restent libres |
 | `MICROPAS`, `REDUCTION` | 16 micropas, prise directe. `MICROPAS` doit être égal au réglage des DIP des deux TB6560 : suivre le tableau imprimé sur la carte, il change selon les modèles |
 | `SENS` | mettre -1 si un axe tourne à l'envers |
 | Courant | à régler sur chaque TB6560 selon la plaque des moteurs |
