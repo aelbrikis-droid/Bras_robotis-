@@ -44,7 +44,7 @@
 
       <section class="carte" id="p-machine" role="tabpanel" aria-labelledby="t-machine" hidden>
         <h2>Dimensions et masses</h2>
-        <p class="sous">Valeurs utilisées par tous les modules. À mettre à jour quand vous mesurez le vrai rover</p>
+        <p class="sous">Valeurs de l'étude, pour tous les modules sauf le contrôle du bras, qui a ses propres dimensions. À mettre à jour quand vous mesurez le vrai rover</p>
         <div class="grille">
           <div class="champ"><label class="exact" for="m-L1">L₁, bras 1 (mm)</label><input id="m-L1" type="number" min="80" max="500" step="any" required /></div>
           <div class="champ"><label class="exact" for="m-L2">L₂, bras 2 (mm)</label><input id="m-L2" type="number" min="80" max="500" step="any" required /></div>
@@ -73,7 +73,7 @@
         <p class="sous">Ces réglages limitent les commandes envoyées depuis cette interface</p>
         <div class="grille"><div class="champ" data-curseur="vitesseMax" data-pas="5"><label for="c-vitesseMax">Vitesse maximale du bras (%)</label><small>Le curseur de vitesse ne pourra pas dépasser cette valeur.</small></div></div>
         <div class="bascules">
-          <label class="bascule"><span><b>Confirmer chaque mouvement du vrai bras</b><small>Demander si la zone est dégagée avant un point, un trajet, une saisie ou la prise d'origine</small></span><input type="checkbox" role="switch" id="c-confirmer" /></label>
+          <label class="bascule"><span><b>Confirmer chaque mouvement du vrai bras</b><small>Demander si la zone est dégagée avant un point, un trajet ou le homing</small></span><input type="checkbox" role="switch" id="c-confirmer" /></label>
           <label class="bascule"><span><b>Arrêter si l'onglet est caché</b><small>Le vrai bras s'arrête si vous changez d'onglet ou réduisez la fenêtre</small></span><input type="checkbox" role="switch" id="c-arretCache" /></label>
         </div>
         <p class="note">Le bouton STOP et la touche Espace arrêtent le bras depuis l'écran. Ils ne remplacent pas l'arrêt d'urgence physique, qui coupe l'alimentation des moteurs.</p>

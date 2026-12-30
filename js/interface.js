@@ -191,7 +191,7 @@ function tracerStabilite(survol = null) {
 // ------------------------------------------------------------ sauvegarde automatique de l'étude
 const CLE_ETUDE = "eguard_etude";
 function etudeCourante() {
-  const p = state.params, r = state.rover;
+  const p = state.paramsEtude || state.params, r = state.rover;   // pas les cotes du prototype
   return {
     params: { L1: p.L1, L2: p.L2, L3: p.L3, a: p.a, h0: p.h0 },
     rover: { dir: r.dir, dAv: r.dAv, zLat: r.zLat, hRover: r.hRover, objD: r.objD, objZPlat: r.objZPlat, objDia: r.objDia, objH: r.objH, phiDeg: Math.round(deg(state.phiSaisie)) },

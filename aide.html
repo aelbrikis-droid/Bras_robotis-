@@ -62,17 +62,20 @@
 </section>
 <section class="carte texte" id="bras-fr">
 <div class="tete-module"><img src="photos/module-bras.svg" alt="" /><h2>4. Contrôle du bras</h2></div>
-<p>Commande un bras virtuel, ou le vrai bras s’il est connecté. Le volume bleu montre où la pince peut aller.</p><div class="tab"><table>
+<p>Commande un bras virtuel, ou le vrai bras s’il est connecté. Le volume bleu est l’espace de travail : tous les points que le bout du bras (B) peut atteindre. Ce module montre le prototype réalisé, sans pince, avec ses propres dimensions.</p><div class="tab"><table>
 <tr><th>Onglet</th><th>Utilité</th></tr>
-<tr><td>Point</td><td>Donnez une hauteur et une avancée, puis « Aller au point ». En 2D, un clic place aussi la cible.</td></tr>
+<tr><td>Point</td><td>Donnez une hauteur et une avancée, puis « Aller au point ». Un point hors de l’espace de travail est refusé et la page propose le plus proche. En 2D, un clic place aussi la cible.</td></tr>
 <tr><td>Angles</td><td>Réglez chaque axe, puis « Exécuter ».</td></tr>
-<tr><td>Trajet</td><td>Liste de points avec pause et ouverture de la pince, en lignes droites ou en direct, une fois ou en boucle.</td></tr>
-<tr><td>Caméra</td><td>Détecte un objet coloré et le saisit. Demande le serveur Python.</td></tr>
+<tr><td>Trajet</td><td>Liste de points avec pause, en lignes droites ou en direct, une fois ou en boucle.</td></tr>
+<tr><td>Caméra</td><td>Détecte un objet coloré et place le bout du bras au-dessus. Demande le serveur Python.</td></tr>
 </table></div><ul>
   <li><b>Banc isolé / Sur le rover :</b> bras seul sur une table, ou monté sur le rover. Les collisions vérifiées changent.</li>
   <li><b>Suivre les curseurs en temps réel :</b> le bras suit chaque réglage sans attendre le bouton.</li>
   <li><b>Pose nominale, Pose repliée :</b> positions prêtes à l’emploi.</li>
-  <li><b>FC1 et FC2 :</b> fins de course. Ils passent au rouge quand le bras les touche.</li>
+  <li><b>Lancer le homing :</b> le bras va toucher FC1 puis FC2 pour connaître sa position. À faire à chaque mise sous tension.</li>
+  <li><b>FC1 et FC2 :</b> capteurs de fin de course. Avec le vrai bras, ils passent au rouge dans le panneau, en 3D et en 2D quand le vrai capteur est touché.</li>
+  <li><b>Circuit :</b> rapproche la vue de l’Arduino Mega et des deux drivers TB6560. « Câblage » donne le branchement prévu par le programme Arduino.</li>
+  <li><b>3D et vrai bras :</b> la 3D suit les pas envoyés aux moteurs. Si un moteur est bloqué ou poussé à la main, refaites le homing.</li>
 </ul>
 </section>
 <section class="carte texte" id="historique-fr">
@@ -89,7 +92,7 @@
 <ol>
   <li>Branchez l’Arduino, puis lancez <b>demarrer_serveur.bat</b> sur cet ordinateur.</li>
   <li>Dans « Contrôle du bras », connectez le serveur, choisissez le port, puis <b>Connecter</b>.</li>
-  <li>Dégagez la zone et lancez la <b>Prise d’origine</b>. Le bras cherche FC1 et FC2 ; il refuse tout autre mouvement avant.</li>
+  <li>Dégagez la zone et cliquez sur <b>Lancer le homing</b>. Le bras cherche FC1 et FC2 ; il refuse tout autre mouvement avant.</li>
   <li>Commencez avec une vitesse faible.</li>
 </ol><p><b>USB direct</b> commande la carte sans serveur, dans Chrome ou Edge, mais sans caméra. Le bras travaille dans un seul plan : pour un objet décalé de plus de 8 mm sur le côté, il faut déplacer le rover.</p><p class="note">Gardez toujours un interrupteur sur l’alimentation des moteurs. Le STOP de l’écran ne le remplace pas.</p>
 </section>
@@ -106,7 +109,7 @@
 <div class="tab"><table>
 <tr><th>Rubrique</th><th>Contenu</th></tr>
 <tr><td>Connexion</td><td>Adresse du serveur, port et vitesse de l’Arduino, test de la liaison, connexion et reconnexion automatiques.</td></tr>
-<tr><td>Machine</td><td>Longueurs et masses utilisées par tous les modules.</td></tr>
+<tr><td>Machine</td><td>Longueurs et masses de l’étude. Les dimensions du prototype se règlent dans « Contrôle du bras ».</td></tr>
 <tr><td>Performance</td><td>Vitesses au démarrage et qualité de la vue 3D. Choisissez « Basse » si l’image est lente.</td></tr>
 <tr><td>Sécurité</td><td>Vitesse maximale du bras, confirmation avant chaque mouvement, arrêt si l’onglet est caché.</td></tr>
 <tr><td>Interface</td><td>Thème, langue, messages, sons et animations.</td></tr>
@@ -132,8 +135,8 @@
 <tr><td>Serveur introuvable</td><td>demarrer_serveur.bat est lancé et sa fenêtre reste ouverte. L’adresse est la bonne dans Configuration.</td></tr>
 <tr><td>Aucune carte détectée</td><td>Le câble USB est branché, puis ↻ pour actualiser la liste.</td></tr>
 <tr><td>Impossible d’ouvrir le port</td><td>Fermez le moniteur série de l’Arduino IDE.</td></tr>
-<tr><td>Point hors de portée</td><td>Visez dans le volume bleu, ou laissez l’orientation automatique.</td></tr>
-<tr><td>Le bras refuse de bouger</td><td>Levez l’arrêt d’urgence, puis faites la prise d’origine.</td></tr>
+<tr><td>Point hors de portée</td><td>Visez dans le volume bleu, ou cliquez sur « Prendre le plus proche ».</td></tr>
+<tr><td>Le bras refuse de bouger</td><td>Levez l’arrêt d’urgence, puis lancez le homing.</td></tr>
 <tr><td>La vue 3D est lente</td><td>Configuration, Performance, qualité « Basse ».</td></tr>
 </table></div>
 </section>
@@ -185,17 +188,20 @@
 </section>
 <section class="carte texte" id="bras-en">
 <div class="tete-module"><img src="photos/module-bras.svg" alt="" /><h2>4. Arm control</h2></div>
-<p>Controls a virtual arm, or the real arm if it is connected. The blue volume shows where the gripper can go.</p><div class="tab"><table>
+<p>Controls a virtual arm, or the real arm if it is connected. The blue volume is the workspace: every point the end of the arm (B) can reach. This module shows the prototype as built, without a gripper, with its own dimensions.</p><div class="tab"><table>
 <tr><th>Tab</th><th>Purpose</th></tr>
-<tr><td>Point</td><td>Give a height and a reach, then “Go to point”. In 2D, a click also places the target.</td></tr>
+<tr><td>Point</td><td>Give a height and a reach, then “Go to point”. A point outside the workspace is refused and the page offers the nearest one. In 2D, a click also places the target.</td></tr>
 <tr><td>Angles</td><td>Set each axis, then “Run”.</td></tr>
-<tr><td>Path</td><td>List of points with pause and gripper opening, in straight lines or direct, once or in a loop.</td></tr>
-<tr><td>Camera</td><td>Detects a coloured object and grasps it. Needs the Python server.</td></tr>
+<tr><td>Path</td><td>List of points with pause, in straight lines or direct, once or in a loop.</td></tr>
+<tr><td>Camera</td><td>Detects a coloured object and places the end of the arm above it. Needs the Python server.</td></tr>
 </table></div><ul>
   <li><b>Test bench / On the rover:</b> arm alone on a table, or mounted on the rover. The collision checks change.</li>
   <li><b>Follow the sliders in real time:</b> the arm follows every change without waiting for the button.</li>
   <li><b>Nominal pose, Folded pose:</b> ready-made positions.</li>
-  <li><b>FC1 and FC2:</b> limit switches. They turn red when the arm touches them.</li>
+  <li><b>Start homing:</b> the arm goes to touch FC1 then FC2 to learn its position. Do it each time the power is switched on.</li>
+  <li><b>FC1 and FC2:</b> limit switches. With the real arm, they turn red in the panel, in 3D and in 2D when the real sensor is touched.</li>
+  <li><b>Circuit:</b> moves the view close to the Arduino Mega and the two TB6560 drivers. “Wiring” gives the connections expected by the Arduino program.</li>
+  <li><b>3D and real arm:</b> the 3D follows the steps sent to the motors. If a motor is blocked or pushed by hand, do the homing again.</li>
 </ul>
 </section>
 <section class="carte texte" id="historique-en">
@@ -212,7 +218,7 @@
 <ol>
   <li>Plug in the Arduino, then run <b>demarrer_serveur.bat</b> on this computer.</li>
   <li>In “Arm control”, connect the server, choose the port, then click <b>Connect</b>.</li>
-  <li>Clear the area and start <b>Homing</b>. The arm looks for FC1 and FC2; it refuses any other movement before that.</li>
+  <li>Clear the area and click <b>Start homing</b>. The arm looks for FC1 and FC2; it refuses any other movement before that.</li>
   <li>Start at a low speed.</li>
 </ol><p><b>Direct USB</b> drives the board without the server, in Chrome or Edge, but without the camera. The arm works in a single plane: if an object is more than 8 mm off to the side, the rover must be moved.</p><p class="note">Always keep a switch on the motor power supply. The on-screen STOP does not replace it.</p>
 </section>
@@ -229,7 +235,7 @@
 <div class="tab"><table>
 <tr><th>Section</th><th>Content</th></tr>
 <tr><td>Connection</td><td>Server address, Arduino port and speed, link test, automatic connection and reconnection.</td></tr>
-<tr><td>Machine</td><td>Lengths and masses used by every module.</td></tr>
+<tr><td>Machine</td><td>Lengths and masses of the study. The prototype dimensions are set in “Arm control”.</td></tr>
 <tr><td>Performance</td><td>Starting speeds and 3D view quality. Choose “Low” if the image is slow.</td></tr>
 <tr><td>Safety</td><td>Maximum arm speed, confirmation before each move, stop if the tab is hidden.</td></tr>
 <tr><td>Interface</td><td>Theme, language, messages, sounds and animations.</td></tr>
@@ -255,7 +261,7 @@
 <tr><td>Server not found</td><td>demarrer_serveur.bat is running and its window stays open. The address in Settings is right.</td></tr>
 <tr><td>No board detected</td><td>The USB cable is plugged in, then ↻ to refresh the list.</td></tr>
 <tr><td>Cannot open the port</td><td>Close the Arduino IDE serial monitor.</td></tr>
-<tr><td>Point out of reach</td><td>Aim inside the blue volume, or keep the orientation automatic.</td></tr>
+<tr><td>Point out of reach</td><td>Aim inside the blue volume, or click “Use the nearest point”.</td></tr>
 <tr><td>The arm refuses to move</td><td>Release the emergency stop, then do the homing.</td></tr>
 <tr><td>The 3D view is slow</td><td>Settings, Performance, “Low” quality.</td></tr>
 </table></div>

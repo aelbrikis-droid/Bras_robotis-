@@ -8,15 +8,15 @@
    Angles en degrés, longueurs en mm. xm = vertical, ym = horizontal, zm = latéral (droite).
    Ce fichier est chargé avant le script principal, dont il utilise state, mgd3DDL, scene…
    ============================================================================ */
-const PINCE = { min: 10, max: 26 };
+const PROTOTYPE = { L1: 250, L2: 230, L3: 0, a: 70, h0: 56 };   // cotes de la CAO du bras réalisé, sans pince : le bout du bras est B
+const CLE_PROTOTYPE = "eguard_prototype";
 const VMAX = [60, 60, 90, 40], AMAX = [150, 150, 300, 200], PAS_T = 0.02;
-const AXES = ["t1", "t4", "t3", "g"];
+const AXES = ["t1", "t4"];     // θ₃ et la pince restent dans les messages, toujours à 0 et 18
 
 const pilote = {
-  q: [10, -22, -22, 18],        // consigne exécutée (hors serveur)
+  q: [10, -22, 0, 18],        // consigne exécutée (hors serveur)
   mesure: null,                 // dernière position mesurée par la carte
-  cmd: [10, -22, -22, 18],      // réglage en cours dans l'interface (bras fantôme)
-  phiAuto: true,
+  cmd: [10, -22, 0, 18],      // réglage en cours dans l'interface (bras fantôme)
   cible: { ok: true, texte: "" },
   direct: true, vitesse: 60, onglet: "coord",
   mode: "lineaire", vitesseLigne: 120, boucle: false, points: [],
@@ -38,21 +38,12 @@ function refus(q) {
   const c = checkPosePhysicalConstraints(rad(q[0]), rad(q[1]), rad(q[2]), state.params, state.rover.dAv, state.rover.hRover, state.armContext === "rover");
   return c.ok ? null : c.msg;
 }
-function resoudre(xm, ym, phi) {
-  const r = mgi3DDL(xm, ym, rad(phi), state.params);
+/** Angles qui amènent le bout du bras (B) au point demandé, ou la raison du refus. */
+function resoudre(xm, ym) {
+  const r = mgi3DDL(xm, ym, Math.PI / 2, state.params);
   if (!r.ok) return { msg: "Point hors de portée du bras" };
-  const q = [deg(r.t1), deg(r.t4), deg(r.t3)], msg = refus(q);
+  const q = [deg(r.t1), deg(r.t4), 0], msg = refus(q);
   return msg ? { msg } : { q };
-}
-/** Meilleure orientation de pince pour un point : la plus proche de l'horizontale. */
-function resoudreAuto(xm, ym) {
-  let premier = null;
-  for (const phi of [90, 100, 80, 110, 70, 120, 60, 130, 50, 140, 40, 150, 160, 170, 180, 30, 20, 10, 0]) {
-    const r = resoudre(xm, ym, phi);
-    if (r.q) return { q: r.q, phi };
-    premier = premier || r;
-  }
-  return premier;
 }
 const quintique = u => u * u * u * (10 + u * (-15 + 6 * u));
 const melange = (a, b, s) => a.map((x, i) => x + (b[i] - x) * s);
@@ -69,15 +60,15 @@ function planArticulaire(q0, q1, f) {
   return pts;
 }
 function planLineaire(q0, p, f, v = pilote.vitesseLigne) {
-  const d = pointsDe(q0), x0 = d.M.x, y0 = d.M.y, phi0 = deg(d.phi), phi = p.phi ?? phi0, g = p.pince ?? q0[3];
+  const d = pointsDe(q0), x0 = d.B.x, y0 = d.B.y;
   const pose = s => {
-    const r = resoudre(x0 + (p.xm - x0) * s, y0 + (p.ym - y0) * s, phi0 + (phi - phi0) * s);
+    const r = resoudre(x0 + (p.xm - x0) * s, y0 + (p.ym - y0) * s);
     if (r.msg) throw new Error(r.msg);
-    return [...r.q, q0[3] + (g - q0[3]) * s];
+    return [...r.q, q0[3]];
   };
   const L = Math.hypot(p.xm - x0, p.ym - y0), nc = Math.ceil(L / 3);
   for (let i = 1; i <= nc; i++) pose(i / nc);
-  let duree = Math.max(PAS_T, 1.875 * L / (v * f), 1.875 * Math.abs(phi - phi0) / (VMAX[2] * f), 1.875 * Math.abs(g - q0[3]) / (VMAX[3] * f)), pts = [];
+  let duree = Math.max(PAS_T, 1.875 * L / (v * f)), pts = [];
   for (let essai = 0; essai < 4; essai++) {
     const n = Math.ceil(duree / PAS_T); pts = [];
     let exces = 1, prec = q0;
@@ -92,11 +83,11 @@ function planLineaire(q0, p, f, v = pilote.vitesseLigne) {
   return pts;
 }
 function planAller(q0, p, f) {
-  const r = p.phi === null || p.phi === undefined ? resoudreAuto(p.xm, p.ym) : { ...resoudre(p.xm, p.ym, p.phi), phi: p.phi };
+  const r = resoudre(p.xm, p.ym);
   if (!r.q) throw new Error(r.msg);
-  const but = [...r.q, p.pince ?? q0[3]], relais = [10, -22, -22, q0[3]];
+  const but = [...r.q, q0[3]], relais = [10, -22, 0, q0[3]];
   let erreur;
-  for (const essai of [() => planArticulaire(q0, but, f), () => planLineaire(q0, { ...p, phi: r.phi }, f, 120),
+  for (const essai of [() => planArticulaire(q0, but, f), () => planLineaire(q0, p, f, 120),
                        () => [...planArticulaire(q0, relais, f), ...planArticulaire(relais, but, f)]]) {
     try { return essai(); } catch (e) { erreur = e; }
   }
@@ -222,9 +213,9 @@ function recevoir(m) {
       if (pilote.portAuto) { pilote.portAuto = false; envoyer({ type: "connecter", port: prevu }); }
     }
   } else if (m.type === "point") {
-    choisirCible(m.xm, m.ym);
+    choisirCible(Math.round(xmVisee()), m.ym);
     const libre = Math.abs(m.zm) <= 8;
-    annoncer(`Point visé : ym = ${m.ym.toFixed(0)} mm, écart latéral ${m.zm.toFixed(0)} mm` + (libre ? "" : ". Hors du plan du bras : décalez le rover."), !libre);
+    annoncer(`Point visé : y = ${m.ym.toFixed(0)} mm, écart latéral ${m.zm.toFixed(0)} mm` + (libre ? "" : ". Hors du plan du bras : décalez le rover."), !libre);
   }
 }
 function basculerCarte() {
@@ -246,9 +237,24 @@ function majLiaison() {
   el("btn-usb").textContent = usb ? "Fermer l'USB direct" : "USB direct, sans serveur";
   const sans = reel && !(usb ? pilote.usbReference : e && e.reference);
   el("alerte-origine").style.display = sans && !(e && e.origine) ? "flex" : "none";
+  majHoming(); majVoyants();
   const mb = el("arm-meas-badge");
   mb.className = "badge " + (reel ? "badge-ok" : "badge-warn");
   mb.textContent = reel ? "ARDUINO" : "VIRTUEL";
+}
+
+/** Bouton et badge du homing, voyants des deux capteurs. */
+function majHoming() {
+  const e = serveurPret() ? pilote.etat : null, usb = state.arduino.connected;
+  const enCours = usb ? !!pilote.usbOrigine : !!(e && e.origine) || !!(pilote.plan && pilote.plan.homing), fait = usb ? !!pilote.usbReference : !!(e && e.reference);
+  const [t, k] = enCours ? ["EN COURS", "badge-warn"] : !brasReel() ? ["SIMULÉ", "badge-ok"] : fait ? ["FAIT", "badge-ok"] : ["À FAIRE", "badge-err"];
+  const b = el("homing-etat"); if (b.textContent !== t) { b.textContent = t; b.className = "badge " + k; }
+  el("btn-homing").disabled = enCours;
+  [state.fc1Active, state.fc2Active].forEach((touche, i) => {
+    const l = el("lampe-fc" + (i + 1));
+    if (l.classList.contains("touche") === touche) return;
+    l.classList.toggle("touche", touche); l.querySelector("em").textContent = touche ? "TOUCHÉ" : "libre";
+  });
 }
 
 // ------------------------------------------------------------ USB direct (WebSerial)
@@ -270,7 +276,7 @@ async function toggleArduinoConnection() {
     await port.open({ baudRate: a.baudRate });
     arreterLocal();
     Object.assign(a, { port, connected: true, writer: port.writable.getWriter() });
-    pilote.usbReference = false; pilote.usbFC = null; pilote.direct = false; majDirect();
+    pilote.usbReference = pilote.usbOrigine = false; pilote.usbFC = null; pilote.direct = false; majDirect();
     noter("rx", "USB direct ouvert"); majLiaison();
     lireUsb(port);
   } catch (e) { annoncer(`Connexion USB impossible : ${e.message}`, true); }
@@ -295,12 +301,17 @@ function traiterLigneUsb(ligne) {
   if (!ligne) return;
   const c = {};
   for (const m of ligne.matchAll(/\b(T1|T4|T3|G|R|F):([-+]?\d+(?:\.\d+)?)/g)) c[m[1]] = parseFloat(m[2]);
-  if ("T1" in c && "T4" in c && "T3" in c) {
-    pilote.mesure = [c.T1, c.T4, c.T3, c.G ?? pilote.q[3]]; state.arduino.lastRxAt = Date.now(); pilote.usbFC = c.F;
+  if ("T1" in c && "T4" in c) {
+    pilote.mesure = [c.T1, c.T4, 0, 18]; state.arduino.lastRxAt = Date.now(); pilote.usbFC = c.F;
     const ref = c.R !== undefined ? c.R === 1 : true;
-    if (ref !== pilote.usbReference) { pilote.usbReference = ref; if (ref) { pilote.q = [...pilote.mesure]; pilote.cmd = [...pilote.mesure]; rafraichirCommande(); } majLiaison(); }
+    if (ref !== pilote.usbReference) { pilote.usbReference = ref; if (!ref) arreterLocal(); else { pilote.q = [...pilote.mesure]; pilote.cmd = [...pilote.mesure]; rafraichirCommande(); } majLiaison(); }
     afficherPosition();
-  } else noter(ligne.startsWith("ERR") ? "err" : "rx", ligne);
+  } else {
+    if (/homing en cours/.test(ligne)) pilote.usbOrigine = true;
+    if (ligne === "HOMED" || ligne.startsWith("ERR")) pilote.usbOrigine = false;
+    if (ligne.startsWith("ERR")) annoncer(ligne.slice(4), true); else noter("rx", ligne);
+    majHoming();
+  }
 }
 function ecrireUsb(ligne) {
   const w = state.arduino.writer;
@@ -311,7 +322,7 @@ function ecrireUsb(ligne) {
 function arreterLocal() { pilote.plan = null; }
 function lancerLocal(construire, boucle = false) {
   if (state.mission.estop) return annoncer("Arrêt d'urgence actif : levez-le avant de commander le bras.", true);
-  if (state.arduino.connected && !pilote.usbReference) return annoncer("Faites d'abord la prise d'origine.", true);
+  if (state.arduino.connected && !pilote.usbReference) return annoncer("Faites d'abord le homing.", true);
   try {
     if (state.arduino.connected && pilote.mesure && !pilote.plan) pilote.q = [...pilote.mesure];
     const etapes = construire([...pilote.q], pilote.vitesse / 100);
@@ -350,8 +361,7 @@ function afficherPosition() {
   // État réel des capteurs si une carte est branchée, sinon contact calculé
   const fc = serveurPret() && pilote.etat ? pilote.etat.fc : state.arduino.connected ? pilote.usbFC : null;
   [state.fc1Active, state.fc2Active] = fc == null ? contactsFC(q[0], q[1]) : [!!(fc & 1), !!(fc & 2)];
-  if (Math.abs(q[3] - state.gripperHalfGap) > 0.05) setGripperJawHalfGap(clamp(q[3], 8, 28));
-  updateUI();
+  updateUI(); majHoming();
 }
 
 // ------------------------------------------------------------ commandes de l'interface
@@ -383,14 +393,13 @@ function rafraichirCommande() {
     if (s) s.value = v;
     if (c && document.activeElement !== c) c.value = Number(v).toFixed(n);
   };
-  AXES.slice(0, 3).forEach((k, i) => poser(k, pilote.cmd[i]));
-  poser("grip", pilote.cmd[3], 0); poser("grip2", pilote.cmd[3], 0);
-  if (pilote.cible.ok) { poser("xm", p.M.x, 0); poser("ym", p.M.y, 0); poser("phi", deg(p.phi), 0); }
+  AXES.forEach((k, i) => poser(k, pilote.cmd[i]));
+  if (pilote.cible.ok) { poser("xm", p.M.x, 0); poser("ym", p.M.y, 0); }
   state.target.xm = p.M.x; state.target.ym = p.M.y; state.target.phi = p.phi;
   const t = el("cible-etat");
-  t.textContent = pilote.cible.ok ? "● Atteignable" : `▲ ${pilote.cible.texte}`;
+  t.textContent = pilote.cible.ok ? "● Atteignable" : `▲ Hors de l'espace de travail : ${pilote.cible.texte}`;
   t.className = "cible-etat " + (pilote.cible.ok ? "c-ok" : "c-err");
-  el("btn-aller").disabled = !pilote.cible.ok;
+  el("btn-aller").disabled = !pilote.cible.ok; proposerProche();
   majFantome(); tracerTrajet(); demanderEspace(); updateArmPose3D(); demander2D();
 }
 /** Après un réglage : suit en direct si l'option est active. */
@@ -410,24 +419,18 @@ function onAngleInput(axe, val) {
   if (Number.isNaN(v)) return;
   const essai = [...pilote.cmd]; essai[i] = v;
   const l = applyLimitSwitchConstraint(rad(essai[0]), rad(essai[1]), rad(essai[2]));
-  const q = [deg(l.t1), deg(l.t4), deg(l.t3), essai[3]];
+  const q = [deg(l.t1), deg(l.t4), 0, essai[3]];
   pilote.cible = { ok: !refus(q), texte: refus(q) || "" };
   if (pilote.cible.ok) pilote.cmd = q;
   pilote.cible.ok = true; rafraichirCommande(); suivreCommande();
 }
-function onGripperInput(val) {
-  pilote.cmd[3] = clamp(parseFloat(val) || 18, PINCE.min, PINCE.max);
-  rafraichirCommande(); suivreCommande();
-}
 function onTargetInput(axe, val) {
   const v = parseFloat(val); if (Number.isNaN(v)) return;
   for (const pre of ["sl-", "num-"]) if (document.activeElement !== el(pre + axe)) el(pre + axe).value = v;
-  if (axe === "phi") { pilote.phiAuto = false; el("chk-phi").checked = false; }
-  viser(+el("num-xm").value, +el("num-ym").value, pilote.phiAuto ? null : +el("num-phi").value);
+  viser(+el("num-xm").value, +el("num-ym").value);
 }
-function reglerPhiAuto(auto) { pilote.phiAuto = auto; viser(+el("num-xm").value, +el("num-ym").value, auto ? null : +el("num-phi").value); }
-function viser(xm, ym, phi) {
-  const r = phi === null ? resoudreAuto(xm, ym) : resoudre(xm, ym, phi);
+function viser(xm, ym) {
+  const r = resoudre(xm, ym);
   pilote.cible = r.q ? { ok: true, texte: "" } : { ok: false, texte: r.msg };
   if (r.q) pilote.cmd = [...r.q, pilote.cmd[3]];
   rafraichirCommande(); suivreCommande();
@@ -435,33 +438,45 @@ function viser(xm, ym, phi) {
 function choisirCible(xm, ym) {
   for (const [k, v] of [["xm", xm], ["ym", ym]]) { el("sl-" + k).value = v; el("num-" + k).value = Math.round(v); }
   const direct = pilote.direct; pilote.direct = direct && !brasReel();
-  viser(xm, ym, pilote.phiAuto ? null : +el("num-phi").value);
+  viser(xm, ym);
   pilote.direct = direct;
 }
+/** Point refusé : propose le point de l'espace de travail le plus proche. */
+function proposerProche() {
+  const b = el("btn-proche"); b.hidden = pilote.cible.ok;
+  if (b.hidden) return;
+  calculerEspace();
+  const x = +el("num-xm").value, y = +el("num-ym").value;
+  let m = null;
+  for (const c of pilote.espace.cellules) { const d = Math.hypot(c.x - x, c.y - y); if (!m || d < m.d) m = { d, x: c.x, y: c.y }; }
+  pilote.proche = m; b.hidden = !m;
+  if (m) b.textContent = `Prendre le plus proche : x = ${m.x}, y = ${m.y} mm`;
+}
+const viserPlusProche = () => { if (pilote.proche) choisirCible(pilote.proche.x, pilote.proche.y); };
 /** Confirmation avant un mouvement du vrai bras, si elle est demandée dans Configuration. */
 const accord = () => !Reglages.valeurs.confirmer || !brasReel() || confirm("Le vrai bras va bouger. La zone est-elle dégagée ?");
 function allerAuPoint() {
   if (!accord()) return;
-  const p = { xm: +el("num-xm").value, ym: +el("num-ym").value, phi: pilote.phiAuto ? null : +el("num-phi").value, pince: pilote.cmd[3] };
+  const p = { xm: +el("num-xm").value, ym: +el("num-ym").value, phi: null };
   if (serveurPret()) envoyer({ type: "aller", ...p });
   else lancerLocal((q, f) => [{ nom: "Déplacement", pts: planAller(q, p, f) }]);
-  noter("tx", `Aller en xm=${p.xm}, ym=${p.ym}${p.phi === null ? "" : `, φ=${p.phi}°`}`);
+  noter("tx", `Aller en x=${p.xm}, y=${p.ym}`);
 }
 function executerArticulations(q = pilote.cmd) {
   if (!accord()) return;
   const [t1, t4, t3, pince] = q;
   if (serveurPret()) envoyer({ type: "articulations", t1, t4, t3, pince });
   else lancerLocal((q0, f) => {
-    const relais = [10, -22, -22, q0[3]];
+    const relais = [10, -22, 0, q0[3]];
     try { return [{ nom: "Déplacement", pts: planArticulaire(q0, q, f) }]; }
     catch (e) { return [{ nom: "Dégagement", pts: planArticulaire(q0, relais, f) }, { nom: "Déplacement", pts: planArticulaire(relais, q, f) }]; }
   });
-  noter("tx", `θ₁=${t1.toFixed(1)}° θ₄=${t4.toFixed(1)}° θ₃=${t3.toFixed(1)}° pince=${pince.toFixed(0)} mm`);
+  noter("tx", `θ₁=${t1.toFixed(1)}° θ₄=${t4.toFixed(1)}°`);
 }
 function applyArmPreset(nom) {
-  let q = [10, -22, -22];
+  let q = [10, -22, 0];
   if (nom === "folded") {
-    const f = getArmFoldedAngles(); q = [deg(f.t1), deg(f.t4), deg(f.t3)];
+    const f = getArmFoldedAngles(); q = [deg(f.t1), deg(f.t4), 0];
     if (refus(q)) return annoncer("La pose repliée n'est pas atteignable avec ce montage.", true);
   }
   pilote.cmd = [...q, pilote.cmd[3]]; pilote.cible = { ok: true, texte: "" };
@@ -473,10 +488,12 @@ function homeArmToLimitSwitches() {
   const p = state.params, but = [p.t1Min, p.t4Max, 0];
   if (state.arduino.connected) {
     if (state.mission.estop) return annoncer("Arrêt d'urgence actif.", true);
-    arreterLocal(); ecrireUsb(`HOME T1=${but[0].toFixed(2)} T4=${but[1].toFixed(2)}`); return noter("tx", "Prise d'origine");
+    arreterLocal(); ecrireUsb(`HOME T1=${but[0].toFixed(2)} T4=${but[1].toFixed(2)}`); pilote.usbOrigine = true; majHoming(); return noter("tx", "Homing");
   }
   pilote.cmd = [...but, pilote.cmd[3]]; pilote.cible = { ok: true, texte: "" };
   rafraichirCommande(); executerArticulations();
+  if (pilote.plan) pilote.plan.homing = true;
+  majHoming();
 }
 function stopArmMotion() {
   arreterLocal(); clearTimeout(pilote.minuterieDirect);
@@ -495,37 +512,37 @@ function sauverPoints() { try { localStorage.setItem("eguard_trajet", JSON.strin
 function chargerPoints() {
   try {
     const l = JSON.parse(localStorage.getItem("eguard_trajet") || "[]");
-    if (Array.isArray(l)) pilote.points = l.filter(p => p && Number.isFinite(p.xm) && Number.isFinite(p.ym)).slice(0, 100);
+    if (Array.isArray(l)) pilote.points = l.filter(p => p && Number.isFinite(p.xm) && Number.isFinite(p.ym)).slice(0, 100).map(p => ({ xm: p.xm, ym: p.ym, pause: +p.pause || 0 }));
   } catch (e) {}
 }
 function ajouterPoint(p) {
   if (pilote.points.length >= 100) return annoncer("Un trajet est limité à 100 points.", true);
-  pilote.points.push({ xm: Math.round(p.xm), ym: Math.round(p.ym), phi: p.phi ?? null, pince: Math.round(p.pince ?? pilote.cmd[3]), pause: 0 });
+  pilote.points.push({ xm: Math.round(p.xm), ym: Math.round(p.ym), pause: 0 });
   listerPoints();
 }
 function ajouterPositionActuelle() {
   const q = pilote.mesure || pilote.q, p = pointsDe(q);
-  ajouterPoint({ xm: p.M.x, ym: p.M.y, phi: clamp(Math.round(deg(p.phi)), 0, 180), pince: q[3] });
+  ajouterPoint({ xm: p.B.x, ym: p.B.y });
 }
-/** Carré le plus grand possible, pince horizontale, au plus près de la position actuelle. */
+/** Carré le plus grand possible, au plus près de la position actuelle. */
 function exempleTrajet() {
   calculerEspace();
-  const M = pointsDe(pilote.q).M, libre = (x, y) => !resoudre(x, y, 90).msg;
+  const M = pointsDe(pilote.q).B, libre = (x, y) => !resoudre(x, y).msg;
   const centres = [...pilote.espace.cellules].sort((a, b) => Math.hypot(a.x - M.x, a.y - M.y) - Math.hypot(b.x - M.x, b.y - M.y));
   for (const c of [80, 60, 40, 20]) {
     const carre = centres.find(o => { for (let k = -c / 2; k <= c / 2; k += 5) if (![-c / 2, c / 2].every(b => libre(o.x + b, o.y + k) && libre(o.x + k, o.y + b))) return false; return true; });
     if (!carre) continue;
-    pilote.points = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([a, b]) => ({ xm: carre.x + a * c / 2, ym: carre.y + b * c / 2, phi: 90, pince: 18, pause: 0 }));
+    pilote.points = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([a, b]) => ({ xm: carre.x + a * c / 2, ym: carre.y + b * c / 2, pause: 0 }));
     return listerPoints();
   }
   annoncer("Aucun carré possible avec ces dimensions.", true);
 }
 function viderPoints() { if (!pilote.points.length || confirm("Effacer tous les points du trajet ?")) { pilote.points = []; listerPoints(); } }
 function modifierPoint(i, champ, val) {
-  const v = val === "" && champ === "phi" ? null : parseFloat(val);
+  const v = parseFloat(val);
   if (Number.isNaN(v)) return listerPoints();
-  const bornes = { xm: [-400, 800], ym: [-200, 900], phi: [0, 180], pince: [PINCE.min, PINCE.max], pause: [0, 30] }[champ];
-  pilote.points[i][champ] = v === null ? null : clamp(v, ...bornes);
+  const bornes = { xm: [-400, 800], ym: [-200, 900], pause: [0, 30] }[champ];
+  pilote.points[i][champ] = clamp(v, ...bornes);
   listerPoints();
 }
 function deplacerPoint(i, sens) {
@@ -536,8 +553,8 @@ function deplacerPoint(i, sens) {
 function listerPoints() {
   sauverPoints();
   const champ = (p, i, k, ph = "") => `<input type="number" aria-label="${k} du point ${i + 1}" value="${p[k] ?? ""}" placeholder="${ph}" onchange="modifierPoint(${i},'${k}',this.value)">`;
-  el("liste-points").innerHTML = pilote.points.length ? `<table class="points"><thead><tr><th>#</th><th>x<sub>M</sub></th><th>y<sub>M</sub></th><th>φ°</th><th>Pince</th><th>Pause</th><th></th></tr></thead><tbody>` +
-    pilote.points.map((p, i) => `<tr id="pt-${i}"><td>${i + 1}</td><td>${champ(p, i, "xm")}</td><td>${champ(p, i, "ym")}</td><td>${champ(p, i, "phi", "auto")}</td><td>${champ(p, i, "pince")}</td><td>${champ(p, i, "pause")}</td><td class="pt-act"><button title="Monter" aria-label="Monter" onclick="deplacerPoint(${i},-1)">↑</button><button title="Supprimer" aria-label="Supprimer" onclick="pilote.points.splice(${i},1);listerPoints()">✕</button></td></tr>`).join("") + "</tbody></table>"
+  el("liste-points").innerHTML = pilote.points.length ? `<table class="points"><thead><tr><th>#</th><th>x<sub>B</sub></th><th>y<sub>B</sub></th><th>Pause</th><th></th></tr></thead><tbody>` +
+    pilote.points.map((p, i) => `<tr id="pt-${i}"><td>${i + 1}</td><td>${champ(p, i, "xm")}</td><td>${champ(p, i, "ym")}</td><td>${champ(p, i, "pause")}</td><td class="pt-act"><button title="Monter" aria-label="Monter" onclick="deplacerPoint(${i},-1)">↑</button><button title="Supprimer" aria-label="Supprimer" onclick="pilote.points.splice(${i},1);listerPoints()">✕</button></td></tr>`).join("") + "</tbody></table>"
     : `<div class="diag" style="margin:0 0 8px;">Cliquez dans la vue 2D pour placer des points, ou ajoutez la position actuelle du bras.</div>`;
   tracerTrajet(); demander2D();
 }
@@ -568,12 +585,10 @@ function cliquerVideo(e) {
   if (!i.naturalWidth) return;
   envoyer({ type: "camera_point", u: e.offsetX * i.naturalWidth / i.clientWidth, v: e.offsetY * i.naturalHeight / i.clientHeight, plan: +el("cam-plan").value || 0 });
 }
-function saisirObjet(n) {
-  if (!accord()) return;
-  const m = { type: "saisir", objet: n, diametre: +el("cam-diametre").value || 30, plan: +el("cam-plan").value || 0 };
-  if (el("chk-depot").checked) m.depot = { xm: +el("depot-xm").value, ym: +el("depot-ym").value };
-  envoyer(m);
-}
+/** Sans pince, le bras vient au-dessus de l'objet, sans le toucher. */
+const GARDE_OBJET = 25;
+const xmVisee = () => xmObjet() + (+el("cam-hauteur").value || 80) / 2 + GARDE_OBJET;
+function viserObjetCamera(ym) { ouvrirOngletBras("coord"); choisirCible(Math.round(xmVisee()), Math.round(ym)); }
 function xmObjet() { return (+el("cam-hauteur").value || 80) / 2 + (+el("cam-plan").value || 0) - state.params.h0 - (state.armContext === "rover" ? state.rover.hRover : 0); }
 function majCamera() {
   const c = pilote.camera, actif = !!(c && c.active), carte = el("carte-video"), image = el("video-cam");
@@ -598,9 +613,9 @@ function majCamera() {
     pilote.cleObjets = cle;
     const xm = xmObjet();
     el("cam-objets").innerHTML = objets.map(o => {
-      const portee = resoudreAuto(xm, o.ym).q, decale = Math.abs(o.zm) > 8;
+      const portee = resoudre(xmVisee(), o.ym).q, decale = Math.abs(o.zm) > 8;
       const note = decale ? `Décaler le rover de ${Math.abs(o.zm).toFixed(0)} mm vers la ${o.zm > 0 ? "droite" : "gauche"}` : portee ? "À portée" : "Hors de portée";
-      return `<div class="cdc-item"><span><b>Objet ${o.n}</b> · y<sub>M</sub> ${o.ym.toFixed(0)} · z ${o.zm >= 0 ? "+" : ""}${o.zm.toFixed(0)} mm<br><small class="${decale || !portee ? "c-warn" : "c-ok"}">${note}</small></span><button class="btn btn-sm motion-ctrl" ${decale || !portee ? "disabled" : ""} onclick="saisirObjet(${o.n})">Saisir</button></div>`;
+      return `<div class="cdc-item"><span><b>Objet ${o.n}</b> · y ${o.ym.toFixed(0)} · z ${o.zm >= 0 ? "+" : ""}${o.zm.toFixed(0)} mm<br><small class="${decale || !portee ? "c-warn" : "c-ok"}">${note}</small></span><button class="btn btn-sm motion-ctrl" ${decale || !portee ? "disabled" : ""} onclick="viserObjetCamera(${o.ym})">Viser</button></div>`;
     }).join("");
     majObjets3D(objets, xm);
   }
@@ -623,8 +638,8 @@ function vider(g) { for (const o of [...g.children]) { g.remove(o); o.traverse(c
 function majFantome() {
   const O = pilote.objets, p = pointsDe(pilote.cmd), q = pilote.mesure || pilote.q;
   O.fantome.geometry.dispose();
-  O.fantome.geometry = new THREE.BufferGeometry().setFromPoints([vers3D(0, 0, 20), vers3D(p.A.x, p.A.y, 20), vers3D(p.B.x, p.B.y, 20), vers3D(p.M.x, p.M.y, 20)]);
-  O.bout.position.copy(vers3D(p.M.x, p.M.y, 0));
+  O.fantome.geometry = new THREE.BufferGeometry().setFromPoints([vers3D(0, 0, 20), vers3D(p.A.x, p.A.y, 20), vers3D(p.B.x, p.B.y, 20)]);
+  O.bout.position.copy(vers3D(p.B.x, p.B.y, 0));
   O.fantome.visible = O.bout.visible = Math.max(...q.slice(0, 3).map((v, i) => Math.abs(v - pilote.cmd[i]))) > 1.2 && pilote.onglet !== "trajet";
 }
 /** Aperçu : vert si le bras peut suivre, rouge là où il ne peut pas. */
@@ -634,17 +649,16 @@ function tracerTrajet() {
   const pts = pilote.points, pos = [], col = [];
   O.trajet.visible = O.reperes.visible = pilote.onglet === "trajet" && pts.length > 0;
   if (O.trajet.visible) {
-    const sommets = pts.map(p => ({ ...p, r: p.phi === null ? resoudreAuto(p.xm, p.ym) : resoudre(p.xm, p.ym, p.phi) }));
+    const sommets = pts.map(p => ({ ...p, r: resoudre(p.xm, p.ym) }));
     const paires = sommets.slice(1).map((b, i) => [sommets[i], b]);
     if (pilote.boucle && sommets.length > 1) paires.push([sommets[sommets.length - 1], sommets[0]]);
     for (const [a, b] of paires) {
       const n = Math.max(2, Math.ceil(Math.hypot(b.xm - a.xm, b.ym - a.ym) / 6)), libre = pilote.mode === "articulaire" && a.r.q && b.r.q;
-      const pa = a.r.q ? deg(pointsDe([...a.r.q, 0]).phi) : 90, pb = b.phi === null ? pa : b.phi;
       let prec = { x: a.xm, y: a.ym };
       for (let i = 1; i <= n; i++) {
         const s = i / n; let x, y, ok;
-        if (libre) { const q = melange(a.r.q, b.r.q, s), m = pointsDe(q).M; x = m.x; y = m.y; ok = !refus(q); }
-        else { x = a.xm + (b.xm - a.xm) * s; y = a.ym + (b.ym - a.ym) * s; ok = !resoudre(x, y, pa + (pb - pa) * s).msg; }
+        if (libre) { const q = melange(a.r.q, b.r.q, s), m = pointsDe(q).B; x = m.x; y = m.y; ok = !refus(q); }
+        else { x = a.xm + (b.xm - a.xm) * s; y = a.ym + (b.ym - a.ym) * s; ok = !resoudre(x, y).msg; }
         for (const v of [vers3D(prec.x, prec.y), vers3D(x, y)]) { pos.push(v.x, v.y, v.z); col.push(...(ok ? [0.02, 0.6, 0.41] : [0.86, 0.15, 0.15])); }
         pilote.apercu.push({ a: prec, b: { x, y }, ok }); prec = { x, y };
       }
@@ -660,7 +674,7 @@ function tracerTrajet() {
   O.trajet.geometry.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
 }
 function majObjets3D(objets, xm) {
-  const g = pilote.objets.cylindres, h = +el("cam-hauteur").value || 80, r = (+el("cam-diametre").value || 30) / 2;
+  const g = pilote.objets.cylindres, h = +el("cam-hauteur").value || 80, r = 15;
   vider(g);
   for (const o of objets) {
     const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24), new THREE.MeshStandardMaterial({ color: Math.abs(o.zm) > 8 ? 0x94a3b8 : 0xf97316, roughness: 0.6 }));
@@ -669,7 +683,7 @@ function majObjets3D(objets, xm) {
 }
 
 // Espace atteignable : une grille de 10 mm, chaque case testée avec les limites réelles du bras.
-// L'épaisseur du volume représente la tolérance latérale de la pince (±8 mm) : le bras est plan.
+// Le bras est plan : l'épaisseur du volume n'est là que pour le rendre visible.
 const CASE = 10, DEMI_EPAISSEUR = 8;
 function demanderEspace() {
   if (state.appMode !== "simulation") return;
@@ -677,41 +691,39 @@ function demanderEspace() {
   pilote.minuterieEspace = setTimeout(calculerEspace, 120);
 }
 function calculerEspace() {
-  const p = state.params, rover = state.armContext === "rover", phi = Math.round(deg(pointsDe(pilote.cmd).phi) / 5) * 5;
+  const p = state.params, rover = state.armContext === "rover";
   const cleBase = [p.L1, p.L2, p.L3, p.a, p.h0, rover, state.rover.dAv, state.rover.hRover].join();
   const E = pilote.espace;
-  if (E.base !== cleBase) {
-    E.base = cleBase; E.cle = ""; E.cellules = [];
+  if (E.base === cleBase) return;
+  E.base = cleBase; E.cellules = [];
+  {
     const R = p.L1 + p.L2 + p.L3, bas = -(p.h0 + (rover ? state.rover.hRover : 0));
     for (let x = Math.floor(bas / CASE) * CASE; x <= R; x += CASE)
       for (let y = -120; y <= R; y += CASE)
-        if (Math.hypot(x, y) <= R && resoudreAuto(x, y).q) E.cellules.push({ x, y, n: 1 });
+        if (Math.hypot(x, y) <= R && resoudre(x, y).q) E.cellules.push({ x, y, n: 2 });
   }
-  if (E.cle === phi) return;
-  E.cle = phi;
-  for (const c of E.cellules) c.n = resoudre(c.x, c.y, clamp(phi, 0, 180)).q ? 2 : 1;
   dessinerEspace(); demander2D();
 }
+/** Contour exact de l'espace de travail, le même en 3D et en 2D. */
+function contourEspace() {
+  const E = pilote.espace, p = state.params, R = Math.ceil((p.L1 + p.L2 + p.L3) / CASE) * CASE + CASE;
+  const bas = Math.floor(-(p.h0 + (state.armContext === "rover" ? state.rover.hRover : 0)) / CASE) * CASE - CASE;
+  return zoneEnMemoire("bras", E.base, () => { const n = new Set(E.cellules.map(o => `${o.x},${o.y}`)); return contourDe((x, y) => resoudre(x, y).q, (x, y) => n.has(`${x},${y}`), [bas, R, -130, R], CASE, 4); });
+}
 function dessinerEspace() {
-  const E = pilote.espace, g = pilote.objets.espace, D = DEMI_EPAISSEUR, h = CASE / 2;
+  const E = pilote.espace, g = pilote.objets.espace, D = DEMI_EPAISSEUR;
   vider(g); g.visible = E.afficher;
-  const index = new Map(E.cellules.map(c => [`${c.x},${c.y}`, c]));
-  const contour = [];
-  for (const n of [1, 2]) {
-    const t = [], quad = (a, b, c, d) => { for (const v of [a, b, c, a, c, d]) t.push(v.x, v.y, v.z); };
-    for (const c of E.cellules) {
-      const [x0, x1, y0, y1] = [c.x - h, c.x + h, c.y - h, c.y + h];
-      if (c.n === n) for (const z of [-D, D]) quad(vers3D(x0, y0, z), vers3D(x0, y1, z), vers3D(x1, y1, z), vers3D(x1, y0, z));
-      for (const [dx, dy, a, b] of [[CASE, 0, [x1, y0], [x1, y1]], [-CASE, 0, [x0, y0], [x0, y1]], [0, CASE, [x0, y1], [x1, y1]], [0, -CASE, [x0, y0], [x1, y0]]]) {
-        if (index.has(`${c.x + dx},${c.y + dy}`)) continue;
-        if (c.n === n) quad(vers3D(...a, -D), vers3D(...b, -D), vers3D(...b, D), vers3D(...a, D));
-        if (n === 1) contour.push(vers3D(...a, D), vers3D(...b, D), vers3D(...a, -D), vers3D(...b, -D));
-      }
-    }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(t, 3));
-    g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: n === 2 ? 0x2563eb : 0x22b8cf, transparent: true, opacity: n === 2 ? 0.13 : 0.07, side: THREE.DoubleSide, depthWrite: false })));
+  if (!E.cellules.length) return;
+  const { aires, traits } = contourEspace(), t = [], bords = [];
+  const tri = (...l) => { for (const v of l) t.push(v.x, v.y, v.z); };
+  for (const a of aires) for (const z of [-D, D]) for (let i = 2; i < a.length; i++) tri(vers3D(...a[0], z), vers3D(...a[i - 1], z), vers3D(...a[i], z));
+  for (const [a, b] of traits) {
+    const [a0, a1, b0, b1] = [vers3D(...a, -D), vers3D(...a, D), vers3D(...b, -D), vers3D(...b, D)];
+    tri(a0, b0, b1, a0, b1, a1); bords.push(a0, b0, a1, b1);
   }
-  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(contour), new THREE.LineBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.55 })));
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(t, 3));
+  g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false })));
+  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(bords), new THREE.LineBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.7 })));
 }
 function basculerEspace() {
   const E = pilote.espace;
@@ -723,10 +735,9 @@ function basculerEspace() {
 // ------------------------------------------------------------ tableaux et courbe
 function updateArmStatePanel() {
   const q = pilote.mesure || pilote.q, e = serveurPret() ? pilote.etat : null;
-  const unites = ["°", "°", "°", " mm"];
   AXES.forEach((k, i) => {
-    el("cmd-" + k).textContent = pilote.q[i].toFixed(1) + unites[i];
-    const m = el("meas-" + k); m.textContent = q[i].toFixed(1) + unites[i]; m.classList.toggle("delta-warn", Math.abs(q[i] - pilote.q[i]) > 2);
+    el("cmd-" + k).textContent = pilote.q[i].toFixed(1) + "°";
+    const m = el("meas-" + k); m.textContent = q[i].toFixed(1) + "°"; m.classList.toggle("delta-warn", Math.abs(q[i] - pilote.q[i]) > 2);
   });
   const L = pilote.plan;
   let etape = null, prog = 0;
@@ -742,10 +753,10 @@ function updateArmStatePanel() {
 
   const a = [];
   if (state.mission.estop) a.push([0, "Arrêt d'urgence actif (Espace pour lever)"]);
-  if (brasReel() && !(state.arduino.connected ? pilote.usbReference : e && e.reference)) a.push([0, "Prise d'origine à faire"]);
+  if (brasReel() && !(state.arduino.connected ? pilote.usbReference : e && e.reference)) a.push([0, "Homing à faire"]);
   if (!pilote.cible.ok) a.push([0, `Cible : ${pilote.cible.texte}`]);
-  if (state.fc1Active) a.push([0, "Fin de course FC1 atteint"]);
-  if (state.fc2Active) a.push([0, "Fin de course FC2 atteint"]);
+  if (state.fc1Active) a.push([0, "Capteur FC1 touché"]);
+  if (state.fc2Active) a.push([0, "Capteur FC2 touché"]);
   if (!a.length) a.push([1, "Aucune limite active"]);
   const cle = JSON.stringify(a);
   if (cle !== pilote.cleAlertes) {
@@ -760,7 +771,7 @@ function dessinerCourbe() {
   const X = t => (w - 36) * (1 - (fin - t) / 12), Y = v => h / 2 - v / 125 * (h / 2 - 8);
   g.strokeStyle = T.grille; g.lineWidth = 1.5; g.fillStyle = T.texte; g.font = "18px 'IBM Plex Mono', monospace";
   for (const v of [-90, 0, 90]) { g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(w, Y(v)); g.stroke(); g.fillText(`${v}°`, 4, Y(v) - 4); }
-  ["#2563eb", "#059669", "#d97706"].forEach((col, i) => {
+  ["#2563eb", "#059669"].forEach((col, i) => {
     for (const [cle, alpha, l] of [["c", 0.35, 6], ["q", 1, 3]]) {
       g.globalAlpha = alpha; g.strokeStyle = col; g.lineWidth = l; g.beginPath();
       pilote.courbe.forEach((p, n) => n ? g.lineTo(X(p.t), Y(p[cle][i])) : g.moveTo(X(p.t), Y(p[cle][i])));
@@ -769,7 +780,7 @@ function dessinerCourbe() {
   });
   g.globalAlpha = 1;
   // Nom de chaque courbe à droite, écarté des autres pour rester lisible
-  const fins = ["θ₁", "θ₄", "θ₃"].map((n, i) => ({ n, y: Y((pilote.mesure || pilote.q)[i]) })).sort((a, b) => a.y - b.y);
+  const fins = ["θ₁", "θ₄"].map((n, i) => ({ n, y: Y((pilote.mesure || pilote.q)[i]) })).sort((a, b) => a.y - b.y);
   fins.forEach((f, i) => { if (i) f.y = Math.max(f.y, fins[i - 1].y + 22); });
   g.fillStyle = T.encre; g.font = "600 20px Roboto, sans-serif"; g.textAlign = "right";
   fins.forEach(f => g.fillText(f.n, w - 6, clamp(f.y - 6, 18, h - 6)));
@@ -784,9 +795,29 @@ function setArmContext(ctx) {
   el("btn-ctx-rover").classList.toggle("active", ctx === "rover");
   syncRoverMountPosition(); syncOverlays(); appliquerGeometrie(); majVue();
 }
+// ------------------------------------------------------------ cotes du prototype
+/* Le contrôle du bras utilise les cotes du bras réalisé ; les autres modules gardent celles de l'étude. */
+const prototypeActif = () => !!state.paramsEtude;
+function cotesPrototype() {
+  const c = { ...PROTOTYPE };
+  try { const l = JSON.parse(Reglages.lire(CLE_PROTOTYPE)) || {}; for (const k of ["L1", "L2", "a", "h0"]) if (Number.isFinite(l[k])) c[k] = clamp(l[k], +el("p-" + k).min, +el("p-" + k).max); } catch (e) {}
+  return c;
+}
+function garderPrototype() { const { L1, L2, a, h0 } = state.params; Reglages.ecrire(CLE_PROTOTYPE, JSON.stringify({ L1, L2, a, h0 })); }
+function choisirDimensions(prototype) {
+  if (prototype === prototypeActif()) return;
+  if (prototype) {
+    state.poseEtude = [state.t1, state.t4, state.t3]; state.paramsEtude = state.params;
+    state.params = { ...state.params, ...cotesPrototype() };
+  } else { state.params = state.paramsEtude; state.paramsEtude = null; [state.t1, state.t4, state.t3] = state.poseEtude; }
+  for (const k of ["L1", "L2", "L3", "a", "h0"]) el("p-" + k).value = state.params[k];
+  el("champ-L3").hidden = prototype;
+  el("titre-dims").textContent = prototype ? "Dimensions du prototype (mm)" : "Dimensions du bras (mm)";
+  rebuildMechanicalAssembly();
+}
 /** À appeler quand les dimensions ou le montage changent. */
 function appliquerGeometrie() {
-  if (!serveurPret() && !state.arduino.connected && refus(pilote.q)) pilote.q = [10, -22, -22, pilote.q[3]];
+  if (!serveurPret() && !state.arduino.connected && refus(pilote.q)) pilote.q = [10, -22, 0, pilote.q[3]];
   if (refus(pilote.cmd)) pilote.cmd = [...pilote.q];
   pilote.cible = { ok: true, texte: "" };
   for (const [id, v] of [["sl-t1", { min: state.params.t1Min.toFixed(1) }], ["sl-t4", { max: state.params.t4Max.toFixed(1) }]]) Object.assign(el(id), v);
@@ -805,7 +836,6 @@ function quitterPilotage() {
   if (!pilote.objets.groupe || !pilote.objets.groupe.visible) return;
   if (enMouvement()) stopArmMotion();
   pilote.objets.groupe.visible = false; majCamera();
-  setGripperJawHalfGap(18);
 }
 function initPilotage() { initScene(); pilote.objets.groupe.visible = false; chargerPoints(); }
 document.addEventListener("visibilitychange", () => {

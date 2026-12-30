@@ -79,6 +79,8 @@ def lineaire(q0: Q, xm: float, ym: float, phi: float, pince: float, b: Bras,
 def orientations(q0: Q, b: Bras) -> list[float]:
     """Orientations à essayer quand l'utilisateur laisse φ automatique : la plus proche d'abord."""
     actuel = mgd(*q0[:3], b)["phi"]
+    if not b.L3:   # sans pince, l'orientation ne se choisit pas
+        return [actuel]
     return [actuel] + sorted(range(0, 181, 10), key=lambda p: abs(p - 90) + 0.3 * abs(p - actuel))
 
 
@@ -137,6 +139,8 @@ def controler_lateral(zm: float) -> None:
 def saisir(q0: Q, xm: float, ym: float, zm: float, diametre: float, b: Bras,
            depot: tuple[float, float] | None = None, facteur: float = 1.0) -> list[Etape]:
     """Approche, saisie et levée d'un objet, puis dépôt éventuel."""
+    if not b.L3:
+        raise CibleImpossible("Ce bras n'a pas de pince : il peut viser l'objet, pas le saisir.")
     controler_lateral(zm)
     if not 2 * PINCE_MIN <= diametre <= 2 * PINCE_MAX - 6:
         raise CibleImpossible(f"Diamètre de {diametre:.0f} mm non saisissable : la pince accepte de "

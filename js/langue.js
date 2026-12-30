@@ -172,9 +172,50 @@ Fermer l'USB direct ⇒ Close direct USB
 Port de l'Arduino ⇒ Arduino port
 Actualiser la liste ⇒ Refresh the list
 Actualiser la liste des ports ⇒ Refresh the port list
-Le bras ne connaît pas encore sa position. Dégagez la zone, puis lancez la prise d'origine. ⇒ The arm does not know its position yet. Clear the area, then start homing.
-Prise d'origine ⇒ Homing
-Prise d'origine (FC1 / FC2) ⇒ Homing (FC1 / FC2)
+Le bras ne connaît pas encore sa position. Dégagez la zone, puis lancez le homing. ⇒ The arm does not know its position yet. Clear the area, then start homing.
+Homing ⇒ Homing
+Homing et capteurs ⇒ Homing and sensors
+Lancer le homing ⇒ Start homing
+SIMULÉ ⇒ SIMULATED
+À FAIRE ⇒ TO DO
+EN COURS ⇒ RUNNING
+FAIT ⇒ DONE
+libre ⇒ free
+TOUCHÉ ⇒ TOUCHED
+Bras 1 ⇒ Arm 1
+Manivelle ⇒ Crank
+Capteur FC1 touché ⇒ Sensor FC1 touched
+Capteur FC2 touché ⇒ Sensor FC2 touched
+▲ Hors de l'espace de travail : ⇒ ▲ Outside the workspace:
+Prendre le plus proche : x = 1, y = 2 mm ⇒ Use the nearest point: x = 1, y = 2 mm
+Espace de travail ⇒ Workspace
+Hauteur sur la base ⇒ Height above the base
+Circuit ⇒ Circuit
+Câblage ⇒ Wiring
+Vers ⇒ To
+Dimensions du prototype (mm) ⇒ Prototype dimensions (mm)
+pas du Bras 1 ⇒ Arm 1 step
+sens du Bras 1 ⇒ Arm 1 direction
+pas de la manivelle ⇒ crank step
+sens de la manivelle ⇒ crank direction
+EN+ des deux TB6560 ⇒ EN+ on both TB6560
+activation ⇒ enable
+CLK−, CW−, EN− des deux TB6560 ⇒ CLK−, CW−, EN− on both TB6560
+masse des signaux ⇒ signal ground
+Capteur FC1 ⇒ Sensor FC1
+Capteur FC2 ⇒ Sensor FC2
+autre fil à GND ⇒ other wire to GND
+Alimentation 12 à 24 V ⇒ 12 to 24 V power supply
++ et GND des deux TB6560 ⇒ + and GND on both TB6560
+pas par l'Arduino ⇒ not through the Arduino
+Viser ⇒ Aim
+Point visé : y = 1 mm, écart latéral 2 mm ⇒ Aimed point: y = 1 mm, side offset 2 mm
+. Hors du plan du bras : décalez le rover. ⇒ . Outside the arm plane: move the rover.
+Position perdue : refaites le homing ⇒ Position lost: do the homing again
+La carte a perdu sa position : mouvement arrêté, refaites le homing ⇒ The board lost its position: movement stopped, do the homing again
+Ce bras n'a pas de pince : il peut viser l'objet, pas le saisir. ⇒ This arm has no gripper: it can aim at the object, not grasp it.
+homing interrompu ⇒ homing interrupted
+fin de course introuvable : verifier SENS et le cablage ⇒ limit switch not found: check SENS and the wiring
 Commande ⇒ Command
 Banc isolé ⇒ Test bench
 Sur le rover ⇒ On the rover
@@ -510,8 +551,8 @@ Envoi USB : ⇒ USB send:
 Arrêt d'urgence actif : levez-le avant de commander le bras. ⇒ Emergency stop active: release it before moving the arm.
 Arrêt d'urgence actif. ⇒ Emergency stop active.
 Arrêt d'urgence actif (Espace pour lever) ⇒ Emergency stop active (Space to release)
-Faites d'abord la prise d'origine. ⇒ Do the homing first.
-Prise d'origine à faire ⇒ Homing needed
+Faites d'abord le homing. ⇒ Do the homing first.
+Homing à faire ⇒ Homing needed
 Mouvement terminé ⇒ Movement complete
 Le bras réel va suivre immédiatement chaque déplacement des curseurs. La zone autour du bras est-elle dégagée ? ⇒ The real arm will follow every slider move immediately. Is the area around the arm clear?
 Le vrai bras va bouger. La zone est-elle dégagée ? ⇒ The real arm is about to move. Is the area clear?
@@ -638,7 +679,7 @@ Z (moteurs) ⇒ Z (motors)
 roue avant ⇒ front wheel
 Mouvement arrêté ⇒ Movement stopped
 Page fermée : mouvement arrêté ⇒ Page closed: movement stopped
-Faites d'abord la prise d'origine : la carte ne connaît pas encore la position du bras. ⇒ Do the homing first: the board does not know the arm position yet.
+Faites d'abord le homing (prise d'origine) : la carte ne connaît pas encore la position du bras. ⇒ Do the homing first: the board does not know the arm position yet.
 Une autre commande a été reçue pendant le calcul du trajet. ⇒ Another command arrived while the path was being computed.
 Pose refusée : ⇒ Pose refused:
 ARRÊT D'URGENCE ⇒ EMERGENCY STOP
@@ -648,7 +689,7 @@ Pilotage en direct bloqué : ⇒ Live control blocked:
 La carte ne répond plus : mouvement arrêté ⇒ The board stopped replying: movement stopped
 Le bras ne suit pas la consigne (écart 5°) : mouvement arrêté ⇒ The arm is not following the command (error 5°): movement stopped
 Prise d'origine sans réponse : vérifiez les fins de course ⇒ Homing got no reply: check the limit switches
-Prise d'origine terminée ⇒ Homing complete
+Homing terminé ⇒ Homing complete
 Carte débranchée ⇒ Board unplugged
 Aucun trajet trouvé. ⇒ No path found.
 L'objet est décalé de 10 mm vers la droite. Le bras ne pivote pas : déplacez le rover (ou l'objet) de 10 mm pour l'aligner, puis recommencez. ⇒ The object is 10 mm off to the right. The arm does not turn: move the rover (or the object) by 10 mm to line it up, then try again.
@@ -717,7 +758,7 @@ Se connecter au serveur, puis au port choisi, en ouvrant le Contrôle du bras �
 Reconnexion automatique ⇒ Automatic reconnection
 Réessayer toutes les 3 s si la liaison avec le serveur est perdue ⇒ Retry every 3 s if the link with the server is lost
 Dimensions et masses ⇒ Dimensions and masses
-Valeurs utilisées par tous les modules. À mettre à jour quand vous mesurez le vrai rover ⇒ Values used by every module. Update them when you measure the real rover
+Valeurs de l'étude, pour tous les modules sauf le contrôle du bras, qui a ses propres dimensions. À mettre à jour quand vous mesurez le vrai rover ⇒ Study values, for every module except arm control, which has its own dimensions. Update them when you measure the real rover
 L₁, bras 1 (mm) ⇒ L₁, arm 1 (mm)
 L₂, bras 2 (mm) ⇒ L₂, arm 2 (mm)
 L₃, poignet à pince (mm) ⇒ L₃, wrist to gripper (mm)
@@ -738,7 +779,7 @@ Ces réglages limitent les commandes envoyées depuis cette interface ⇒ These 
 Vitesse maximale du bras (%) ⇒ Maximum arm speed (%)
 Le curseur de vitesse ne pourra pas dépasser cette valeur. ⇒ The speed slider cannot go above this value.
 Confirmer chaque mouvement du vrai bras ⇒ Confirm every move of the real arm
-Demander si la zone est dégagée avant un point, un trajet, une saisie ou la prise d'origine ⇒ Ask whether the area is clear before a point, a path, a grasp or homing
+Demander si la zone est dégagée avant un point, un trajet ou le homing ⇒ Ask whether the area is clear before a point, a path or homing
 Arrêter si l'onglet est caché ⇒ Stop if the tab is hidden
 Le vrai bras s'arrête si vous changez d'onglet ou réduisez la fenêtre ⇒ The real arm stops if you switch tabs or minimise the window
 Le bouton STOP et la touche Espace arrêtent le bras depuis l'écran. Ils ne remplacent pas l'arrêt d'urgence physique, qui coupe l'alimentation des moteurs. ⇒ The STOP button and the Space key stop the arm from the screen. They do not replace the physical emergency stop, which cuts the motor power.

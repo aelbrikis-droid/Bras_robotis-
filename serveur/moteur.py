@@ -81,7 +81,7 @@ class Moteur:
         if self.origine_en_cours:
             raise CibleImpossible("Prise d'origine en cours.")
         if not self.reference:
-            raise CibleImpossible("Faites d'abord la prise d'origine : la carte ne connaît pas encore la position du bras.")
+            raise CibleImpossible("Faites d'abord le homing (prise d'origine) : la carte ne connaît pas encore la position du bras.")
 
     # -------------------------------------------------------------- commandes
     def configurer(self, bras: Bras) -> None:
@@ -250,7 +250,11 @@ class Moteur:
 
     def _alimenter_carte(self) -> None:
         carte = self.liaison
-        if self.arret_urgence or not carte.reference:
+        if self.arret_urgence:
+            return
+        if not carte.reference:
+            if self.en_mouvement:
+                self.arreter("La carte a perdu sa position : mouvement arrêté, refaites le homing")
             return
         if self.en_mouvement:
             if carte.age > AGE_MAX:

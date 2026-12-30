@@ -2,7 +2,7 @@
 
 Protocole texte, 115200 bauds, une commande par ligne :
   PC -> Arduino : MOVE T1=.. T4=.. T3=.. G=..   |  STOP  |  HOME T1=.. T4=..
-  Arduino -> PC : T1:.. T4:.. T3:.. G:.. R:0/1 F:0..3   (environ 25 fois par seconde)
+  Arduino -> PC : T1:.. T4:.. R:0/1 F:0..3   (environ 25 fois par seconde ; T3 et G s'il y a une pince)
                   HOMED  |  ERR message  |  INFO message
   R = 1 quand la prise d'origine est faite ; F = fins de course (1 : FC1, 2 : FC2).
 """
@@ -89,14 +89,14 @@ class LiaisonArduino:
 
     def traiter(self, ligne: str) -> None:
         champs = {k: float(v) for k, v in _CHAMP.findall(ligne)}
-        if {"T1", "T4", "T3", "G"} <= champs.keys():
-            self.mesure = (champs["T1"], champs["T4"], champs["T3"], champs["G"])
+        if {"T1", "T4"} <= champs.keys():
+            self.mesure = (champs["T1"], champs["T4"], champs.get("T3", 0.0), champs.get("G", 18.0))
             self.reference = champs.get("R", 0) == 1
             self.fins_de_course = int(champs.get("F", 0))
             self.dernier_retour = time.monotonic()
         elif ligne == "HOMED":
             self.reference = True
             self.origine_terminee.set()
-            self.journal("rx", "Prise d'origine terminée")
+            self.journal("rx", "Homing terminé")
         elif ligne:
             self.journal("err" if ligne.startswith("ERR") else "rx", ligne[:160])

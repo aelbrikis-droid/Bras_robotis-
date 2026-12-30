@@ -10,10 +10,12 @@ Groupe 7, EMINES (UM6P). Site d'étude du rover et de commande de son bras.
 1. Installer Python 3.10 ou plus. Double-cliquer sur `demarrer_serveur.bat` : la première fois, il installe le nécessaire (Internet requis). La page s'ouvre sur http://127.0.0.1:8000.
 2. Ouvrir **Contrôle du bras**. Sans carte, le serveur anime un bras virtuel : idéal pour s'entraîner.
 3. Brancher l'Arduino, cliquer sur ↻, choisir le port, puis **Connecter**.
-4. Dégager la zone et lancer la **Prise d'origine** : le bras va chercher les fins de course FC1 et FC2. Aucun mouvement n'est accepté avant.
+4. Dégager la zone et cliquer sur **Lancer le homing** : le bras va toucher les capteurs FC1 et FC2, qui passent au rouge dans la page. Aucun mouvement n'est accepté avant.
 5. Commander par point, angles, trajet ou caméra. Avec un vrai bras, « Suivre les curseurs en temps réel » est désactivé au départ.
 
-Le volume bleu dans la vue 3D montre où la pince peut aller : foncé avec l'orientation choisie, clair avec une autre.
+Ce module montre le prototype réalisé, sans pince, avec ses propres dimensions (« Dimensions du prototype ») ; les autres modules gardent celles de l'étude, avec la pince. Le volume bleu est l'espace de travail du bout du bras (point B) : un point en dehors est refusé.
+
+La 3D suit les pas envoyés aux moteurs, il n'y a pas de codeur : elle est juste après le homing. Si un moteur est bloqué ou poussé, refaire le homing. Si un capteur est touché loin de sa position prévue, la carte s'arrête et demande un nouveau homing.
 
 Les boutons sous la vue donnent la 3D ou la 2D. La 2D montre le rover et le bras de profil, aux cotes de la CAO, avec le paramétrage du rapport : x vers le haut, y vers la gauche, angles θ₁ à θ₄. La zone bleue est l'espace atteignable ; dans le dimensionnement, les points de la zone cible sont verts si la pince peut y saisir l'objet, rouges sinon. Dans le contrôle du bras, cliquer dans la vue 2D place la cible, et le choix « Banc isolé » ou « Sur le rover », à gauche, vaut pour les deux vues et pour les collisions.
 
@@ -31,13 +33,15 @@ Le programme est `arduino/bras_eguard/bras_eguard.ino`. Les réglages sont en ha
 
 | Réglage | Valeur supposée |
 |---|---|
-| Carte | Arduino Mega 2560 et shield CNC (sur Uno, les servos AX-12A ne sont pas commandés) |
-| Moteurs θ₁ et θ₄ | pas sur 2 et 3, direction sur 5 et 6, activation sur 8 |
-| Fins de course FC1 et FC2 | 9 et 10, contact vers la masse |
-| `MICROPAS`, `REDUCTION` | 16 micropas, prise directe |
+| Carte | Arduino Mega 2560 et deux drivers TB6560 |
+| CLK+ (pas) de θ₁ et θ₄ | 2 et 3 |
+| CW+ (sens) de θ₁ et θ₄ | 5 et 6 |
+| EN+ des deux drivers | 8, ou débranché |
+| CLK−, CW−, EN− | GND de l'Arduino |
+| Capteurs FC1 et FC2 | 9 et 10, autre fil à GND |
+| `MICROPAS`, `REDUCTION` | 16 micropas, prise directe. `MICROPAS` doit être égal au réglage des DIP des deux TB6560 : suivre le tableau imprimé sur la carte, il change selon les modèles |
 | `SENS` | mettre -1 si un axe tourne à l'envers |
-| Servos AX-12A | Serial1 (18, 19), identifiants 1 (poignet) et 2 (pince), 1 Mbit/s, tampon demi-duplex sur la broche 4 |
-| `PINCE_POS_10`, `PINCE_POS_26` | positions du servo pour une demi-ouverture de 10 et 26 mm |
+| Courant | à régler sur chaque TB6560 selon la plaque des moteurs |
 
 Premier essai : bras démonté ou soutenu, vitesse à 10 %, une main sur l'interrupteur d'alimentation. Contrôler d'abord le sens de chaque axe et l'action de chaque fin de course.
 
@@ -46,7 +50,7 @@ Premier essai : bras démonté ou soutenu, vitesse à 10 %, une main sur l'inter
 1. Onglet **Caméra**, « Calibrer la caméra » : imprimer la mire à 100 % et mesurer un carré.
 2. Prendre au moins 8 photos de la mire sous des angles variés, puis **Calculer**.
 3. Fixer la caméra. Poser la mire à plat devant le bras, bord « côté bras » vers lui, mesurer la distance depuis l'axe de l'épaule, puis **Enregistrer la position**. Refaire cette étape si la caméra bouge.
-4. Choisir la couleur, la hauteur et le diamètre de l'objet : les objets détectés apparaissent avec leur position et un bouton **Saisir**.
+4. Choisir la couleur et la hauteur de l'objet : les objets détectés apparaissent avec leur position et un bouton **Viser**, qui place le bout du bras au-dessus.
 
 ## Limites et sécurité
 

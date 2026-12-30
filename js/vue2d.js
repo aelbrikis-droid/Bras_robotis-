@@ -85,10 +85,10 @@ function couleurs2D() {
   return couleursTheme().nom === "dark"
     ? { 1: "#dbe6ff", 2: "#3f74ea", 3: "#7d8aa3", 4: "#ff8a7c", 5: "#94a3bd", sur1: "#14213d", sur2: "#ffffff", trait: "#050a14", t1: "#dbe6ff", t2: "#8fb2ff", t3: "#4fd0de", t4: "#ff8a7c", axe: "#e8eefc", cote: "#c3cde0",
         sol: "#1c2942", bordSol: "#7f8da8", chassis: "#3a4254", bordNoir: "#76829a", pneu: "#2a313e", jante: "#aab4c5", moyeu: "#39414f", bois: "#c99a63", support: "#8d97a8", moteur: "#454e60",
-        servo: "#465064", doigt: "#97a4ba", objet: "#1fb6c9", bouchon: "#f59a3c", ok: "#4fd3a5", err: "#ff8f8f", G: "#f3a04c", force: "#56b8f0", zone: "#5b9bf5", zoneLarge: "#38bdd0" }
+        servo: "#465064", doigt: "#97a4ba", objet: "#1fb6c9", bouchon: "#f59a3c", ok: "#4fd3a5", err: "#ff8f8f", G: "#f3a04c", force: "#56b8f0", zone: "#5b9bf5" }
     : { 1: "#203864", 2: "#2f66e0", 3: "#5b6677", 4: "#c0322a", 5: "#a9bfe8", sur1: "#ffffff", sur2: "#ffffff", trait: "#0f1a30", t1: "#203864", t2: "#1a4dbf", t3: "#0b7487", t4: "#c0322a", axe: "#14213d", cote: "#2b3650",
         sol: "#ccd4de", bordSol: "#5b6677", chassis: "#24272d", bordNoir: "#0c0e12", pneu: "#262a31", jante: "#c3cad4", moyeu: "#4a525f", bois: "#d9b48a", support: "#9aa3b0", moteur: "#2b2f37",
-        servo: "#2d333d", doigt: "#8b96a8", objet: "#14a3b5", bouchon: "#f08a24", ok: "#04785a", err: "#cc2424", G: "#b45309", force: "#0878b8", zone: "#2f6fe0", zoneLarge: "#1597ab" };
+        servo: "#2d333d", doigt: "#8b96a8", objet: "#14a3b5", bouchon: "#f08a24", ok: "#04785a", err: "#cc2424", G: "#b45309", force: "#0878b8", zone: "#2f6fe0" };
 }
 
 function dessinerSchema(c, complet) {
@@ -104,7 +104,7 @@ function dessinerSchema(c, complet) {
 
   // ---- zones atteignables (gardées en mémoire)
   const reglages = [p.L1, p.L2, p.L3, p.a, p.h0, p.t1Min, p.t1Max, p.t4Min, p.t4Max, rv.dAv, rv.hRover].join();
-  let zone = null, zoneLarge = null, points = [];
+  let zone = null, points = [];
   if (genre === "prediction") {
     const cle = `${reglages},${state.phiSaisie}`;
     zone = zoneEnMemoire("saisie", cle, () => contourDe(saisieSure, saisieSure, [sol - 10, R, -120, R + 10]));
@@ -114,11 +114,7 @@ function dessinerSchema(c, complet) {
       return l;
     });
   } else if (genre === "simulation" && pilote.espace.afficher && pilote.espace.cellules.length) {
-    const E = pilote.espace, bas = Math.floor(sol / CASE) * CASE, cadre = [bas - CASE, Math.ceil(R / CASE) * CASE + CASE, -130, Math.ceil(R / CASE) * CASE + CASE];
-    const niveaux = () => new Map(E.cellules.map(o => [`${o.x},${o.y}`, o.n]));
-    const phi = clamp(E.cle, 0, 180);
-    zoneLarge = zoneEnMemoire("large" + c.id, E.base, () => { const n = niveaux(); return contourDe((x, y) => resoudreAuto(x, y).q, (x, y) => n.has(`${x},${y}`), cadre, CASE, 4); });
-    zone = zoneEnMemoire("phi" + c.id, `${E.base},${E.cle}`, () => { const n = niveaux(); return contourDe((x, y) => resoudre(x, y, phi).q, (x, y) => n.get(`${x},${y}`) === 2, cadre, CASE, 4); });
+    zone = contourEspace();
   }
 
   // ---- cadrage : tout ce qui sera dessiné doit tenir entre les barres d'outils
@@ -191,11 +187,10 @@ function dessinerSchema(c, complet) {
   const pas = 50 * e > 26 ? 50 : 100;
   for (let v = -2000; v <= 2000; v += pas) { ligne([[cx - v * e, 0], [cx - v * e, h]], T.grille, 1); ligne([[0, cy - v * e], [w, cy - v * e]], T.grille, 1); }
   if (complet && genre !== "tipping") {
-    const phi = genre === "prediction" ? state.phiSaisie : rad(clamp(pilote.espace.cle || 90, 0, 180));
+    const phi = state.phiSaisie;
     const rondTirets = (o, r, tirets) => { g.setLineDash(tirets); rond(o, r * e, null, T.nom === "dark" ? "#566582" : "#a9b4c6", 1.2); g.setLineDash([]); };
     rondTirets(P(p.L3 * Math.cos(phi), p.L3 * Math.sin(phi)), p.L1 + p.L2, [9, 6]); rondTirets(P(0, 0), R, [2, 5]);
   }
-  if (zoneLarge) remplir(zoneLarge, K.zoneLarge, K.zoneLarge, 0.10);
   if (zone) remplir(zone, K.zone, K.zone, 0.20);
 
   // ---- sol
@@ -253,9 +248,9 @@ function dessinerSchema(c, complet) {
   const b1 = attache(m.O, m.A), b2 = attache(m.A, m.B);
   surface([b1(-15, 0), b1(-15, -70), b1(15, -70), b1(15, 0)], K[1], K.trait);                       // patte du bras 1 qui appuie sur le fin de course
   barre(m.O, m.I, K[4]); barre(m.I, m.J, K[5]); barre(m.O, m.A, K[1]); barre(m.J, m.B, K[2]);
-  surface([b2(p.L2 - 28, -12), b2(p.L2 + 10, -12), b2(p.L2 + 10, 12), b2(p.L2 - 28, 12)], K.servo, K.bordNoir);   // servo du poignet
+  if (p.L3 > 0) surface([b2(p.L2 - 28, -12), b2(p.L2 + 10, -12), b2(p.L2 + 10, 12), b2(p.L2 - 28, 12)], K.servo, K.bordNoir);   // servo du poignet
   const bp = p.L3 > 0 ? attache(m.B, m.M) : b2, fd = Math.max(p.L3 - 27, 20), main = (ua, ub, v, k) => surface([bp(ua, -v), bp(ub, -v), bp(ub, v), bp(ua, v)], k, K.bordNoir);
-  main(4, fd, 14, K.servo); main(fd - 2, fd + 6, 7, K.support); main(fd + 6, p.L3 + 13, 6.5, K.doigt);
+  if (p.L3 > 0) { main(4, fd, 14, K.servo); main(fd - 2, fd + 6, 7, K.support); main(fd + 6, p.L3 + 13, 6.5, K.doigt); }
   for (const k of ["O", "A", "I", "J", "B"]) rond(S[k], clamp(6.5 * e, 2.6, 7), T.nom === "dark" ? "#e8eefc" : "#ffffff", K.trait, clamp(3 * e, 1.2, 3));
   rond(S.M, clamp(4 * e, 2.2, 5), "#dc2626", "#ffffff", 1.2);
   if (!complet) return;
@@ -271,15 +266,15 @@ function dessinerSchema(c, complet) {
   const t2 = 90 - q[1] - q[0];
   if (genre !== "tipping") {
     const r1 = clamp(p.L1 * e * 0.42, 30, 90), r2 = clamp(p.L2 * e * 0.22, 30, 56), r4 = clamp(p.L2 * e * 0.42, 54, 100), r3 = clamp((p.L3 + 26) * e, 44, 84), ri = p.a * e + 22;
-    prolonge(S.A, d1, r2 + 16); prolonge(S.A, dG, r4 + 14); prolonge(S.B, d2, r3 + 12); prolonge(O, dH, ri + 16);
-    arc(O, dx, d1, r1, "θ₁", K.t1); arc(S.A, d1, d2, r2, "θ₂", K.t2); arc(S.A, dG, d2, r4, "θ₄", K.t4, true); arc(S.B, d2, d3, r3, "θ₃", K.t3); arc(O, dH, dI, ri, "θ₄", K.t4);
+    prolonge(S.A, d1, r2 + 16); prolonge(S.A, dG, r4 + 14); if (p.L3 > 0) prolonge(S.B, d2, r3 + 12); prolonge(O, dH, ri + 16);
+    arc(O, dx, d1, r1, "θ₁", K.t1); arc(S.A, d1, d2, r2, "θ₂", K.t2); arc(S.A, dG, d2, r4, "θ₄", K.t4, true); if (p.L3 > 0) arc(S.B, d2, d3, r3, "θ₃", K.t3); arc(O, dH, dI, ri, "θ₄", K.t4);
   }
 
   // ---- noms des points, à l'écart des pièces
   const nom = (k, ex, ey) => texte(k, S[k][0] + ex, S[k][1] + ey, encre, math), r = 15 * e + 9;
   nom("O", r * 0.75, r * 0.95); nom("I", r * 0.95, -r * 0.5); nom("J", r * 0.6, -r * 0.9);
   const aJ = d2 + Math.PI, ecartJ = Math.atan2(Math.sin(aJ - d1), Math.cos(aJ - d1)), aA = genre === "tipping" ? d1 - 0.9 : d1 + ecartJ / 2, rA = genre === "tipping" ? r * 1.1 : clamp(r / Math.max(0.3, Math.abs(Math.sin(ecartJ / 2))), 24, 50);
-  nom("A", Math.cos(aA) * rA, Math.sin(aA) * rA); nom("B", r * 0.9, -r * 0.5); nom("M", 0, 13 * e + 13);
+  nom("A", Math.cos(aA) * rA, Math.sin(aA) * rA); nom("B", r * 0.9, -r * 0.5); if (p.L3 > 0) nom("M", 0, 13 * e + 13);
 
   if (genre === "prediction") {
     const long = (a, b, s, u, encreTexte) => {   // longueur écrite dans la pièce
@@ -315,7 +310,7 @@ function dessinerSchema(c, complet) {
   }
 
   // ---- valeurs des angles
-  const valeurs = [["θ₁", q[0], K.t1], ["θ₂", t2, K.t2], ["θ₃", q[2], K.t3], ["θ₄", q[1], K.t4]].map(([n, v, k]) => [n, `${v.toFixed(1)}°`, k]), bx = w - 118, by = marge.h - 14;
+  const valeurs = [["θ₁", q[0], K.t1], ["θ₂", t2, K.t2], p.L3 > 0 && ["θ₃", q[2], K.t3], ["θ₄", q[1], K.t4]].filter(Boolean).map(([n, v, k]) => [n, `${v.toFixed(1)}°`, k]), bx = w - 118, by = marge.h - 14;
   if (genre === "simulation") valeurs.push(["x", `${m.M.x.toFixed(0)} mm`, encre], ["y", `${m.M.y.toFixed(0)} mm`, encre]);
   if (genre !== "tipping" && w > 520) {
     g.globalAlpha = 0.92; g.fillStyle = T.fond; g.strokeStyle = T.grille; g.lineWidth = 1; g.beginPath(); g.rect(bx, by, 106, 10 + 22 * valeurs.length); g.fill(); g.globalAlpha = 1; g.stroke();

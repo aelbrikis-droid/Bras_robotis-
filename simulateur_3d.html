@@ -205,7 +205,15 @@
             </div></div>
             <div id="bloc-usb"><button id="btn-usb" class="btn btn-ghost" onclick="toggleArduinoConnection()">USB direct, sans serveur</button></div>
           </div>
-          <div id="alerte-origine" class="avis" style="display:none;"><span>Le bras ne connaît pas encore sa position. Dégagez la zone, puis lancez la prise d'origine.</span><button class="btn btn-warn motion-ctrl" onclick="homeArmToLimitSwitches()">Prise d'origine</button></div>
+        </section>
+        <section class="sec">
+          <div class="sec-head"><span class="sec-title">Homing et capteurs</span><span id="homing-etat" class="badge badge-ok">SIMULÉ</span></div>
+          <button id="btn-homing" class="btn motion-ctrl" onclick="homeArmToLimitSwitches()">Lancer le homing</button>
+          <div class="capteurs" role="status">
+            <div id="lampe-fc1" class="capteur"><i></i><span><b>FC1</b><small>Bras 1</small></span><em>libre</em></div>
+            <div id="lampe-fc2" class="capteur"><i></i><span><b>FC2</b><small>Manivelle</small></span><em>libre</em></div>
+          </div>
+          <div id="alerte-origine" class="avis" style="display:none;"><span>Le bras ne connaît pas encore sa position. Dégagez la zone, puis lancez le homing.</span></div>
         </section>
         <section class="sec">
           <div class="sec-head"><span class="sec-title">Commande</span></div>
@@ -214,20 +222,16 @@
             <button id="tab-coord" class="active" onclick="ouvrirOngletBras('coord')">Point</button><button id="tab-joint" onclick="ouvrirOngletBras('joint')">Angles</button><button id="tab-trajet" onclick="ouvrirOngletBras('trajet')">Trajet</button><button id="tab-camera" onclick="ouvrirOngletBras('camera')">Caméra</button>
           </div>
           <div id="panel-coord">
-            <div class="ctrl"><label>x<sub>M</sub> hauteur (mm)</label><input type="range" id="sl-xm" min="-200" max="480" step="1" value="134" oninput="onTargetInput('xm', this.value)"><input type="number" id="num-xm" min="-200" max="480" step="1" value="134" onchange="onTargetInput('xm', this.value)"></div>
-            <div class="ctrl"><label>y<sub>M</sub> avancée (mm)</label><input type="range" id="sl-ym" min="40" max="540" step="1" value="327" oninput="onTargetInput('ym', this.value)"><input type="number" id="num-ym" min="40" max="540" step="1" value="327" onchange="onTargetInput('ym', this.value)"></div>
-            <div class="ctrl"><label>φ orientation (90° = horizontale)</label><input type="range" id="sl-phi" min="0" max="180" step="1" value="90" oninput="onTargetInput('phi', this.value)"><input type="number" id="num-phi" min="0" max="180" step="1" value="90" onchange="onTargetInput('phi', this.value)"></div>
-            <label class="coche"><input type="checkbox" id="chk-phi" checked onchange="reglerPhiAuto(this.checked)"> Orientation automatique</label>
-            <div class="ctrl"><label>Pince, demi-ouverture (mm)</label><input type="range" id="sl-grip2" min="10" max="26" step="1" value="18" oninput="onGripperInput(this.value)"><input type="number" id="num-grip2" min="10" max="26" step="1" value="18" onchange="onGripperInput(this.value)"></div>
+            <div class="ctrl"><label>x<sub>B</sub> hauteur (mm)</label><input type="range" id="sl-xm" min="-200" max="480" step="1" value="134" oninput="onTargetInput('xm', this.value)"><input type="number" id="num-xm" min="-200" max="480" step="1" value="134" onchange="onTargetInput('xm', this.value)"></div>
+            <div class="ctrl"><label>y<sub>B</sub> avancée (mm)</label><input type="range" id="sl-ym" min="40" max="540" step="1" value="327" oninput="onTargetInput('ym', this.value)"><input type="number" id="num-ym" min="40" max="540" step="1" value="327" onchange="onTargetInput('ym', this.value)"></div>
             <div id="cible-etat" class="cible-etat c-ok">● Atteignable</div>
+            <button id="btn-proche" class="btn btn-ghost btn-sm" onclick="viserPlusProche()" hidden></button>
             <label class="coche motion-ctrl"><input type="checkbox" class="chk-direct" checked onchange="reglerDirect(this.checked)"> Suivre les curseurs en temps réel</label>
             <button id="btn-aller" class="btn motion-ctrl" onclick="allerAuPoint()">Aller au point</button>
           </div>
           <div id="panel-joint" style="display:none;">
             <div class="ctrl"><label>θ<sub>1</sub> Bras 1 (°)</label><input type="range" id="sl-t1" min="-22" max="75" step="0.1" value="10" oninput="onAngleInput('t1', this.value)"><input type="number" id="num-t1" min="-22" max="75" step="0.1" value="10" onchange="onAngleInput('t1', this.value)"></div>
             <div class="ctrl"><label>θ<sub>4</sub> Manivelle (°)</label><input type="range" id="sl-t4" min="-75" max="16" step="0.1" value="-22" oninput="onAngleInput('t4', this.value)"><input type="number" id="num-t4" min="-75" max="16" step="0.1" value="-22" onchange="onAngleInput('t4', this.value)"></div>
-            <div class="ctrl"><label>θ<sub>3</sub> Poignet (°)</label><input type="range" id="sl-t3" min="-120" max="120" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"><input type="number" id="num-t3" min="-120" max="120" step="0.5" value="-22" onchange="onAngleInput('t3', this.value)"></div>
-            <div class="ctrl"><label>Pince, demi-ouverture (mm)</label><input type="range" id="sl-grip" min="10" max="26" step="1" value="18" oninput="onGripperInput(this.value)"><input type="number" id="num-grip" min="10" max="26" step="1" value="18" onchange="onGripperInput(this.value)"></div>
             <label class="coche motion-ctrl"><input type="checkbox" class="chk-direct" checked onchange="reglerDirect(this.checked)"> Suivre les curseurs en temps réel</label>
             <button class="btn motion-ctrl" onclick="executerArticulations()">Exécuter</button>
           </div>
@@ -250,11 +254,8 @@
             <div class="duo">
               <label>Couleur de l'objet<select id="cam-couleur" onchange="reglerCamera()"><option value="orange">orange</option><option value="rouge">rouge</option><option value="jaune">jaune</option><option value="vert">vert</option><option value="bleu">bleu</option></select></label>
               <label>Hauteur (mm)<input type="number" id="cam-hauteur" value="80" min="5" max="300" onchange="reglerCamera()"></label>
-              <label>Diamètre (mm)<input type="number" id="cam-diametre" value="30" min="5" max="50"></label>
               <label>Hauteur du support (mm)<input type="number" id="cam-plan" value="0" min="-500" max="500" onchange="majCamera()"></label>
             </div>
-            <label class="coche"><input type="checkbox" id="chk-depot"> Déposer ensuite en :</label>
-            <div class="duo"><label>x<sub>M</sub> (mm)<input type="number" id="depot-xm" value="0" ></label><label>y<sub>M</sub> (mm)<input type="number" id="depot-ym" value="250" ></label></div>
             <details style="margin-top:11px;"><summary>Calibrer la caméra</summary>
               <ol class="etapes diag" style="padding-left:26px;">
                 <li><a id="lien-mire" target="_blank" rel="noopener" style="color:var(--accent-text)">Imprimer la mire</a> à 100 % et mesurer un carré.<div class="duo"><label>Carré mesuré (mm)<input type="number" id="cam-carre" value="30" min="5" max="100" step="0.1" onchange="reglerCamera()"></label></div></li>
@@ -269,18 +270,17 @@
         <section class="sec">
           <div class="ctrl"><label>Vitesse du bras (%)</label><input type="range" id="sl-vit" min="5" max="100" step="5" value="60" oninput="reglerVitesse(this.value)"><input type="number" id="num-vit" min="5" max="100" step="5" value="60" onchange="reglerVitesse(this.value)"></div>
           <div class="btn-2"><button class="btn btn-ghost motion-ctrl" onclick="applyArmPreset('nominal')">Pose nominale</button><button class="btn btn-ghost motion-ctrl" onclick="applyArmPreset('folded')">Pose repliée</button></div>
-          <button class="btn btn-ghost motion-ctrl" style="margin:7px 0;" onclick="homeArmToLimitSwitches()">Prise d'origine (FC1 / FC2)</button>
-          <button id="btn-stop-bras" class="btn btn-danger" onclick="stopArmMotion()">Arrêter le mouvement</button>
+          <button id="btn-stop-bras" class="btn btn-danger" style="margin-top:7px;" onclick="stopArmMotion()">Arrêter le mouvement</button>
         </section>
       </div>
 <section data-modes="tipping prediction mission simulation" id="arm-dims-sec" class="sec" data-plie="tipping mission simulation">
         <div class="sec-head" style="margin-bottom:8px;">
-          <span class="sec-title">Dimensions du bras (mm)</span>
+          <span class="sec-title" id="titre-dims">Dimensions du bras (mm)</span>
         </div>
         <div class="field-grid" style="margin-top:0;">
           <div class="field-item"><span>L<sub>1</sub></span><span class="unit-wrap"><input type="number" id="p-L1" value="185" min="80" max="500" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
           <div class="field-item"><span>L<sub>2</sub></span><span class="unit-wrap"><input type="number" id="p-L2" value="265" min="80" max="500" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
-          <div class="field-item"><span>L<sub>3</sub></span><span class="unit-wrap"><input type="number" id="p-L3" value="65" min="0" max="250" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
+          <div class="field-item" id="champ-L3"><span>L<sub>3</sub></span><span class="unit-wrap"><input type="number" id="p-L3" value="65" min="0" max="250" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
           <div class="field-item"><span>a</span><span class="unit-wrap"><input type="number" id="p-a" value="55" min="25" max="140" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
           <div class="field-item"><span>h<sub>0</sub></span><span class="unit-wrap"><input type="number" id="p-h0" value="56" min="35" max="180" onchange="onParamChange()"><span class="unit-sfx">mm</span></span></div>
         </div>
@@ -340,6 +340,7 @@
         <span class="vp-sep" aria-hidden="true"></span>
         <button id="btn-toggle-labels" class="vp-btn active" onclick="toggleViewportLabels()">Labels</button>
         <button id="btn-espace" class="vp-btn active" data-modes="simulation" onclick="basculerEspace()">Espace atteignable</button>
+        <button class="vp-btn" data-modes="simulation" onclick="voirCircuit()">Circuit</button>
         <span class="vp-hint">Clic G : orbite • Clic D : pan • Molette : zoom</span>
       </div>
       <div id="choix-vue" data-modes="tipping prediction simulation" role="group" aria-label="Choix de la vue">
@@ -499,27 +500,26 @@
           <table class="cmp-table"><thead><tr><th>Axe</th><th>Commandé</th><th>Mesuré</th></tr></thead><tbody>
             <tr><td>θ₁ Bras 1</td><td id="cmd-t1"></td><td id="meas-t1"></td></tr>
             <tr><td>θ₄ Manivelle</td><td id="cmd-t4"></td><td id="meas-t4"></td></tr>
-            <tr><td>θ₃ Poignet</td><td id="cmd-t3"></td><td id="meas-t3"></td></tr>
-            <tr><td>Pince</td><td id="cmd-g"></td><td id="meas-g"></td></tr></tbody></table>
+</tbody></table>
           <div id="arm-rx-age" class="diag"></div>
         </section>
         <section class="sec">
           <div class="sec-head"><span class="sec-title">Vue 2D : cliquez pour viser</span></div>
           <canvas id="arm-ws-2d" class="chart" width="600" height="470" onclick="clicVue2D(event)"></canvas>
-          <div class="legend"><span><i class="sw" style="background:#2563eb"></i>Atteignable avec cette orientation</span><span><i class="sw" style="background:#22b8cf"></i>Avec une autre orientation</span></div>
+          <div class="legend"><span><i class="sw" style="background:#2563eb"></i>Espace de travail</span></div>
           <div class="kpi-grid" style="margin:0;">
-            <div class="kpi"><div class="kpi-l">x<sub>M</sub> hauteur</div><div id="out-xm" class="kpi-v"></div></div>
-            <div class="kpi"><div class="kpi-l">y<sub>M</sub> avancée</div><div id="out-ym" class="kpi-v"></div></div>
-            <div class="kpi"><div class="kpi-l">φ orientation</div><div id="out-phi" class="kpi-v"></div></div>
-            <div class="kpi"><div class="kpi-l">x<sub>M</sub> + h<sub>0</sub></div><div id="out-zsol" class="kpi-v"></div></div>
+            <div class="kpi"><div class="kpi-l">x<sub>B</sub> hauteur</div><div id="out-xm" class="kpi-v"></div></div>
+            <div class="kpi"><div class="kpi-l">y<sub>B</sub> avancée</div><div id="out-ym" class="kpi-v"></div></div>
+            <div class="kpi"><div class="kpi-l">Hauteur sur la base</div><div id="out-zsol" class="kpi-v"></div></div>
           </div>
         </section>
         <section class="sec"><div class="sec-head"><span class="sec-title">Alertes &amp; limites</span></div><div id="arm-alerts-list" class="cdc-list"></div></section>
         <section class="sec" data-plie="simulation">
           <div class="sec-head"><span class="sec-title">Angles (12 dernières s)</span></div>
           <canvas id="arm-courbe" class="chart" width="600" height="220"></canvas>
-          <div class="legend"><span><i class="sw" style="background:#2563eb"></i>θ₁</span><span><i class="sw" style="background:#059669"></i>θ₄</span><span><i class="sw" style="background:#d97706"></i>θ₃</span><span>trait fin : mesuré, large : commandé</span></div>
+          <div class="legend"><span><i class="sw" style="background:#2563eb"></i>θ₁</span><span><i class="sw" style="background:#059669"></i>θ₄</span><span>trait fin : mesuré, large : commandé</span></div>
         </section>
+        <section class="sec" data-plie="simulation"><div class="sec-head"><span class="sec-title">Câblage</span></div><div id="table-cablage"></div></section>
         <section class="sec" data-plie="simulation"><div class="sec-head"><span class="sec-title">Journal</span></div><div id="arm-journal" class="log-list">Aucune commande envoyée.</div></section>
       </div>
       <section class="sec" data-modes="tipping prediction mission" data-plie="tipping prediction mission"><div class="sec-head"><span class="sec-title">Rapports et logs</span></div><div id="journal-etude" class="log-list" data-vide="1">En attente…</div></section>
@@ -545,6 +545,7 @@
   <script src="js/vue2d.js"></script>
   <script src="js/suspension.js"></script>
   <script src="js/saisie.js"></script>
+  <script src="js/circuit.js"></script>
 
 <script>
 if (typeof THREE === "undefined") {
@@ -766,14 +767,14 @@ function checkPosePhysicalConstraints(t1, t4, t3, p, dAv, hRover, withRover) {
     const px = pts.A.x + u * (pts.B.x - pts.A.x);
     const py = pts.A.y + u * (pts.B.y - pts.A.y);
     // Près du poignet B (u > 0.85), enveloppe du Dynamixel AX-12A #1 (rayon 24 mm)
-    const reqClear = u > 0.85 ? 24.0 : 17.5;
+    const servo = u > 0.85 && p.L3 > 0, reqClear = servo ? 24.0 : 17.5;   // sans pince, pas de servo au bout
     if (distToChassis(px, py) < reqClear) {
-      return { ok: false, code: "CHASSIS", msg: u > 0.85 ? "Collision Dynamixel poignet / châssis" : "Collision Bras 2 / châssis" };
+      return { ok: false, code: "CHASSIS", msg: servo ? "Collision Dynamixel poignet / châssis" : "Collision Bras 2 / châssis" };
     }
   }
   // 2. Vérification le long de l'effecteur (segment B -> M : Dynamixel AX-12A #2 + pince, rayon 18 mm)
   const segLenBM = Math.hypot(pts.M.x - pts.B.x, pts.M.y - pts.B.y);
-  const stepsBM = Math.max(4, Math.ceil(segLenBM / 16));
+  const stepsBM = p.L3 > 0 ? Math.max(4, Math.ceil(segLenBM / 16)) : 0;
   for (let i = 1; i <= stepsBM; i++) {
     const u = i / stepsBM;
     const px = pts.B.x + u * (pts.M.x - pts.B.x);
@@ -1741,6 +1742,7 @@ function rebuildMechanicalAssembly() {
 
   updatePhysicalStopAngles();
   boitiersFC = []; ajouterHalosFC();
+  if (prototypeActif()) baseGroup.add(circuit3D(p.h0));
 
   if (swArm && swArm.groups) {
     usingSolidWorksArm = true;
@@ -1768,7 +1770,7 @@ function rebuildMechanicalAssembly() {
     // Dynamixel AX-12A #1 (poignet θ₃) fixé à l'extrémité de Bras 2 en B (plan médian z = -3.8 mm)
     const wristServo = createDynamixelAX12A(0.76);
     wristServo.position.set(p.L2, 0, -3.8);
-    linkBras2.add(wristServo);
+    if (!prototypeActif()) linkBras2.add(wristServo);
 
     wristEffector = createWristAndEffectorGroup(p.L3);
     boltA = buildSwSubmeshGroup(swArm.groups.jointA, {});
@@ -1791,7 +1793,7 @@ function rebuildMechanicalAssembly() {
 
     linkBras1 = createBras1WithTabMesh(p.L1, 25, 6.0, MAT.woodBras1);
     linkBras2 = createWoodenLinkMesh(p.a, p.L2, 26, 6.0, MAT.woodBras2, [-p.a, 0, p.L2]);
-    const wristServo = createDynamixelAX12A(0.76); wristServo.position.set(p.L2, 0, 0); linkBras2.add(wristServo);
+    const wristServo = createDynamixelAX12A(0.76); wristServo.position.set(p.L2, 0, 0); if (!prototypeActif()) linkBras2.add(wristServo);
     linkBielle = createWoodenLinkMesh(0, p.L1, 23, 6.0, MAT.woodBielle, [0, p.L1]);
     linkManiv = createWoodenLinkMesh(0, p.a, 24, 6.0, MAT.woodManiv, [0, p.a]);
     wristEffector = createWristAndEffectorGroup(p.L3);
@@ -1799,6 +1801,7 @@ function rebuildMechanicalAssembly() {
     armGroup.add(linkBras1, linkBras2, linkBielle, linkManiv, wristEffector, boltA, boltJ, boltI);
   }
 
+  wristEffector.visible = !prototypeActif();   // le bras prototype n'a pas de pince
   rebuildCoordinateSystem();
   rebuildRoverAndCDC();
   syncMissionArenaTarget();
@@ -2820,7 +2823,7 @@ function restoreStudyFromHistory(id) {
 
 /** Recopie une étude (historique ou sauvegarde automatique) dans l'état et dans les champs. */
 function appliquerEtude(item) {
-  Object.assign(state.params, item.params);
+  Object.assign(state.paramsEtude || state.params, item.params);   // le contrôle du bras garde les cotes du prototype
   state.rover.dir = item.rover.dir;
   state.rover.dAv = item.rover.dAv;
   state.rover.zLat = item.rover.zLat;
@@ -3020,8 +3023,9 @@ function projectObjToScreen(obj, localVec) {
 
 function updateProjectedLabels() {
   if (!state.ui.showLabels || !lastPts) { labelsLayer.innerHTML = labelsLayer.dernier = ""; return; }
-  const p = state.params, pts = lastPts, zP = -28, items = [];
-  if (state.appMode === "simulation") {
+  const p = state.params, pts = lastPts, zP = -28, items = [], cartes = state.appMode === "simulation" ? etiquettesCircuit() : [];
+  if (cartes.length) for (const [pos, text] of cartes) items.push({ obj: armMountGroup, pos, text, cls: "tag-circuit" });
+  else if (state.appMode === "simulation") {
     items.push({ obj: armMountGroup, pos: new THREE.Vector3(0, p.h0 + 142, zP), text: "X (vertical)", cls: "tag-axis-x" });
     items.push({ obj: armMountGroup, pos: new THREE.Vector3(145, p.h0, zP), text: "Y (horizontal)", cls: "tag-axis-y" });
     items.push({ obj: armMountGroup, pos: new THREE.Vector3(0, p.h0, zP + 96), text: "Z (moteurs)", cls: "tag-axis-z" });
@@ -3030,10 +3034,9 @@ function updateProjectedLabels() {
     items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.A.y, p.h0 + pts.A.x, -14), text: "A", cls: "tag-pivot" });
     items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.I.y, p.h0 + pts.I.x, 24), text: "I", cls: "tag-pivot" });
     items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.J.y, p.h0 + pts.J.x, 16), text: "J", cls: "tag-pivot" });
-    items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.B.y, p.h0 + pts.B.x - 18, 12), text: "B (poignet)", cls: "tag-wrist" });
-    items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.M.y, p.h0 + pts.M.x + 20, 0), text: `M (${pts.M.x.toFixed(0)}, ${pts.M.y.toFixed(0)})`, cls: "tag-effector" });
-    items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.M.y * 0.5, p.h0 + pts.M.x + 10, zP), text: `y<sub>M</sub> = ${pts.M.y.toFixed(1)} mm`, cls: "tag-dim-y" });
-    items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.M.y + 42, p.h0 + pts.M.x * 0.5, zP), text: `x<sub>M</sub> = ${pts.M.x.toFixed(1)} mm`, cls: "tag-dim-x" });
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.B.y, p.h0 + pts.B.x + 24, 0), text: `B (${pts.B.x.toFixed(0)}, ${pts.B.y.toFixed(0)})`, cls: "tag-effector" });
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.B.y * 0.5, p.h0 + pts.B.x + 10, zP), text: `y<sub>B</sub> = ${pts.B.y.toFixed(1)} mm`, cls: "tag-dim-y" });
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.B.y + 42, p.h0 + pts.B.x * 0.5, zP), text: `x<sub>B</sub> = ${pts.B.x.toFixed(1)} mm`, cls: "tag-dim-x" });
     const mid1 = Math.PI / 2 - state.t1 * 0.5;
     items.push({ obj: armMountGroup, pos: new THREE.Vector3(84 * Math.cos(mid1), p.h0 + 84 * Math.sin(mid1), zP), text: `θ<sub>1</sub> = ${deg(state.t1).toFixed(1)}°`, cls: "tag-angle" });
     const mid4 = Math.PI + state.t4 * 0.5;
@@ -3060,7 +3063,6 @@ function updateUI() {
   if (state.appMode !== "simulation") state.target = { xm: pts.M.x, ym: pts.M.y, phi: pts.phi };
   document.getElementById("out-xm").textContent = `${pts.M.x.toFixed(1)} mm`;
   document.getElementById("out-ym").textContent = `${pts.M.y.toFixed(1)} mm`;
-  document.getElementById("out-phi").textContent = `${deg(pts.phi).toFixed(1)}°`;
   document.getElementById("out-zsol").textContent = `${(pts.M.x + p.h0).toFixed(1)} mm`;
 
   updateArmPose3D();
@@ -3099,6 +3101,7 @@ function setAppMode(mode) {
   state.appMode = mode; state.mission.playing = false; state.suspension.oscillating = false; state.suspension.passage = null;
   updateMissionButtonsUI();
   if (mode !== "simulation") quitterPilotage();
+  choisirDimensions(mode === "simulation");
   graspAnim = null;
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
   document.querySelectorAll("[data-modes]").forEach(e => { e.hidden = !e.dataset.modes.split(" ").includes(mode); });
@@ -3280,7 +3283,7 @@ function onParamChange() {
     e.value = state.params[k];
   }
   rebuildMechanicalAssembly(); setGripperJawHalfGap(state.gripperHalfGap);
-  if (state.appMode === "simulation") appliquerGeometrie();
+  if (state.appMode === "simulation") { garderPrototype(); appliquerGeometrie(); }
   updateUI();
 }
 

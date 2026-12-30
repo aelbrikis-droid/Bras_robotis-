@@ -69,6 +69,21 @@ def test_objet_decale_refuse():
         plan.saisir(Bras.creer().depart, -16, 330, -40, 30, Bras.creer())
 
 
+PROTOTYPE = {"L1": 250, "L2": 230, "L3": 0, "a": 70, "h0": 56}
+
+
+def test_prototype_sans_pince():
+    m = Moteur()
+    m.configurer(Bras.creer(sur_rover=False, **PROTOTYPE))
+    m.aller(150, 300, None, 18, 1.0)
+    controler_dynamique(derouler(m), m.bras)
+    assert mgd(*m.q[:3], m.bras)["B"] == pytest.approx((150, 300), abs=0.01) and m.q[2] == 0
+    with pytest.raises(CibleImpossible):
+        m.aller(400, 450, None, 18, 1.0)
+    with pytest.raises(CibleImpossible, match="pas de pince"):
+        plan.saisir(m.q, -16, 330, 3, 30, m.bras)
+
+
 def test_urgence():
     m = Moteur()
     m.aller(-16, 330, 90, 18, 1.0)
@@ -100,6 +115,8 @@ class CarteFactice:
     def __init__(self, *_, **__):
         self.q, self.cible, self.ref, self.recu = [40.0, -40.0, 0.0, 18.0], None, 0, []
         self.muette = self.bloquee = self.fermee = False
+        self.pince = True
+        self.fc = 0
         self.sortie, self.verrou = b"", threading.Lock()
         threading.Thread(target=self._vivre, daemon=True).start()
 
@@ -112,7 +129,8 @@ class CarteFactice:
                 self.q = [x + (y - x) * 0.5 for x, y in zip(self.q, self.cible)]
             if not self.muette:
                 with self.verrou:
-                    self.sortie += ("T1:%.2f T4:%.2f T3:%.1f G:%.1f R:%d F:0\n" % (*self.q, self.ref)).encode()
+                    self.sortie += (("T1:%.2f T4:%.2f T3:%.1f G:%.1f R:%d F:%d\n" % (*self.q, self.ref, self.fc)) if self.pince
+                                    else ("T1:%.2f T4:%.2f R:%d F:%d\n" % (*self.q[:2], self.ref, self.fc))).encode()
 
     def read(self, n):
         time.sleep(0.005)
@@ -129,8 +147,12 @@ class CarteFactice:
             with self.verrou:
                 self.sortie += b"HOMED\n"
         elif ligne.startswith("MOVE"):
-            assert self.ref
-            self.cible = v
+            assert any(l.startswith("HOME") for l in self.recu), "consigne avant le homing"
+            if self.ref:
+                self.cible = v
+            else:   # position perdue : le programme Arduino refuse la consigne
+                with self.verrou:
+                    self.sortie += b"ERR faire HOME avant MOVE\n"
         elif ligne == "STOP":
             self.cible = None
 
@@ -169,6 +191,26 @@ def test_carte_origine_puis_mouvement(carte):
     assert temps_reel(m, lambda: not m.en_mouvement)
     assert temps_reel(m, lambda: max(abs(a - b) for a, b in zip(m.mesure, m.q)) < 0.3, 2)
     assert mgd(*m.mesure[:3], m.bras)["M"] == pytest.approx((-16, 330), abs=2)
+
+
+def test_carte_du_prototype(carte):
+    """Télémétrie sans T3 ni G, capteurs remontés, position perdue en route."""
+    m, f, journal = carte
+    f.pince = False
+    m.configurer(Bras.creer(sur_rover=False, **PROTOTYPE))
+    m.prendre_origine()
+    assert temps_reel(m, lambda: not m.origine_en_cours and m.liaison.reference)
+    f.fc = 1
+    assert temps_reel(m, lambda: m.etat()["fc"] == 1, 2)
+    f.fc = 0
+    m.aller(150, 300, None, 18, 0.3)
+    assert temps_reel(m, lambda: m.en_mouvement and m.mesure[0] > m.bras.t1_min + 2, 3)
+    f.ref = 0
+    assert temps_reel(m, lambda: not m.en_mouvement, 2)
+    assert any("perdu sa position" in t for t in journal)
+    envoyees = len(f.recu)
+    temps_reel(m, lambda: False, 0.5)
+    assert not any(l.startswith("MOVE") for l in f.recu[envoyees:])
 
 
 def test_carte_muette_arrete_le_bras(carte):

@@ -56,7 +56,7 @@ class Bras:
 
     @property
     def depart(self) -> tuple[float, float, float, float]:
-        return (10.0, -22.0, -22.0, 18.0)
+        return (10.0, -22.0, -22.0 if self.L3 else 0.0, 18.0)   # sans pince (L3 = 0), θ3 n'existe pas
 
 
 def _jeu_fc1(t1: float, b: Bras) -> float:
@@ -112,6 +112,8 @@ def mgi(xm: float, ym: float, phi: float, b: Bras) -> tuple[float, float, float]
     c = borner((r * r + b.L1 ** 2 - b.L2 ** 2) / (2 * b.L1 * r), -1, 1)
     t1 = atan2(yb, xb) - acos(c)
     t4 = atan2(xb - b.L1 * cos(t1), yb - b.L1 * sin(t1))
+    if not b.L3:
+        return degrees(t1), degrees(t4), 0.0
     t3 = p + t4 - pi / 2
     return degrees(t1), degrees(t4), degrees(atan2(sin(t3), cos(t3)))
 
@@ -138,9 +140,9 @@ def verifier(t1: float, t4: float, t3: float, b: Bras) -> str | None:
     n = max(8, ceil(hypot(bx - ax, by - ay) / 18))
     for i in range(1, n + 1):
         u = i / n
-        if distance(ax + u * (bx - ax), ay + u * (by - ay)) < (24.0 if u > 0.85 else 17.5):
+        if distance(ax + u * (bx - ax), ay + u * (by - ay)) < (24.0 if u > 0.85 and b.L3 else 17.5):
             return "collision du bras avec le châssis"
-    n = max(4, ceil(hypot(mx - bx, my - by) / 16))
+    n = max(4, ceil(hypot(mx - bx, my - by) / 16)) if b.L3 else 0
     for i in range(1, n + 1):
         u = i / n
         if distance(bx + u * (mx - bx), by + u * (my - by)) < 18.0:
