@@ -72,7 +72,7 @@ def _jeu_fc2(t4: float, b: Bras) -> float:
     dx, dy = -29.4, 33.6 - b.h0
     ang = t4 + pi
     lx, ly = dx * cos(ang) + dy * sin(ang), -dx * sin(ang) + dy * cos(ang)
-    return hypot(lx - borner(lx, 0, b.a), ly) - (15.0 + r)
+    return hypot(lx - borner(lx, 0, b.a), ly) - (7.5 + r)   # barres de 15 mm de large
 
 
 def _contact(jeu, b: Bras, depart: float, fin: float) -> float | None:
@@ -147,7 +147,7 @@ def verifier(t1: float, t4: float, t3: float, b: Bras) -> str | None:
     n = max(8, ceil(hypot(bx - ax, by - ay) / 18))
     for i in range(1, n + 1):
         u = i / n
-        if distance(ax + u * (bx - ax), ay + u * (by - ay)) < (24.0 if u > 0.85 and b.L3 else 17.5):
+        if distance(ax + u * (bx - ax), ay + u * (by - ay)) < (24.0 if u > 0.85 and b.L3 else 9.5):
             return "collision du bras avec le châssis"
     n = max(4, ceil(hypot(mx - bx, my - by) / 16)) if b.L3 else 0
     for i in range(1, n + 1):

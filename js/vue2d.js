@@ -171,7 +171,7 @@ function dessinerSchema(c, complet) {
   const direction = (a, b) => { const A = P(a.x, a.y), B = P(b.x, b.y); return Math.atan2(B[1] - A[1], B[0] - A[0]); };
   /** Repère attaché à une pièce : u le long de la pièce, v perpendiculaire (vers l'avant). */
   const attache = (o, vers) => { const d = Math.hypot(vers.x - o.x, vers.y - o.y) || 1, a = (vers.x - o.x) / d, b = (vers.y - o.y) / d; return (u, v) => P(o.x + u * a - v * b, o.y + u * b + v * a); };
-  const barre = (a, b, couleur, demi = 15) => {   // pièce aux bouts ronds, de 30 mm de large comme la CAO
+  const barre = (a, b, couleur, demi = DEMI_BARRE) => {   // pièce aux bouts ronds, 15 mm de large
     const A = P(a.x, a.y), B = P(b.x, b.y), an = Math.atan2(B[1] - A[1], B[0] - A[0]), r = demi * e;
     g.beginPath(); g.arc(...B, r, an - Math.PI / 2, an + Math.PI / 2); g.arc(...A, r, an + Math.PI / 2, an + 1.5 * Math.PI); g.closePath();
     g.fillStyle = couleur; g.fill(); g.strokeStyle = K.trait; g.lineWidth = fin; g.stroke();

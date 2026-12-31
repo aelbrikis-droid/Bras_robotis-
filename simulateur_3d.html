@@ -652,7 +652,8 @@ function mgi3DDL(xM, yM, phi, p, config = "coude_haut") {
   return { ok: true, t1, t4, t3, xB, yB, msg: "OK" };
 }
 
-const PATTE = { l: 30, r: 7.5 };   // patte de Bras 1 qui touche FC1
+const DEMI_BARRE = 7.5;             // Bras 1, Bras 2, manivelle et bielle : 15 mm de large
+const PATTE = { l: 30, r: DEMI_BARRE };   // patte de Bras 1 qui touche FC1
 const AVANCE_FC = 36;             // mm : capteurs avancés vers l'axe par rapport à la CAO, pour que la patte de 37,5 mm atteigne FC1
 function clearanceBras1TabToFC1(t1, p) {
   // Distance du galet FC1 à la patte de Bras 1 : 15 mm de large, bouts ronds, 30 mm entre centres (plan du prototype)
@@ -667,7 +668,7 @@ function clearanceBras1TabToFC1(t1, p) {
 }
 
 function clearanceBielleIToFC2(t4, p) {
-  // Distance exacte du galet FC2 (SolidWorks) à la manivelle (segment [0, a], rayon arrondi exact 15 mm)
+  // Distance exacte du galet FC2 (SolidWorks) à la manivelle (segment [0, a], bouts ronds)
   const r = state.fc2Roller, rEff = Math.max(0.5, r.r - 0.6);
   const dx = r.x, dy = r.y - p.h0;
   const ang = t4 + Math.PI;
@@ -675,7 +676,7 @@ function clearanceBielleIToFC2(t4, p) {
   const lx = dx * ca + dy * sa;
   const ly = -dx * sa + dy * ca;
   const cx = clamp(lx, 0, p.a);
-  return Math.hypot(lx - cx, ly) - (15.0 + rEff);
+  return Math.hypot(lx - cx, ly) - (DEMI_BARRE + rEff);
 }
 
 /** Angles où le bras touche FC1 et FC2. Les capteurs sont vissés sur la plaque : leur hauteur ne dépend pas de h0. */
@@ -766,7 +767,7 @@ function checkPosePhysicalConstraints(t1, t4, t3, p, dAv, hRover, withRover) {
     const dy = Math.max(0, py - yBox);
     return Math.hypot(dx, dy);
   };
-  // 1. Vérification le long de tout Bras 2 (segment A -> B, demi-largeur réelle 15 mm + 2 mm marge)
+  // 1. Vérification le long de tout Bras 2 (segment A -> B, demi-largeur 7,5 mm + 2 mm de marge)
   const segLenAB = Math.hypot(pts.B.x - pts.A.x, pts.B.y - pts.A.y);
   const stepsAB = Math.max(8, Math.ceil(segLenAB / 18));
   for (let i = 1; i <= stepsAB; i++) {
@@ -774,7 +775,7 @@ function checkPosePhysicalConstraints(t1, t4, t3, p, dAv, hRover, withRover) {
     const px = pts.A.x + u * (pts.B.x - pts.A.x);
     const py = pts.A.y + u * (pts.B.y - pts.A.y);
     // Près du poignet B (u > 0.85), enveloppe du Dynamixel AX-12A #1 (rayon 24 mm)
-    const servo = u > 0.85 && p.L3 > 0, reqClear = servo ? 24.0 : 17.5;   // sans pince, pas de servo au bout
+    const servo = u > 0.85 && p.L3 > 0, reqClear = servo ? 24.0 : DEMI_BARRE + 2;   // sans pince, pas de servo au bout
     if (distToChassis(px, py) < reqClear) {
       return { ok: false, code: "CHASSIS", msg: servo ? "Collision Dynamixel poignet / châssis" : "Collision Bras 2 / châssis" };
     }
@@ -1465,6 +1466,16 @@ function createBras1WithTabMesh(L1, width, thickness, woodMat) {
   mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom, 28), MAT.edgeLine)); mesh.add(patteBras1(0, thickness + 1.2, woodMat));
   return mesh;
 }
+/** Barre en bois du prototype : 15 mm de large, 3 mm d'épaisseur, bouts ronds, trous de 4 mm. */
+function barreBois(x0, x1, z, trous, cle) {
+  const f = new THREE.Shape(), r = DEMI_BARRE;
+  f.absarc(x1, 0, r, -Math.PI / 2, Math.PI / 2, false); f.absarc(x0, 0, r, Math.PI / 2, 1.5 * Math.PI, false); f.closePath();
+  for (const x of trous) { const t = new THREE.Path(); t.absarc(x, 0, 2, 0, 2 * Math.PI, true); f.holes.push(t); }
+  const geo = new THREE.ExtrudeGeometry(f, { depth: 3, bevelEnabled: false, curveSegments: 20 }); geo.translate(0, 0, z - 1.5);
+  const m = new THREE.Mesh(geo, getSolidWorksArmMaterial(cle)); m.castShadow = m.receiveShadow = true;
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), MAT.edgeLine));
+  return m;
+}
 /** Patte de Bras 1 qui touche FC1, perpendiculaire au bras. */
 function patteBras1(z, ep, bois) {
   const { l, r } = PATTE, f = new THREE.Shape();
@@ -1726,7 +1737,6 @@ function buildSwSubmeshGroup(submeshes, opts = {}) {
       if (opts.scaleNegX && vx < 0) vx *= opts.scaleNegX;
       if (opts.capteurs && vx < -40 && sm.c !== "wood_base") vx += AVANCE_FC;   // capteurs et équerres
       else if (opts.shiftYAbove5 && vy > 5.2) vy += opts.shiftYAbove5;
-      if (opts.sansPatte && vy > 60) { vy = vx < 0 ? 10.6 : 15; vx = vx < 0 ? -10.6 : 0; }   // patte de la CAO retirée, bout arrondi à la place
       pos[3 * k] = vx; pos[3 * k + 1] = vy; pos[3 * k + 2] = vz;
       if (uv) {
         // Grain bois aligné sur la face supérieure pour la base (X,Z) et le long des bras (X,Y)
@@ -1765,26 +1775,25 @@ function rebuildMechanicalAssembly() {
   if (swArm && swArm.groups) {
     usingSolidWorksArm = true;
     const cad = swArm.cadDims;
-    const sL1 = p.L1 / cad.L1;
-    const sL2 = p.L2 / cad.L2;
-    const sA  = p.a  / cad.a;
     const dh0 = p.h0 - cad.h0;
 
     baseGroup.add(buildSwSubmeshGroup(swArm.groups.base, { capteurs: true, shiftYAbove5: dh0, addEdges: true, calesBois: prototypeActif() }));
     swFC1 = null; swFC2 = null;
 
     linkBras1 = new THREE.Group();
-    linkBras1.add(buildSwSubmeshGroup(swArm.groups.bras1_hub, {}));
-    linkBras1.add(buildSwSubmeshGroup(swArm.groups.bras1_link, { stretchPosX: { fromL: cad.L1, toL: p.L1 }, sansPatte: true, addEdges: true }), patteBras1(-11.4, 3.1, getSolidWorksArmMaterial("wood_bras1")));
+    // Barres en bois refaites aux cotes du prototype ; moyeux de la CAO tournés d'un quart de tour, leurs vis sont dans la longueur de la barre
+    const moyeu = nom => { const g = buildSwSubmeshGroup(swArm.groups[nom], {}); g.rotation.z = Math.PI / 2; return g; };
+    linkBras1.add(moyeu("bras1_hub"));
+    linkBras1.add(barreBois(-10, p.L1, -11.4, [0, p.L1], "wood_bras1"), patteBras1(-11.4, 3.1, getSolidWorksArmMaterial("wood_bras1")));
 
     linkManiv = new THREE.Group();
-    linkManiv.add(buildSwSubmeshGroup(swArm.groups.maniv_hub, {}));
-    linkManiv.add(buildSwSubmeshGroup(swArm.groups.maniv_link, { stretchPosX: { fromL: cad.a, toL: p.a }, addEdges: true }));
+    linkManiv.add(moyeu("maniv_hub"));
+    linkManiv.add(barreBois(-10, p.a, 11.4, [0, p.a], "wood_maniv"));
 
-    linkBielle = buildSwSubmeshGroup(swArm.groups.bielle_link, { stretchPosX: { fromL: cad.L1, toL: p.L1 }, addEdges: true });
+    linkBielle = barreBois(0, p.L1, 3.8, [0, p.L1], "wood_bielle");
 
     linkBras2 = new THREE.Group();
-    linkBras2.add(buildSwSubmeshGroup(swArm.groups.bras2_link, { stretchPosX: { fromL: cad.L2, toL: p.L2 }, scaleNegX: sA, addEdges: true }));
+    linkBras2.add(barreBois(-p.a, p.L2, -3.8, [-p.a, 0, p.L2], "wood_bras2"));
     // Dynamixel AX-12A #1 (poignet θ₃) fixé à l'extrémité de Bras 2 en B (plan médian z = -3.8 mm)
     const wristServo = createDynamixelAX12A(0.76);
     wristServo.position.set(p.L2, 0, -3.8);
@@ -1809,11 +1818,11 @@ function rebuildMechanicalAssembly() {
     swFC2 = buildLimitSwitch(state.fc2Roller.x - 19, 10);
     baseGroup.add(swFC1, swFC2);
 
-    linkBras1 = createBras1WithTabMesh(p.L1, 25, 6.0, MAT.woodBras1);
-    linkBras2 = createWoodenLinkMesh(p.a, p.L2, 26, 6.0, MAT.woodBras2, [-p.a, 0, p.L2]);
+    linkBras1 = createBras1WithTabMesh(p.L1, 15, 6.0, MAT.woodBras1);
+    linkBras2 = createWoodenLinkMesh(p.a, p.L2, 15, 6.0, MAT.woodBras2, [-p.a, 0, p.L2]);
     const wristServo = createDynamixelAX12A(0.76); wristServo.position.set(p.L2, 0, 0); if (!prototypeActif()) linkBras2.add(wristServo);
-    linkBielle = createWoodenLinkMesh(0, p.L1, 23, 6.0, MAT.woodBielle, [0, p.L1]);
-    linkManiv = createWoodenLinkMesh(0, p.a, 24, 6.0, MAT.woodManiv, [0, p.a]);
+    linkBielle = createWoodenLinkMesh(0, p.L1, 15, 6.0, MAT.woodBielle, [0, p.L1]);
+    linkManiv = createWoodenLinkMesh(0, p.a, 15, 6.0, MAT.woodManiv, [0, p.a]);
     wristEffector = createWristAndEffectorGroup(p.L3);
     boltA = createHexBolt(13.5); boltJ = createHexBolt(13.5); boltI = createHexBolt(13.5);
     armGroup.add(linkBras1, linkBras2, linkBielle, linkManiv, wristEffector, boltA, boltJ, boltI);
