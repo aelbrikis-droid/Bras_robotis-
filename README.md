@@ -24,6 +24,7 @@ Dans la mission, le rover avance toujours du côté du bras. « Objet à saisir 
 ## Configuration, aide et langues
 
 - **Configuration** règle la liaison, les dimensions et masses, les vitesses, la qualité 3D, les protections du bras et l'interface. Les réglages restent dans le navigateur ; les dimensions et masses sont celles de l'étude en cours.
+- **Présentation** : Ctrl + Maj + P, depuis n'importe quelle page, lance une visite des options puis une démonstration du bras (homing, point, trajet). Avec le vrai bras, une confirmation est demandée et la vitesse est limitée à 30 %. Dans Firefox, ce raccourci est pris par le navigateur : utiliser le bouton de la page Aide.
 - **Aide** explique chaque option, **À propos** présente le projet.
 - Le bouton **EN / FR** change la langue. L'interface est écrite en français ; `js/langue.js` contient la traduction, une ligne « français ⇒ anglais » par texte. Après l'ajout ou la modification d'un texte, ajouter sa ligne, sinon il reste en français. Les pages Aide et À propos contiennent directement les deux langues.
 

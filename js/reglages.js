@@ -52,6 +52,17 @@ const Reglages = (() => {
     get theme() { return document.documentElement.dataset.theme === "dark" ? "dark" : "light"; },
     changerTheme(t) { t === "dark" ? document.documentElement.dataset.theme = "dark" : delete document.documentElement.dataset.theme; ecrire("eguard_theme", t); },
   };
+  /** Ctrl + Maj + P : présentation du site, depuis n'importe quelle page. */
+  api.presenter = () => {
+    if (typeof basculerPresentation === "function") return basculerPresentation();
+    try { sessionStorage.setItem("eguard_presentation", "1"); } catch (e) {}
+    location.href = "simulateur_3d.html#tipping";
+  };
+  window.addEventListener("keydown", e => {
+    if (!(e.ctrlKey || e.metaKey) || !e.shiftKey || e.altKey || e.key.toLowerCase() !== "p") return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!e.repeat) api.presenter();
+  }, true);
   function afficher() { document.documentElement.dataset.animations = api.valeurs.animations ? "oui" : "non"; }
   if (lire("eguard_theme") === "dark") document.documentElement.dataset.theme = "dark";
   document.documentElement.lang = api.langue;

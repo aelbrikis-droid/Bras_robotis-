@@ -314,6 +314,19 @@ ol.etapes { padding-left: 17px; } ol.etapes > li { margin-bottom: 9px; }
   #panneau, #sidebar { width: 100%; overflow: visible; }
   .stepper { display: flex; overflow-x: auto; }
 }
+/* ===== Présentation (Ctrl + Maj + P) ===== */
+#pres-cadre { position: fixed; z-index: 13; border: 3px solid #ffb020; border-radius: 12px; box-shadow: 0 0 0 200vmax rgba(10, 18, 34, .5); pointer-events: none; transition: left .3s, top .3s, width .3s, height .3s; }
+#pres-carte { position: fixed; z-index: 16; top: 84px; left: 50%; transform: translateX(-50%); width: min(480px, calc(100% - 28px)); padding: 14px 18px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 14px 44px rgba(10, 18, 34, .35); }
+.pres-haut { display: flex; justify-content: space-between; align-items: center; color: var(--ink-3); font-size: 12.5px; }
+#pres-fermer { width: 30px; height: 30px; border: 0; border-radius: 7px; background: none; color: var(--ink-2); font-size: 15px; } #pres-fermer:hover { background: var(--subtle); }
+#pres-carte h2 { margin: 2px 0 5px; font: 700 21px/1.25 var(--title); color: var(--navy); }
+#pres-carte p { min-height: 42px; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+#pres-carte .progres { margin: 11px 0 12px; }
+#pres-boutons { display: flex; justify-content: flex-end; gap: 8px; } #pres-boutons .btn { width: auto; padding: 0 16px; }
+#pres-boutons { flex-wrap: wrap; }
+@media (min-width: 961px) { #pres-carte.demo { top: auto; bottom: 18px; left: auto; right: 14px; transform: none; width: 312px; } }
+@media (max-width: 960px) { #pres-carte { top: auto; bottom: 74px; } .en-presentation { padding-bottom: 60vh; } .en-presentation :is(.sec, .panel, #barre-bas) { scroll-margin-top: 84px; } }
+
 @media print {
   body { height: auto; overflow: visible; background: #fff; }
   #page-sim, .modal .btn-2, .modal .btn-top { display: none !important; }
