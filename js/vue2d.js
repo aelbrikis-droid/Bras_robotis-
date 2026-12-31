@@ -171,8 +171,8 @@ function dessinerSchema(c, complet) {
   const direction = (a, b) => { const A = P(a.x, a.y), B = P(b.x, b.y); return Math.atan2(B[1] - A[1], B[0] - A[0]); };
   /** Repère attaché à une pièce : u le long de la pièce, v perpendiculaire (vers l'avant). */
   const attache = (o, vers) => { const d = Math.hypot(vers.x - o.x, vers.y - o.y) || 1, a = (vers.x - o.x) / d, b = (vers.y - o.y) / d; return (u, v) => P(o.x + u * a - v * b, o.y + u * b + v * a); };
-  const barre = (a, b, couleur) => {   // pièce de 30 mm de large aux bouts ronds, comme la CAO
-    const A = P(a.x, a.y), B = P(b.x, b.y), an = Math.atan2(B[1] - A[1], B[0] - A[0]), r = 15 * e;
+  const barre = (a, b, couleur, demi = 15) => {   // pièce aux bouts ronds, de 30 mm de large comme la CAO
+    const A = P(a.x, a.y), B = P(b.x, b.y), an = Math.atan2(B[1] - A[1], B[0] - A[0]), r = demi * e;
     g.beginPath(); g.arc(...B, r, an - Math.PI / 2, an + Math.PI / 2); g.arc(...A, r, an + Math.PI / 2, an + 1.5 * Math.PI); g.closePath();
     g.fillStyle = couleur; g.fill(); g.strokeStyle = K.trait; g.lineWidth = fin; g.stroke();
   };
@@ -217,10 +217,10 @@ function dessinerSchema(c, complet) {
   // ---- fin de course et moteurs
   const f = state.fc1Roller, bf = f.x > 0 ? 0 : -p.h0;
   const contacts = [state.fc1Active && "FC1", state.fc2Active && "FC2"].filter(Boolean), allume = contacts.length > 0;   // vus de profil, les deux capteurs se superposent
-  if (allume) { g.globalAlpha = 0.25; rond(P(bf + 18, -86), 34 * e, "#ff2020"); g.globalAlpha = 1; }
-  rect(bf + 5, bf + 25, -103, -73, allume ? "#ff2020" : K.moteur, K.bordNoir); rect(bf + 10, bf + 13, -113, -103, K.support); rect(bf + 17, bf + 20, -113, -103, K.support);
-  ligne([P(bf + 25, -96), P(bf + 28, -94), P(f.y - p.h0 - 2, f.x)], K.bordNoir, fin * 1.4); rond(P(f.y - p.h0, f.x), 3.2 * e, allume ? "#ff2020" : K.support, K.bordNoir);
-  if (allume && complet) { const o = P(bf + 40, -128); texte(contacts.join(" + "), o[0], o[1], K.err, "700 13px Roboto, sans-serif"); }
+  if (allume) { g.globalAlpha = 0.25; rond(P(bf + 18, f.x - 20), 34 * e, "#ff2020"); g.globalAlpha = 1; }
+  rect(bf + 5, bf + 25, f.x - 37, f.x - 7, allume ? "#ff2020" : K.moteur, K.bordNoir); rect(bf + 10, bf + 13, f.x - 47, f.x - 37, K.support); rect(bf + 17, bf + 20, f.x - 47, f.x - 37, K.support);
+  ligne([P(bf + 25, f.x - 30), P(bf + 28, f.x - 28), P(f.y - p.h0 - 2, f.x)], K.bordNoir, fin * 1.4); rond(P(f.y - p.h0, f.x), 3.2 * e, allume ? "#ff2020" : K.support, K.bordNoir);
+  if (allume && complet) { const o = P(bf + 22, f.x - 92); texte(contacts.join(" + "), o[0], o[1], K.err, "700 13px Roboto, sans-serif"); }
   rect(-p.h0 + 5, -21, -26, 26, K.support, K.trait); rect(-21, 21, -21, 21, K.moteur, K.bordNoir);
   for (const a of [-15.5, 15.5]) for (const b of [-15.5, 15.5]) rond(P(a, b), 2.2 * e, K.support);
 
@@ -245,8 +245,8 @@ function dessinerSchema(c, complet) {
 
   // ---- bras : manivelle 4, bielle 5, bras 1, bras 2, puis pince 3
   const O = P(0, 0), S = Object.fromEntries([..."OAIJBM"].map(k => [k, P(m[k].x, m[k].y)]));
-  const b1 = attache(m.O, m.A), b2 = attache(m.A, m.B);
-  surface([b1(-15, 0), b1(-15, -70), b1(15, -70), b1(15, 0)], K[1], K.trait);                       // patte du bras 1 qui appuie sur le fin de course
+  const b2 = attache(m.A, m.B);
+  barre(m.O, { x: PATTE.l * Math.sin(state.t1), y: -PATTE.l * Math.cos(state.t1) }, K[1], PATTE.r);   // patte du bras 1 qui appuie sur le fin de course
   barre(m.O, m.I, K[4]); barre(m.I, m.J, K[5]); barre(m.O, m.A, K[1]); barre(m.J, m.B, K[2]);
   if (p.L3 > 0) surface([b2(p.L2 - 28, -12), b2(p.L2 + 10, -12), b2(p.L2 + 10, 12), b2(p.L2 - 28, 12)], K.servo, K.bordNoir);   // servo du poignet
   const bp = p.L3 > 0 ? attache(m.B, m.M) : b2, fd = Math.max(p.L3 - 27, 20), main = (ua, ub, v, k) => surface([bp(ua, -v), bp(ub, -v), bp(ub, v), bp(ua, v)], k, K.bordNoir);

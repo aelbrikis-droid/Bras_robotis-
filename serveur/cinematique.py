@@ -61,17 +61,15 @@ class Bras:
 
 def _jeu_fc1(t1: float, b: Bras) -> float:
     r = 2.3 - 0.6
-    dx, dy = -66.1, 33.6 - b.h0   # capteur vissé sur la plaque : hauteur fixe
+    dx, dy = -30.1, 33.6 - b.h0   # capteur posé sur la plaque : hauteur fixe
     ang = pi / 2 - t1
     lx, ly = dx * cos(ang) + dy * sin(ang), -dx * sin(ang) + dy * cos(ang)
-    if -15 <= lx <= 15 and 15 <= ly <= 70:
-        return -r - min(lx + 15, 15 - lx, ly - 15, 70 - ly)
-    return hypot(lx - borner(lx, -15, 15), ly - borner(ly, 15, 70)) - r
+    return hypot(lx, ly - borner(ly, 0, 30)) - (7.5 + r)   # patte de Bras 1 : 15 mm de large, 30 mm entre centres
 
 
 def _jeu_fc2(t4: float, b: Bras) -> float:
     r = 2.3 - 0.6
-    dx, dy = -65.4, 33.6 - b.h0
+    dx, dy = -29.4, 33.6 - b.h0
     ang = t4 + pi
     lx, ly = dx * cos(ang) + dy * sin(ang), -dx * sin(ang) + dy * cos(ang)
     return hypot(lx - borner(lx, 0, b.a), ly) - (15.0 + r)
@@ -94,7 +92,7 @@ def _contact(jeu, b: Bras, depart: float, fin: float) -> float | None:
 
 def _butee_fc1(b: Bras) -> float:
     r = _contact(_jeu_fc1, b, 30, -60)
-    return -15.0 if r is None else r
+    return -35.0 if r is None else r
 
 
 def _butee_fc2(b: Bras) -> float:

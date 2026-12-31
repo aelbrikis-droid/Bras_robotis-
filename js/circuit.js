@@ -141,8 +141,8 @@ function circuit3D(h0) {
   { const a = signal(0, 5), b = signal(1, 5); fil([a, [a[0] - 9, a[1] + 2, a[2] + 3], [b[0] - 9, b[1] - 4, b[2] + 3], b], "#111827"); }
   for (const [nom, z] of [["D52", -11.5], ["D53", 11.5]]) {
     const [x, y, zb] = broche(nom), m = broche("GND" + nom.slice(1)), d = z < 0 ? 0 : 3;
-    fil([[x, y - 4, zb], [x, y + 9 + d, zb - 2], [x - 14, y + 13 + d, 62 + d], [-88 + d, 33 + d, 38], [-119, 22, z + 12], [-117, 18, z + 1], [-110, 18.5, z]], teinte(nom));
-    fil([[m[0], m[1] - 4, m[2]], [m[0], m[1] + 7 + d, m[2] - 2], [m[0] - 15, m[1] + 10 + d, 60 + d], [-90 + d, 29 + d, 35], [-121, 12, z + 11], [-119, 9, z + 1], [-110, 8.5, z]], "#111827");
+    fil([[x, y - 4, zb], [x, y + 9 + d, zb - 2], [x - 14, y + 13 + d, 62 + d], [-64 + d, 34 + d, 40], [-83, 22, z + 12], [-81, 18, z + 1], [-74, 18.5, z]], teinte(nom));
+    fil([[m[0], m[1] - 4, m[2]], [m[0], m[1] + 7 + d, m[2] - 2], [m[0] - 15, m[1] + 10 + d, 60 + d], [-66 + d, 30 + d, 37], [-85, 12, z + 11], [-83, 9, z + 1], [-74, 8.5, z]], "#111827");
   }
   const phases = FILS_MOTEUR.map(f => f[0]), haut = h0 + 27;   // les fils sortent en haut des moteurs, comme dans la CAO
   phases.forEach((k, i) => {
@@ -165,7 +165,7 @@ function majVoyants() { if (circuit.voyants) circuit.voyants.emissive.setHex(bra
 /** Noms des cartes : seulement de près, sinon ils se chevauchent. */
 const etiquettesCircuit = () => camera.position.distanceTo(armMountGroup.localToWorld(new THREE.Vector3(-72, 30, 0))) > 620 ? [] : [
   [new THREE.Vector3(MEGA.x + 60, 34, 74), "Arduino Mega"], [new THREE.Vector3(TB.x + 30, TB.y[1] + 25, -75), "TB6560 θ₄"], [new THREE.Vector3(TB.x + 30, TB.y[0] + 2, -48), "TB6560 θ₁"],
-  [new THREE.Vector3(-84, 44, -12), "FC1"], [new THREE.Vector3(-84, 44, 16), "FC2"],
+  [new THREE.Vector3(-56, 40, -14), "FC1"], [new THREE.Vector3(-56, 40, 18), "FC2"],
 ];
 function voirCircuit() {
   if (vue.mode !== "3d") choisirVue("3d");
