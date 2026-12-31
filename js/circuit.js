@@ -139,10 +139,12 @@ function circuit3D(h0) {
   const pont = (a, b, k) => fil([a, [a[0] - k, a[1] - 3, a[2] + 2], [b[0] - k, b[1] - 3, b[2] - 2], b], "#111827");
   for (const e of [0, 1]) for (const i of [1, 3]) pont(signal(e, i), signal(e, i + 2), 5);
   { const a = signal(0, 5), b = signal(1, 5); fil([a, [a[0] - 9, a[1] + 2, a[2] + 3], [b[0] - 9, b[1] - 4, b[2] + 3], b], "#111827"); }
-  for (const [nom, z] of [["D52", -11.5], ["D53", 11.5]]) {
-    const [x, y, zb] = broche(nom), m = broche("GND" + nom.slice(1)), d = z < 0 ? 0 : 3;
-    fil([[x, y - 4, zb], [x, y + 9 + d, zb - 2], [x - 14, y + 13 + d, 62 + d], [-64 + d, 34 + d, 40], [-83, 22, z + 12], [-81, 18, z + 1], [-74, 18.5, z]], teinte(nom));
-    fil([[m[0], m[1] - 4, m[2]], [m[0], m[1] + 7 + d, m[2] - 2], [m[0] - 15, m[1] + 10 + d, 60 + d], [-66 + d, 30 + d, 37], [-85, 12, z + 11], [-83, 9, z + 1], [-74, 8.5, z]], "#111827");
+  // Capteurs : fil de signal en haut, fil noir en bas ; ceux de FC1 passent au-dessus de FC2
+  const f1 = state.fc1Roller, f2 = state.fc2Roller, b1 = [f1.x - 44, f1.z - 0.4], b2 = [f2.x - 44.6, f2.z + 0.5];
+  for (const [nom, [xc, zc], d, passage] of [["D52", b1, 0, k => [[-93 - k, 37 - k, 22], [-91 - k, 32 - k, -9]]], ["D53", b2, 3, k => [[-112 - k, 38 - k, 40]]]]) {
+    const [x, y, zb] = broche(nom), m = broche("GND" + nom.slice(1));
+    fil([[x, y - 4, zb], [x, y + 9 + d, zb - 2], [x - 14, y + 13 + d, 62 + d], ...passage(0), [xc - 9, 22, zc + 4], [xc - 7, 18, zc + 1], [xc, 18.5, zc]], teinte(nom));
+    fil([[m[0], m[1] - 4, m[2]], [m[0], m[1] + 7 + d, m[2] - 2], [m[0] - 15, m[1] + 10 + d, 60 + d], ...passage(3), [xc - 11, 12, zc + 4], [xc - 9, 9, zc + 1], [xc, 8.5, zc]], "#111827");
   }
   const phases = FILS_MOTEUR.map(f => f[0]), haut = h0 + 27;   // les fils sortent en haut des moteurs, comme dans la CAO
   phases.forEach((k, i) => {
@@ -165,7 +167,7 @@ function majVoyants() { if (circuit.voyants) circuit.voyants.emissive.setHex(bra
 /** Noms des cartes : seulement de près, sinon ils se chevauchent. */
 const etiquettesCircuit = () => camera.position.distanceTo(armMountGroup.localToWorld(new THREE.Vector3(-72, 30, 0))) > 620 ? [] : [
   [new THREE.Vector3(MEGA.x + 60, 34, 74), "Arduino Mega"], [new THREE.Vector3(TB.x + 30, TB.y[1] + 25, -75), "TB6560 θ₄"], [new THREE.Vector3(TB.x + 30, TB.y[0] + 2, -48), "TB6560 θ₁"],
-  [new THREE.Vector3(-56, 40, -14), "FC1"], [new THREE.Vector3(-56, 40, 18), "FC2"],
+  [new THREE.Vector3(state.fc1Roller.x - 20, 42, state.fc1Roller.z), "FC1"], [new THREE.Vector3(state.fc2Roller.x - 22, 42, state.fc2Roller.z), "FC2"],
 ];
 function voirCircuit() {
   if (vue.mode !== "3d") choisirVue("3d");

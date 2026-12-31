@@ -43,7 +43,7 @@ def test_identique_a_la_page(dims, tmp_path):
         "const document={getElementById:()=>null};",
         *re.findall(r"^const (?:DEMI_BARRE|PATTE) = .*?;", source, re.M),
         f"const state={{params:Object.assign({{L1:185,L2:265,L3:65,a:55,h0:56,t1Max:75,t4Min:-75,t3Max:120}},{json.dumps(dims)})}};",
-        *(fonction(n) for n in ("mgd3DDL", "mgi3DDL", "clearanceBras1TabToFC1", "clearanceBielleIToFC2",
+        *(fonction(n) for n in ("mgd3DDL", "mgi3DDL", "galetsFC", "clearanceBras1TabToFC1", "clearanceBielleIToFC2",
                                 "updatePhysicalStopAngles", "checkPosePhysicalConstraints")),
         "updatePhysicalStopAngles(); const p=state.params;",
         f"const poses={json.dumps(poses)};",

@@ -607,8 +607,8 @@ const state = {
   target: { xm: 134.2, ym: 327.2, phi: 90 * Math.PI / 180 },
   fc1Active: false, fc2Active: false, chassisBlocked: false,
   // Galets des 2 fins de course, posés sur la plaque
-  fc1Roller: { x: -30.1, y: 33.6, r: 2.3 },
-  fc2Roller: { x: -29.4, y: 33.6, r: 2.3 },
+  fc1Roller: { x: -30.1, y: 33.6, z: -11.9, r: 2.3 },
+  fc2Roller: { x: -29.4, y: 33.6, z: 11.9, r: 2.3 },
   lastStability: null,
   lastDynamicStability: null,
   lastInterferences: [],
@@ -654,7 +654,12 @@ function mgi3DDL(xM, yM, phi, p, config = "coude_haut") {
 
 const DEMI_BARRE = 7.5;             // Bras 1, Bras 2, manivelle et bielle : 15 mm de large
 const PATTE = { l: 30, r: DEMI_BARRE };   // patte de Bras 1 qui touche FC1
-const AVANCE_FC = 36;             // mm : capteurs avancés vers l'axe par rapport à la CAO, pour que la patte de 37,5 mm atteigne FC1
+/** Galets des deux capteurs, par rapport à l'axe des moteurs.
+ *  Prototype (sans pince) : plan de perçage de la plaque, FC2 est 37 mm plus loin de l'axe que FC1 et 28 mm à côté. Axe à 125 mm du bord arrière. */
+function galetsFC(p) {
+  return p.L3 > 0 ? [{ x: -30.1, y: 33.6, z: -11.9, r: 2.3 }, { x: -29.4, y: 33.6, z: 11.9, r: 2.3 }]
+    : [{ x: -35, y: 33.6, z: -14.1, r: 2.3 }, { x: -71.1, y: 33.6, z: 14, r: 2.3 }];
+}
 function clearanceBras1TabToFC1(t1, p) {
   // Distance du galet FC1 à la patte de Bras 1 : 15 mm de large, bouts ronds, 30 mm entre centres (plan du prototype)
   // Enfoncement d'actionnement du galet : 0.6 mm pour contact franc sur le fin de course
@@ -682,8 +687,7 @@ function clearanceBielleIToFC2(t4, p) {
 /** Angles où le bras touche FC1 et FC2. Les capteurs sont vissés sur la plaque : leur hauteur ne dépend pas de h0. */
 function updatePhysicalStopAngles() {
   const p = state.params;
-  state.fc1Roller = { x: -30.1, y: 33.6, r: 2.3 };
-  state.fc2Roller = { x: -29.4, y: 33.6, r: 2.3 };
+  [state.fc1Roller, state.fc2Roller] = galetsFC(p);
   // Premier contact en partant de la zone libre, puis affinage ; null si le capteur est hors d'atteinte
   const contact = (jeu, depart, fin) => {
     const pas = Math.sign(fin - depart) * 0.5;
@@ -1695,9 +1699,9 @@ function ajouterHalosFC() {
   d.addColorStop(0, "rgba(255,40,40,0.95)"); d.addColorStop(0.35, "rgba(255,30,30,0.5)"); d.addColorStop(1, "rgba(255,0,0,0)");
   g.fillStyle = d; g.fillRect(0, 0, 64, 64);
   const tex = new THREE.CanvasTexture(c);
-  halosFC = [[state.fc1Roller, -12], [state.fc2Roller, 11.7]].map(([r, z]) => {
+  halosFC = [state.fc1Roller, state.fc2Roller].map(r => {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
-    s.scale.set(48, 48, 1); s.position.set(r.x, r.y, z); s.visible = false; baseGroup.add(s); return s;
+    s.scale.set(48, 48, 1); s.position.set(r.x, r.y, r.z); s.visible = false; baseGroup.add(s); return s;
   });
 }
 let finsVues = [false, false];
@@ -1723,6 +1727,7 @@ function buildSwSubmeshGroup(submeshes, opts = {}) {
     const matiere = opts.calesBois && sm.c === "motor_support" ? "wood_bielle" : sm.c;   // le prototype a des cales en bois sous les moteurs
     const isWood = matiere && matiere.startsWith("wood_");
     const uv = isWood ? new Float32Array(sm.nV * 2) : null;
+    const retourne = opts.capteurs && prototypeActif(), miroir = new Set();   // sur le prototype, les deux équerres sont du même côté
     for (let k = 0; k < sm.nV; k++) {
       let vx = sm.min[0] + qV[3 * k] * sp0;
       let vy = sm.min[1] + qV[3 * k + 1] * sp1;
@@ -1735,7 +1740,11 @@ function buildSwSubmeshGroup(submeshes, opts = {}) {
         else if (vx > 15 && endStart > 15) vx = 15 + (vx - 15) * ((toL - 30) / (fromL - 30));
       } else if (opts.scalePosX && vx > 0) vx *= opts.scalePosX;
       if (opts.scaleNegX && vx < 0) vx *= opts.scaleNegX;
-      if (opts.capteurs && vx < -40 && sm.c !== "wood_base") vx += AVANCE_FC;   // capteurs et équerres
+      if (opts.capteurs && vx < -40 && sm.c !== "wood_base") {   // capteurs et équerres, déplacés depuis leur place dans la CAO
+        const f1 = state.fc1Roller, f2 = state.fc2Roller;
+        if (vz < 0) { vx += f1.x + 66.1; vz += f1.z + 11.9; }
+        else { vx += f2.x + 65.4; vz = retourne ? f2.z + 11.9 - vz : vz + f2.z - 11.9; if (retourne) miroir.add(k); }
+      }
       else if (opts.shiftYAbove5 && vy > 5.2) vy += opts.shiftYAbove5;
       pos[3 * k] = vx; pos[3 * k + 1] = vy; pos[3 * k + 2] = vz;
       if (uv) {
@@ -1746,6 +1755,7 @@ function buildSwSubmeshGroup(submeshes, opts = {}) {
     }
     const iB = decodeB64ToUint8(sm.i);
     const idxA = sm.u32 ? new Uint32Array(iB.buffer, iB.byteOffset, iB.byteLength / 4) : new Uint16Array(iB.buffer, iB.byteOffset, iB.byteLength / 2);
+    if (miroir.size) for (let i = 0; i < idxA.length; i += 3) if (miroir.has(idxA[i])) [idxA[i + 1], idxA[i + 2]] = [idxA[i + 2], idxA[i + 1]];
     const geom = new THREE.BufferGeometry();
     geom.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     if (uv) geom.setAttribute("uv", new THREE.BufferAttribute(uv, 2));

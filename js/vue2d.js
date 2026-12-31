@@ -215,12 +215,14 @@ function dessinerSchema(c, complet) {
   }
   rect(-p.h0, -p.h0 + 5, -130, 70, K.bois, K.trait);
   // ---- fin de course et moteurs
-  const f = state.fc1Roller, bf = f.x > 0 ? 0 : -p.h0;
-  const contacts = [state.fc1Active && "FC1", state.fc2Active && "FC2"].filter(Boolean), allume = contacts.length > 0;   // vus de profil, les deux capteurs se superposent
-  if (allume) { g.globalAlpha = 0.25; rond(P(bf + 18, f.x - 20), 34 * e, "#ff2020"); g.globalAlpha = 1; }
-  rect(bf + 5, bf + 25, f.x - 37, f.x - 7, allume ? "#ff2020" : K.moteur, K.bordNoir); rect(bf + 10, bf + 13, f.x - 47, f.x - 37, K.support); rect(bf + 17, bf + 20, f.x - 47, f.x - 37, K.support);
-  ligne([P(bf + 25, f.x - 30), P(bf + 28, f.x - 28), P(f.y - p.h0 - 2, f.x)], K.bordNoir, fin * 1.4); rond(P(f.y - p.h0, f.x), 3.2 * e, allume ? "#ff2020" : K.support, K.bordNoir);
-  if (allume && complet) { const o = P(bf + 22, f.x - 92); texte(contacts.join(" + "), o[0], o[1], K.err, "700 13px Roboto, sans-serif"); }
+  const capteurs = [["FC1", state.fc1Roller, state.fc1Active], ["FC2", state.fc2Roller, state.fc2Active]].sort((a, b) => a[2] - b[2]), bf = -p.h0;   // celui qui est touché passe devant
+  for (const [, f, touche] of capteurs) {
+    if (touche) { g.globalAlpha = 0.25; rond(P(bf + 18, f.x - 20), 30 * e, "#ff2020"); g.globalAlpha = 1; }
+    rect(bf + 5, bf + 25, f.x - 37, f.x - 7, touche ? "#ff2020" : K.moteur, K.bordNoir); rect(bf + 10, bf + 13, f.x - 47, f.x - 37, K.support); rect(bf + 17, bf + 20, f.x - 47, f.x - 37, K.support);
+    ligne([P(bf + 25, f.x - 30), P(bf + 28, f.x - 28), P(f.y - p.h0 - 2, f.x)], K.bordNoir, fin * 1.4); rond(P(f.y - p.h0, f.x), 3.2 * e, touche ? "#ff2020" : K.support, K.bordNoir);
+  }
+  const contacts = capteurs.filter(c => c[2]).map(c => c[0]).sort();
+  if (contacts.length && complet) { const o = P(bf + 22, state.fc2Roller.x - 92); texte(contacts.join(" + "), o[0], o[1], K.err, "700 13px Roboto, sans-serif"); }
   rect(-p.h0 + 5, -21, -26, 26, K.support, K.trait); rect(-21, 21, -21, 21, K.moteur, K.bordNoir);
   for (const a of [-15.5, 15.5]) for (const b of [-15.5, 15.5]) rond(P(a, b), 2.2 * e, K.support);
 

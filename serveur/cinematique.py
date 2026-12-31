@@ -59,9 +59,14 @@ class Bras:
         return (max(10.0, self.t1_min + 3), min(-22.0, self.t4_max - 3), -22.0 if self.L3 else 0.0, 18.0)   # sans pince (L3 = 0), θ3 n'existe pas
 
 
+def _galets(b: Bras) -> tuple[float, float]:
+    """Distance des galets FC1 et FC2 à l'axe des moteurs ; sans pince, c'est le prototype (plan de perçage de la plaque)."""
+    return (-30.1, -29.4) if b.L3 > 0 else (-35.0, -71.1)
+
+
 def _jeu_fc1(t1: float, b: Bras) -> float:
     r = 2.3 - 0.6
-    dx, dy = -30.1, 33.6 - b.h0   # capteur posé sur la plaque : hauteur fixe
+    dx, dy = _galets(b)[0], 33.6 - b.h0   # capteur posé sur la plaque : hauteur fixe
     ang = pi / 2 - t1
     lx, ly = dx * cos(ang) + dy * sin(ang), -dx * sin(ang) + dy * cos(ang)
     return hypot(lx, ly - borner(ly, 0, 30)) - (7.5 + r)   # patte de Bras 1 : 15 mm de large, 30 mm entre centres
@@ -69,7 +74,7 @@ def _jeu_fc1(t1: float, b: Bras) -> float:
 
 def _jeu_fc2(t4: float, b: Bras) -> float:
     r = 2.3 - 0.6
-    dx, dy = -29.4, 33.6 - b.h0
+    dx, dy = _galets(b)[1], 33.6 - b.h0
     ang = t4 + pi
     lx, ly = dx * cos(ang) + dy * sin(ang), -dx * sin(ang) + dy * cos(ang)
     return hypot(lx - borner(lx, 0, b.a), ly) - (7.5 + r)   # barres de 15 mm de large
