@@ -1480,6 +1480,22 @@ function barreBois(x0, x1, z, trous, cle) {
   m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), MAT.edgeLine));
   return m;
 }
+/** Plaque de base, percée sous les moteurs et sous les équerres des deux capteurs. */
+function plaqueBois() {
+  const f = new THREE.Shape([[-130, -100], [70, -100], [70, 100], [-130, 100]].map(p => new THREE.Vector2(...p)));
+  const trou = (x, z, r) => { const t = new THREE.Path(); t.absarc(x, -z, r, 0, 2 * Math.PI, true); f.holes.push(t); };
+  for (const x of [-30, 30]) for (const z of [-80, -40, 40, 80]) trou(x, z, 2);
+  for (const x of [-98, -78]) { trou(...placeCapteur(x, -27.1), 1.6); trou(...placeCapteur(x, 26.7), 1.6); }
+  const geo = new THREE.ExtrudeGeometry(f, { depth: 5, bevelEnabled: false, curveSegments: 20 }); geo.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(geo, getSolidWorksArmMaterial("wood_base")); m.castShadow = m.receiveShadow = true;
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), MAT.edgeLine));
+  return m;
+}
+/** Place d'un point des capteurs de la CAO (FC1 côté z < 0) sur la plaque. Sur le prototype, l'équerre de FC2 est retournée : les deux sont du même côté. */
+function placeCapteur(x, z) {
+  const f1 = state.fc1Roller, f2 = state.fc2Roller;
+  return z < 0 ? [x + f1.x + 66.1, z + f1.z + 11.9] : [x + f2.x + 65.4, prototypeActif() ? f2.z + 11.9 - z : z + f2.z - 11.9];
+}
 /** Patte de Bras 1 qui touche FC1, perpendiculaire au bras. */
 function patteBras1(z, ep, bois) {
   const { l, r } = PATTE, f = new THREE.Shape();
@@ -1721,13 +1737,14 @@ function buildSwSubmeshGroup(submeshes, opts = {}) {
   const grp = new THREE.Group();
   if (!submeshes) return grp;
   for (const sm of submeshes) {
+    if (opts.capteurs && sm.c === "wood_base") { grp.add(plaqueBois()); continue; }
     const vB = decodeB64ToUint8(sm.v), qV = new Uint16Array(vB.buffer, vB.byteOffset, vB.byteLength / 2);
     const pos = new Float32Array(sm.nV * 3);
     const sp0 = sm.span[0] / 65535, sp1 = sm.span[1] / 65535, sp2 = sm.span[2] / 65535;
     const matiere = opts.calesBois && sm.c === "motor_support" ? "wood_bielle" : sm.c;   // le prototype a des cales en bois sous les moteurs
     const isWood = matiere && matiere.startsWith("wood_");
     const uv = isWood ? new Float32Array(sm.nV * 2) : null;
-    const retourne = opts.capteurs && prototypeActif(), miroir = new Set();   // sur le prototype, les deux équerres sont du même côté
+    const retourne = opts.capteurs && prototypeActif(), miroir = new Set();
     for (let k = 0; k < sm.nV; k++) {
       let vx = sm.min[0] + qV[3 * k] * sp0;
       let vy = sm.min[1] + qV[3 * k + 1] * sp1;
@@ -1740,10 +1757,9 @@ function buildSwSubmeshGroup(submeshes, opts = {}) {
         else if (vx > 15 && endStart > 15) vx = 15 + (vx - 15) * ((toL - 30) / (fromL - 30));
       } else if (opts.scalePosX && vx > 0) vx *= opts.scalePosX;
       if (opts.scaleNegX && vx < 0) vx *= opts.scaleNegX;
-      if (opts.capteurs && vx < -40 && sm.c !== "wood_base") {   // capteurs et équerres, déplacés depuis leur place dans la CAO
-        const f1 = state.fc1Roller, f2 = state.fc2Roller;
-        if (vz < 0) { vx += f1.x + 66.1; vz += f1.z + 11.9; }
-        else { vx += f2.x + 65.4; vz = retourne ? f2.z + 11.9 - vz : vz + f2.z - 11.9; if (retourne) miroir.add(k); }
+      if (opts.capteurs && vx < -40) {   // capteurs et équerres
+        if (retourne && vz >= 0) miroir.add(k);
+        [vx, vz] = placeCapteur(vx, vz);
       }
       else if (opts.shiftYAbove5 && vy > 5.2) vy += opts.shiftYAbove5;
       pos[3 * k] = vx; pos[3 * k + 1] = vy; pos[3 * k + 2] = vz;

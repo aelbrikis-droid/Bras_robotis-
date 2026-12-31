@@ -109,8 +109,10 @@ function appliquerPlis() {
 function basculerPli(s) {
   plis[`${state.appMode}:${rubriques().indexOf(s)}`] = !s.classList.contains("plie");
   Reglages.ecrire(CLE_PLIS, JSON.stringify(plis)); appliquerPlis();
-  if (s.classList.contains("plie")) return;
-  // Un graphique caché n'est pas dessiné : on le trace à l'ouverture
+  if (!s.classList.contains("plie")) tracerRubriques();
+}
+/** Un graphique caché n'est pas dessiné : on le trace à l'ouverture de sa rubrique. */
+function tracerRubriques() {
   demander2D();
   if (state.appMode === "tipping") { tracerStabilite(); drawTippingCurve2D(); }
   else if (state.appMode === "prediction") recomputePredictionWorkspace();

@@ -206,6 +206,7 @@ Le bras ne peut pas toucher FC1 avec ces dimensions : homing impossible. ⇒ The
 Le bras ne peut pas toucher FC2 avec ces dimensions : homing impossible. ⇒ The arm cannot touch FC2 with these dimensions: homing impossible.
 Le bras ne peut pas toucher FC1 et FC2 avec ces dimensions : homing impossible. ⇒ The arm cannot touch FC1 and FC2 with these dimensions: homing impossible.
 Capteur FC1 ⇒ Sensor FC1
+Précédent ⇒ Previous
 Capteur FC2 ⇒ Sensor FC2
 autre fil à GND ⇒ other wire to GND
 Alimentation 12 à 24 V ⇒ 12 to 24 V power supply
