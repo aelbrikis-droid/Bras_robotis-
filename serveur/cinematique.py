@@ -61,7 +61,7 @@ class Bras:
 
 def _galets(b: Bras) -> tuple[float, float]:
     """Distance des galets FC1 et FC2 à l'axe des moteurs ; sans pince, c'est le prototype (plan de perçage de la plaque)."""
-    return (-30.1, -29.4) if b.L3 > 0 else (-30.0, -borner(b.a - 3.9, 30, 66.1))
+    return (-30.1, -29.4) if b.L3 > 0 else (-33.1, -borner(b.a, 30, 84))
 
 
 def _jeu_fc1(t1: float, b: Bras) -> float:
