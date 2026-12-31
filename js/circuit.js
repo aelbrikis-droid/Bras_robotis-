@@ -33,9 +33,9 @@ function dessinCarte(l, h, fond, dessiner) {
 function tirage(graine) { let s = graine; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
 function circuit3D(h0) {
-  if (circuit.groupe && circuit.h0 === h0) return circuit.groupe;
+  if (circuit.groupe && circuit.h0 === h0 && circuit.x2 === state.fc2Roller.x) return circuit.groupe;
   if (circuit.groupe) circuit.groupe.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); });
-  const G = circuit.groupe = new THREE.Group(); circuit.h0 = h0;   // les fils des moteurs suivent la hauteur des cales
+  const G = circuit.groupe = new THREE.Group(); circuit.h0 = h0; circuit.x2 = state.fc2Roller.x;   // les fils suivent la hauteur des cales et la place de FC2
   const mat = (color, roughness = 0.55, metalness = 0.1) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
   const M = { noir: mat(0x15171b), gris: mat(0x4b5563), metal: mat(0xc9ced6, 0.3, 0.8), laiton: mat(0xc9a14a, 0.35, 0.75), blanc: mat(0xf1f3f5), rouge: mat(0xc81e1e, 0.45), vert: mat(0x2e9e4f, 0.5),
     alu: mat(0xaab2bd, 0.4, 0.7), bleuCondo: mat(0x1f2937, 0.35, 0.3), orange: mat(0xd97706) };

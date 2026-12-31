@@ -655,10 +655,10 @@ function mgi3DDL(xM, yM, phi, p, config = "coude_haut") {
 const DEMI_BARRE = 7.5;             // Bras 1, Bras 2, manivelle et bielle : 15 mm de large
 const PATTE = { l: 30, r: DEMI_BARRE };   // patte de Bras 1 qui touche FC1
 /** Galets des deux capteurs, par rapport à l'axe des moteurs.
- *  Prototype (sans pince) : plan de perçage de la plaque, FC2 est 37 mm plus loin de l'axe que FC1. Axe estimé à 120 mm du bord arrière ; FC2 aligné sous la manivelle. */
+ *  Prototype (sans pince) : plan de perçage de la plaque, FC2 est 37 mm plus loin de l'axe que FC1. Axe estimé à 120 mm du bord arrière ; FC2 aligné sous la manivelle ; si elle fait moins de 70 mm, il reste sous son bout. */
 function galetsFC(p) {
   return p.L3 > 0 ? [{ x: -30.1, y: 33.6, z: -11.9, r: 2.3 }, { x: -29.4, y: 33.6, z: 11.9, r: 2.3 }]
-    : [{ x: -30, y: 33.6, z: -14.1, r: 2.3 }, { x: -66.1, y: 33.6, z: 11.4, r: 2.3 }];
+    : [{ x: -30, y: 33.6, z: -14.1, r: 2.3 }, { x: -clamp(p.a - 3.9, 30, 66.1), y: 33.6, z: 11.4, r: 2.3 }];
 }
 function clearanceBras1TabToFC1(t1, p) {
   // Distance du galet FC1 à la patte de Bras 1 : 15 mm de large, bouts ronds, 30 mm entre centres (plan du prototype)
@@ -1491,10 +1491,12 @@ function plaqueBois() {
   m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), MAT.edgeLine));
   return m;
 }
+/** L'équerre de FC2 n'a la place d'être du même côté que celle de FC1 que si les capteurs sont assez décalés. */
+const equerresMemeCote = () => state.fc1Roller.x - state.fc2Roller.x >= 30;
 /** Place d'un point des capteurs de la CAO (FC1 côté z < 0) sur la plaque. Sur le prototype, l'équerre de FC2 est retournée : les deux sont du même côté. */
 function placeCapteur(x, z) {
   const f1 = state.fc1Roller, f2 = state.fc2Roller;
-  return z < 0 ? [x + f1.x + 66.1, z + f1.z + 11.9] : [x + f2.x + 65.4, prototypeActif() ? f2.z + 11.9 - z : z + f2.z - 11.9];
+  return z < 0 ? [x + f1.x + 66.1, z + f1.z + 11.9] : [x + f2.x + 65.4, equerresMemeCote() ? f2.z + 11.9 - z : z + f2.z - 11.9];
 }
 /** Patte de Bras 1 qui touche FC1, perpendiculaire au bras. */
 function patteBras1(z, ep, bois) {
@@ -1744,7 +1746,7 @@ function buildSwSubmeshGroup(submeshes, opts = {}) {
     const matiere = opts.calesBois && sm.c === "motor_support" ? "wood_bielle" : sm.c;   // le prototype a des cales en bois sous les moteurs
     const isWood = matiere && matiere.startsWith("wood_");
     const uv = isWood ? new Float32Array(sm.nV * 2) : null;
-    const retourne = opts.capteurs && prototypeActif(), miroir = new Set();
+    const retourne = opts.capteurs && equerresMemeCote(), miroir = new Set();
     for (let k = 0; k < sm.nV; k++) {
       let vx = sm.min[0] + qV[3 * k] * sp0;
       let vy = sm.min[1] + qV[3 * k + 1] * sp1;
