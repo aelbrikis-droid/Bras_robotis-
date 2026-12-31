@@ -655,10 +655,10 @@ function mgi3DDL(xM, yM, phi, p, config = "coude_haut") {
 const DEMI_BARRE = 7.5;             // Bras 1, Bras 2, manivelle et bielle : 15 mm de large
 const PATTE = { l: 30, r: DEMI_BARRE };   // patte de Bras 1 qui touche FC1
 /** Galets des deux capteurs, par rapport à l'axe des moteurs.
- *  Prototype (sans pince) : plan de perçage de la plaque, FC2 est 37 mm plus loin de l'axe que FC1 et 28 mm à côté. Axe à 125 mm du bord arrière. */
+ *  Prototype (sans pince) : plan de perçage de la plaque, FC2 est 37 mm plus loin de l'axe que FC1. Axe estimé à 120 mm du bord arrière ; FC2 aligné sous la manivelle. */
 function galetsFC(p) {
   return p.L3 > 0 ? [{ x: -30.1, y: 33.6, z: -11.9, r: 2.3 }, { x: -29.4, y: 33.6, z: 11.9, r: 2.3 }]
-    : [{ x: -35, y: 33.6, z: -14.1, r: 2.3 }, { x: -71.1, y: 33.6, z: 14, r: 2.3 }];
+    : [{ x: -30, y: 33.6, z: -14.1, r: 2.3 }, { x: -66.1, y: 33.6, z: 11.4, r: 2.3 }];
 }
 function clearanceBras1TabToFC1(t1, p) {
   // Distance du galet FC1 à la patte de Bras 1 : 15 mm de large, bouts ronds, 30 mm entre centres (plan du prototype)
