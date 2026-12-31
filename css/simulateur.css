@@ -314,12 +314,8 @@ ol.etapes { padding-left: 17px; } ol.etapes > li { margin-bottom: 9px; }
   #panneau, #sidebar { width: 100%; overflow: visible; }
   .stepper { display: flex; overflow-x: auto; }
 }
-/* ===== Présentation (Ctrl + Maj + P) ===== */
-#pres-cadre { position: fixed; z-index: 13; border: 3px solid #ffb020; border-radius: 12px; box-shadow: 0 0 0 200vmax rgba(10, 18, 34, .45); pointer-events: none; transition: left .3s, top .3s, width .3s, height .3s; }
-#pres-touches { position: fixed; z-index: 16; left: 14px; bottom: 14px; display: none; gap: 6px; }   /* sans clavier : téléphone, tablette */
-#pres-touches button { width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--navy); font-size: 21px; box-shadow: 0 4px 14px rgba(10, 18, 34, .3); }
-@media (hover: none) { .en-presentation #pres-touches { display: flex; } }
-@media (max-width: 960px) { .en-presentation { padding-bottom: 50vh; } .en-presentation :is(.sec, #barre-bas) { scroll-margin-top: 84px; } }
+/* Visite (Ctrl + Maj + P), voir js/visite.js */
+@media (max-width: 960px) { .en-presentation { padding-bottom: 50vh; } }
 
 @media print {
   body { height: auto; overflow: visible; background: #fff; }

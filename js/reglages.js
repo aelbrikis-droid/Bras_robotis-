@@ -52,16 +52,11 @@ const Reglages = (() => {
     get theme() { return document.documentElement.dataset.theme === "dark" ? "dark" : "light"; },
     changerTheme(t) { t === "dark" ? document.documentElement.dataset.theme = "dark" : delete document.documentElement.dataset.theme; ecrire("eguard_theme", t); },
   };
-  /** Depuis n'importe quelle page : Ctrl + Maj + P montre toutes les options, Ctrl + Maj + D lance la démonstration du bras. */
-  api.presenter = (demo = false) => {
-    if (typeof basculerPresentation === "function") return demo ? basculerDemo() : basculerPresentation();
-    try { sessionStorage.setItem("eguard_presentation", demo ? "demo" : "visite"); } catch (e) {}
-    location.href = `simulateur_3d.html#${demo ? "simulation" : "tipping"}`;
-  };
+  /** Depuis n'importe quelle page : Ctrl + Maj + P lance la visite du site. */
   window.addEventListener("keydown", e => {
-    if (!(e.ctrlKey || e.metaKey) || !e.shiftKey || e.altKey || !["p", "d"].includes(e.key.toLowerCase())) return;
+    if (!(e.ctrlKey || e.metaKey) || !e.shiftKey || e.altKey || e.key.toLowerCase() !== "p") return;
     e.preventDefault(); e.stopImmediatePropagation();
-    if (!e.repeat) api.presenter(e.key.toLowerCase() === "d");
+    if (!e.repeat) basculerPresentation();
   }, true);
   function afficher() { document.documentElement.dataset.animations = api.valeurs.animations ? "oui" : "non"; }
   if (lire("eguard_theme") === "dark") document.documentElement.dataset.theme = "dark";

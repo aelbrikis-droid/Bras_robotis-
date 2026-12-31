@@ -125,10 +125,9 @@
 <tr><td><kbd>Q</kbd> <kbd>D</kbd></td><td>Translation à gauche, à droite</td></tr>
 <tr><td><kbd>A</kbd> <kbd>E</kbd></td><td>Pivoter</td></tr>
 <tr><td><kbd>F</kbd></td><td>Saisir l’objet, puis le déposer dans le bac (pilotage clavier). Dans le dimensionnement : simuler la saisie</td></tr>
-<tr><td><kbd>Ctrl</kbd> <kbd>Maj</kbd> <kbd>P</kbd></td><td>Présentation : montre toutes les options une par une, sans texte. Flèches ← → ou télécommande pour avancer, Échap pour fermer</td></tr>
-<tr><td><kbd>Ctrl</kbd> <kbd>Maj</kbd> <kbd>D</kbd></td><td>Démonstration du bras : homing, point, carré, vue 2D. Échap ou Espace pour l’arrêter</td></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>Maj</kbd> <kbd>P</kbd></td><td>Présentation : visite de l’accueil, de l’aide, d’À propos, de la connexion, puis de chaque module, sans texte. Flèches ← → ou télécommande pour avancer, Échap pour fermer</td></tr>
 <tr><td><kbd>Échap</kbd></td><td>Ferme un menu ou une fenêtre</td></tr>
-</table></div><p>Dans Firefox, Ctrl + Maj + P ouvre une fenêtre privée : utilisez le bouton.</p><p><button class="btn plein" type="button" onclick="Reglages.presenter()">Lancer la présentation</button> <button class="btn plein" type="button" onclick="Reglages.presenter(true)">Démonstration du bras</button></p>
+</table></div><p>Dans Firefox, Ctrl + Maj + P ouvre une fenêtre privée : utilisez le bouton.</p><p><button class="btn plein" type="button" onclick="basculerPresentation()">Lancer la présentation</button></p>
 </section>
 <section class="carte texte" id="problemes-fr">
 <h2>En cas de problème</h2>
@@ -253,10 +252,9 @@
 <tr><td><kbd>Q</kbd> <kbd>D</kbd></td><td>Sideways left, right</td></tr>
 <tr><td><kbd>A</kbd> <kbd>E</kbd></td><td>Turn</td></tr>
 <tr><td><kbd>F</kbd></td><td>Grasp the object, then drop it in the bin (keyboard driving). In arm sizing: simulate the grasp</td></tr>
-<tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>P</kbd></td><td>Presentation: shows every option one by one, without text. Arrows ← → or a clicker to move on, Esc to close</td></tr>
-<tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd></td><td>Arm demonstration: homing, point, square, 2D view. Esc or Space to stop it</td></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>P</kbd></td><td>Presentation: tour of the home page, help, About, the connection settings, then each module, without text. Arrows ← → or a clicker to move on, Esc to close</td></tr>
 <tr><td><kbd>Esc</kbd></td><td>Closes a menu or a window</td></tr>
-</table></div><p>In Firefox, Ctrl + Shift + P opens a private window: use the button.</p><p><button class="btn plein" type="button" onclick="Reglages.presenter()">Start the presentation</button> <button class="btn plein" type="button" onclick="Reglages.presenter(true)">Arm demonstration</button></p>
+</table></div><p>In Firefox, Ctrl + Shift + P opens a private window: use the button.</p><p><button class="btn plein" type="button" onclick="basculerPresentation()">Start the presentation</button></p>
 </section>
 <section class="carte texte" id="problemes-en">
 <h2>Troubleshooting</h2>
@@ -271,5 +269,6 @@
 </table></div>
 </section>
 </main>
+<script src="js/visite.js"></script>
 </body>
 </html>
